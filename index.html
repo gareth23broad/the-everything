@@ -7960,7 +7960,7 @@ const CVX=(()=>{
     /* every phone: while a tour is on, the counter sits in the rule chips' row, so it never covers the island scenery or the buttons */
     if(chips||y<top0+2){if(chips){document.body.classList.add('cvNoChips');const h2=e.offsetHeight||32,cr=chips.getBoundingClientRect(),up=document.querySelector('#logicHud .crow'),ub=up?Math.max(...[...up.children].map(x=>x.getBoundingClientRect().bottom)):0;y=Math.max(cr.top+cr.height/2-h2/2,ub+16);}else y=Math.max(4,bot-h-4);}
     e.style.top=Math.round(y)+'px';}
-  function tick(t){try{placePawLG();}catch(_){}const on=mode==='cv'||(trans&&(trans.to==='cv'||trans.from==='cv'));G.visible=on;$c('cvTags').style.visibility=mode==='cv'&&!trans?'visible':'hidden';
+  function tick(t){try{placePawLG();}catch(_){}const on=mode==='cv'||(trans&&(trans.to==='cv'||trans.from==='cv'));if(mode==='cv'&&!trans&&S.id&&WMAP[S.id]&&REG(WMAP[S.id])!==VR)setRegion(REG(WMAP[S.id]));G.visible=on;$c('cvTags').style.visibility=mode==='cv'&&!trans?'visible':'hidden';
     if(!on){clearAdded();return;}
     S.camA+=(S.camAT-S.camA)*0.07;
     STONES.forEach(s=>{s.position.y=0.12+Math.sin(t*0.0016+s.userData.ph)*0.035*SC;});
@@ -8014,6 +8014,8 @@ const CVX=(()=>{
   async function open(id,instant){if(trans)return;initPop();if(CVT)NET.me=null;
     // show the island straight away from what we last knew, then sync with the server
     if(!S.id){S.id=id||'lighthouse';S.tour=0;S.cur=0;S.hp=[0,0,0,0,0];S.chestAt=1;const r=REG(WMAP[S.id]);if(r!==VR)setRegion(r);build(S.id);S.builtChest=1;}
+    /* coming back after visiting another sea: the island's own sea and sky must be switched back on, or the island stays hidden */
+    else{const r=REG(WMAP[S.id]);if(r!==VR)setRegion(r);}
     enterView(instant);hud();
     if(!await ident(true)){hud();await close();lobby();return;}
     try{const st=await NET.rpc('cv_join',joinArgs());
@@ -8196,7 +8198,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1795644264';
+const BUILD='1795920465';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
