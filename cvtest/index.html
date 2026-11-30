@@ -7205,7 +7205,8 @@ function trySpin(){
   if(!canSpin()){if(save.pearls>=SPIN_COST){save.mult=1;updateHud(true);toast('Back to ×1');return;}toast('Not enough coins · tap ‹ Puzzle to earn more',2200);return;}
   const em=effMult();if(save.free>0)save.free--;else{const c=SPIN_COST*save.mult;save.pearls-=c;dPearls-=c;}
   persist();
-  const n=SLICES.length,seg=Math.PI*2/n,MZ0=mayoOn();let k=Math.random()*n|0;if(MZ0){if(mayoLeft()===1||Math.random()<1.25/n)k=MAYO_I;else{k=Math.random()*(n-1)|0;if(k>=MAYO_I)k++;}}
+  const n=SLICES.length,seg=Math.PI*2/n,MZ0=mayoOn();/* the Treasure jackpot is 1 spin in 20; every other slice shares the rest evenly */const TRE_I=SLICES.findIndex(x=>x.kind==='treasure');const evenPick=skip=>{const o=[];for(let i=0;i<n;i++)if(!skip.includes(i))o.push(i);return o[Math.random()*o.length|0];};
+  let k;if(MZ0&&(mayoLeft()===1||Math.random()<1.25/n))k=MAYO_I;else if(Math.random()<0.05)k=TRE_I;else k=evenPick(MZ0?[TRE_I,MAYO_I]:[TRE_I]);
   const target=-Math.PI/2-(k+0.2+Math.random()*0.6)*seg,from=wheelRot;
   spin={from,to:from+Math.PI*2*5+mod(target-from,Math.PI*2),t0:performance.now(),dur:3900,k,idx:-1,mult:em,mayo:mayoOn(),cyc:mayoCyc(save.spinN||0)};save.spinN=(save.spinN||0)+1;persist();
   sfx.spin();

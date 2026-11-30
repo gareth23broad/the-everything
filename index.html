@@ -7202,7 +7202,8 @@ function trySpin(){
   if(!canSpin()){if(save.pearls>=SPIN_COST){save.mult=1;updateHud(true);toast('Back to ×1');return;}toast('Not enough coins · tap ‹ Puzzle to earn more',2200);return;}
   const em=effMult();if(save.free>0)save.free--;else{const c=SPIN_COST*save.mult;save.pearls-=c;dPearls-=c;}
   persist();
-  const n=SLICES.length,seg=Math.PI*2/n,MZ0=mayoOn();let k=Math.random()*n|0;if(MZ0){if(mayoLeft()===1||Math.random()<1.25/n)k=MAYO_I;else{k=Math.random()*(n-1)|0;if(k>=MAYO_I)k++;}}
+  const n=SLICES.length,seg=Math.PI*2/n,MZ0=mayoOn();/* the Treasure jackpot is 1 spin in 20; every other slice shares the rest evenly */const TRE_I=SLICES.findIndex(x=>x.kind==='treasure');const evenPick=skip=>{const o=[];for(let i=0;i<n;i++)if(!skip.includes(i))o.push(i);return o[Math.random()*o.length|0];};
+  let k;if(MZ0&&(mayoLeft()===1||Math.random()<1.25/n))k=MAYO_I;else if(Math.random()<0.05)k=TRE_I;else k=evenPick(MZ0?[TRE_I,MAYO_I]:[TRE_I]);
   const target=-Math.PI/2-(k+0.2+Math.random()*0.6)*seg,from=wheelRot;
   spin={from,to:from+Math.PI*2*5+mod(target-from,Math.PI*2),t0:performance.now(),dur:3900,k,idx:-1,mult:em,mayo:mayoOn(),cyc:mayoCyc(save.spinN||0)};save.spinN=(save.spinN||0)+1;persist();
   sfx.spin();
@@ -8201,7 +8202,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1795921649';
+const BUILD='1796082671';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
