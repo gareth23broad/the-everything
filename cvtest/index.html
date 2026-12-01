@@ -7890,7 +7890,7 @@ const CVX=(()=>{
   const seenKey=()=>'cv-seen-'+NET.team+'-'+NET.me.pid;
   function setSeen(s){NET.seen=s;try{localStorage.setItem(seenKey(),String(s));}catch(_){}}
   function applyMe(st){if(!st||!st.me)return;S.paws=st.me.paws;S.boost=!!st.me.lucky;S.coinsDue=st.me.coins_due|0;NET.members=st.members||[];NET.last=st.last||NET.last;
-    if(!NET.mate){const m=NET.members.find(x=>x.pid!==NET.me.pid);if(m){NET.mate=m;paintPics();say(m.name+' joined your Catventure!');}}hud();}
+    if(!NET.mate){const m=NET.members.find(x=>x.pid!==NET.me.pid);if(m){NET.mate=m;paintPics();/* announce a partner once per team, only on the Catventure screen while the tour is live */const k='cv-joined-'+NET.team;let told=false;try{told=!!localStorage.getItem(k);}catch(_){}if(!told&&(!NET.live||mode==='cv')){try{localStorage.setItem(k,'1');}catch(_){}if(NET.live&&mode==='cv')say(m.name+' joined your Catventure!');}}}hud();}
   async function claim(){if(!(S.coinsDue>0))return;try{const r=await NET.rpc('cv_claim',auth());S.coinsDue=0;if(r.coins>0)coinFly(W/2,H*0.4,r.coins);}catch(_){}}
   /* ---------- the event player: every roll (yours and your partner's) plays in order ---------- */
   const Q=[];let qBusy=false,qWake=null;

@@ -7887,7 +7887,7 @@ const CVX=(()=>{
   const seenKey=()=>'cv-seen-'+NET.team+'-'+NET.me.pid;
   function setSeen(s){NET.seen=s;try{localStorage.setItem(seenKey(),String(s));}catch(_){}}
   function applyMe(st){if(!st||!st.me)return;S.paws=st.me.paws;S.boost=!!st.me.lucky;S.coinsDue=st.me.coins_due|0;NET.members=st.members||[];NET.last=st.last||NET.last;
-    if(!NET.mate){const m=NET.members.find(x=>x.pid!==NET.me.pid);if(m){NET.mate=m;paintPics();say(m.name+' joined your Catventure!');}}hud();}
+    if(!NET.mate){const m=NET.members.find(x=>x.pid!==NET.me.pid);if(m){NET.mate=m;paintPics();/* announce a partner once per team, only on the Catventure screen while the tour is live */const k='cv-joined-'+NET.team;let told=false;try{told=!!localStorage.getItem(k);}catch(_){}if(!told&&(!NET.live||mode==='cv')){try{localStorage.setItem(k,'1');}catch(_){}if(NET.live&&mode==='cv')say(m.name+' joined your Catventure!');}}}hud();}
   async function claim(){if(!(S.coinsDue>0))return;try{const r=await NET.rpc('cv_claim',auth());S.coinsDue=0;if(r.coins>0)coinFly(W/2,H*0.4,r.coins);}catch(_){}}
   /* ---------- the event player: every roll (yours and your partner's) plays in order ---------- */
   const Q=[];let qBusy=false,qWake=null;
@@ -8211,7 +8211,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1796085158';
+const BUILD='1796085386';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
