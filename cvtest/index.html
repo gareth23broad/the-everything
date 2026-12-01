@@ -7562,13 +7562,13 @@ function busyNow(t){if(trans||spin||(GR&&GR.on)||fx.length||t-lastInput<2500||mo
 function frame(t){
   {/* battery: a calm puzzle (no touch for 3s, nothing animating) keeps its last picture and stops redrawing until the next touch */const calm=mode==='logic'&&!trans&&LG&&!LG.race&&!LG.hint&&!fx.length&&!spin&&t-lastInput>3000&&t-(frame.force||0)>1500;
    if(calm){if(frame.calm){frame.zt=setTimeout(()=>{frame.zt=0;requestAnimationFrame(frame);},200);return;}frame.calm=1;}else frame.calm=0;}
-  {const b=busyNow(t),deep=!b&&t-lastInput>8000,deeper=!b&&t-lastInput>30000,pz=mode==='logic'&&!trans,pidle=t-lastInput,gap=pz?(fx.length||pidle<2000?33:pidle<10000?66:125):b?0:deeper?100:deep?48:30;if(gap&&t-(frame.rt||0)<gap){requestAnimationFrame(frame);return;}frame.rt=t;let mov=!!(trans||spin||(GR&&GR.on));if(!mov)for(const id in islands)if(islands[id].drops.length){mov=true;break;}if(mov||(!deeper&&t-(frame.sh||0)>(deep?1500:(t-lastInput<2500?120:500)))){renderer.shadowMap.needsUpdate=true;frame.sh=t;}frame.slow=!b;frame.deeper=deeper;if(document.body.classList.contains('zz')!==deep)document.body.classList.toggle('zz',deep);{const pr=(mode==='logic'&&!trans)?((LG&&LG.race)?1:Math.min(window.devicePixelRatio||1,1.5)):Math.min(window.devicePixelRatio||1,deeper?1.25:1.75);if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);frame.force=t;}}}
+  {const b=busyNow(t),deep=!b&&t-lastInput>8000,deeper=!b&&t-lastInput>30000,pz=mode==='logic'&&!trans,pidle=t-lastInput,gap=pz?(fx.length||pidle<2000?33:pidle<10000?66:125):(mode==='cv'&&!trans)?(deeper?100:deep?48:33):b?0:deeper?100:deep?48:30;if(gap&&t-(frame.rt||0)<gap){requestAnimationFrame(frame);return;}frame.rt=t;let mov=!!(trans||spin||(GR&&GR.on));if(!mov)for(const id in islands)if(islands[id].drops.length){mov=true;break;}if((mode==='cv'&&!trans)?(CVX.sceneBusy()&&t-(frame.sh||0)>66):(mov||(!deeper&&t-(frame.sh||0)>(deep?1500:(t-lastInput<2500?120:500))))){renderer.shadowMap.needsUpdate=true;frame.sh=t;}frame.slow=!b;frame.deeper=deeper;if(document.body.classList.contains('zz')!==deep)document.body.classList.toggle('zz',deep);{const pr=(mode==='logic'&&!trans)?((LG&&LG.race)?1:Math.min(window.devicePixelRatio||1,1.5)):(mode==='cv'&&!trans)?Math.min(window.devicePixelRatio||1,deeper?1.25:1.5):Math.min(window.devicePixelRatio||1,deeper?1.25:1.75);if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);frame.force=t;}}}
   now=t;
   if(trans){const e=ease(Math.min(1,(t-trans.t0)/trans.dur));for(const k in L)L[k]=trans.L0[k]+((k===trans.to?1:0)-trans.L0[k])*e;}
   CVX.tick(t);
   updateCamera(t);
   if(trans&&t-trans.t0>=trans.dur){const d=trans.done;trans=null;if(mode==='logic')frame.lz=t;if(mode==='hub')setTimeout(()=>{placeDrop.key=null;},60);for(const k in L)L[k]=k===mode?1:0;d&&d();}
-  if(consOpen&&($('consFrame')||$('qgFrame'))){}else if(!trans&&frame.rn>3&&document.querySelector('.card.show:not(#done):not(#plist)')){}else if(RC.open||(typeof SBR!=='undefined'&&SBR.open)){}else if(LG&&LG.race&&(mode==='logic'||(trans&&(trans.to==='logic'||trans.from==='logic')))){if(trans||!frame.sky||t-frame.sky>3000||t-(frame.force||0)<400){frame.sky=t;raceSkyRender(t);}}else if(L.world>0.5){UNI.st.k=Math.min(1,L.world*2-1);UNI.update(t);renderer.render(UNI.sc,UNI.cam);}else if(mode==='logic'&&!trans&&(frame.l3||0)>(frame.lz||0)&&t-(frame.force||0)>400){}else{frame.l3=t;update3D(t);renderer.render(scene,camera);}frame.rn=(frame.rn||0)+1;
+  if(consOpen&&($('consFrame')||$('qgFrame'))){}else if(!trans&&frame.rn>3&&document.querySelector('.card.show:not(#done):not(#plist)')){}else if(RC.open||(typeof SBR!=='undefined'&&SBR.open)){}else if(LG&&LG.race&&(mode==='logic'||(trans&&(trans.to==='logic'||trans.from==='logic')))){if(trans||!frame.sky||t-frame.sky>3000||t-(frame.force||0)<400){frame.sky=t;raceSkyRender(t);}}else if(L.world>0.5){UNI.st.k=Math.min(1,L.world*2-1);UNI.update(t);renderer.render(UNI.sc,UNI.cam);}else if(mode==='logic'&&!trans&&(frame.l3||0)>(frame.lz||0)&&t-(frame.force||0)>400){}else if(mode==='cv'&&!trans&&!CVX.sceneBusy()&&t-(frame.l3||0)<83&&t-(frame.force||0)>400){/* battery: while only the dice move, the island redraws ~12 times a second */}else{frame.l3=t;update3D(t);renderer.render(scene,camera);}frame.rn=(frame.rn||0)+1;
   if(!consOpen){const f=$('wfade'),v=(trans&&(trans.to==='world'||trans.from==='world'))?Math.max(0,1-Math.abs(L.world-0.5)*3.2):0;if(f._v!==v){f._v=v;f.style.opacity=v.toFixed(3);}}
   updateWorldLabels();
   if(mode==='hub'&&!trans&&worldOpen()&&!save.worldSeen&&!GR.on&&!document.querySelector('.card.show')){if(!frame.ow)frame.ow=t+2200;else if(t>frame.ow){frame.ow=0;openWorld();}}else frame.ow=0;
@@ -7767,7 +7767,7 @@ const CVX=(()=>{
     ps.forEach((s,k)=>{const lift=clash&&k===ld?34:0;ptags[k].style.transform=`translate(${s.x.toFixed(1)}px,${(s.y-lift).toFixed(1)}px) translate(-50%,-60px)`;});}
   /* ---------- dice popper ---------- */
   const pc=$c('cvPop');let PR=null,PS,PCAM,dome,shine,base,dice=[],popAnim=null,bodyM,pipM,fireB,fireP,fireL,embers,FIRE=0,fireOn=false;
-  function initPop(){if(PR)return;PR=new THREE.WebGLRenderer({canvas:pc,antialias:true,alpha:true});PR.setPixelRatio(Math.min(2,devicePixelRatio||1));PR.outputColorSpace=THREE.SRGBColorSpace;PR.toneMapping=THREE.ACESFilmicToneMapping;PR.toneMappingExposure=1.1;PR.shadowMap.enabled=true;
+  function initPop(){if(PR)return;PR=new THREE.WebGLRenderer({canvas:pc,antialias:true,alpha:true});PR.setPixelRatio(Math.min(1.5,devicePixelRatio||1));/* battery: 1.5x is plenty for the dice bubble */PR.outputColorSpace=THREE.SRGBColorSpace;PR.toneMapping=THREE.ACESFilmicToneMapping;PR.toneMappingExposure=1.1;PR.shadowMap.enabled=true;PR.shadowMap.autoUpdate=false;
     PS=new THREE.Scene();PCAM=new THREE.PerspectiveCamera(30,1,0.1,50);PCAM.position.set(0,5.4,7.8);PCAM.lookAt(0,0.75,0);
     // a bright studio environment so metal reads as metal
     {const env=ctex(512,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3a2a70');g.addColorStop(.5,'#1a1238');g.addColorStop(1,'#0a0818');c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -7824,6 +7824,7 @@ const CVX=(()=>{
         d.position.set(D.x0+(D.x1-D.x0)*pe,lift+hop,D.z0+(D.z1-D.z0)*pe);});
       if(u>=1){dome.scale.set(1,1,1);shine.scale.set(1,1,1);popAnim=null;a.done();}}
     else shine.rotation.y=Math.sin(t*0.0006)*0.15;
+    /* battery: dice shadows are only recalculated while the dice are moving */if(popAnim)PR._pa=t;PR.shadowMap.needsUpdate=!PR._s0||t-(PR._pa||0)<400||FIRE>0.01;PR._s0=1;
     PR.render(PS,PCAM);}
   function rollDice(vals){return new Promise(res=>{const slots=[[-1.05,0.2],[0,-0.35],[1.05,0.2]];
     popAnim={t0:performance.now(),dur:1150,done:res,d:vals.map((v,k)=>{const d=dice[k],x1=slots[k][0]+(Math.random()-0.5)*0.25,z1=slots[k][1]+(Math.random()-0.5)*0.45;
@@ -8098,7 +8099,9 @@ const CVX=(()=>{
   $c('cvSwapB').addEventListener('pointerdown',e=>{e.stopPropagation();try{sessionStorage.removeItem('cv-test-who');}catch(_){}location.reload();});
   ['cvHud','cvModal'].forEach(id=>$c(id).addEventListener('pointerdown',e=>{if(mode==='cv')e.stopPropagation();try{audio.wake();}catch(_){}}));
   addEventListener('resize',()=>sizePop());
-  return{busy:()=>mode==='cv'&&!!(S._mv||popAnim||qBusy||S.busy),open,close,boot,catFound,fromUniverse,pill,lobby,tick,pose,press,S,NET,get SIGNS(){return SIGNS},get STOPS(){return STOPS},hud};
+  /* is anything on the island itself moving? (the dice bubble has its own drawing) */
+  const sceneBusy=()=>!!(S._mv||Math.abs((S.camA||0)-(S.camAT||0))>0.003||SIGNS.some(g=>{const u=g.userData;return u.shake>0||(u.open&&performance.now()-u.open<3000);}));
+  return{sceneBusy,busy:()=>mode==='cv'&&!!(S._mv||popAnim||qBusy||S.busy),open,close,boot,catFound,fromUniverse,pill,lobby,tick,pose,press,S,NET,get SIGNS(){return SIGNS},get STOPS(){return STOPS},hud};
 })();
 
 window.__cv=CVX;
