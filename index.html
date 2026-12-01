@@ -466,10 +466,10 @@ body[data-mode=cv] #hud .top,body[data-mode=cv] #labels,body[data-mode=cv] #bott
 #cvMbox button{margin:0 2px}
 
 /* paw counter on the logic puzzle while a Catventure is running: in the empty sand strip above the Map button */
-#cvPawLG{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:4;display:none;gap:7px;padding:5px 15px 5px 6px;font-size:19px;box-shadow:0 6px 16px rgba(90,100,150,.14);pointer-events:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#cvPawLG{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:4;display:none;gap:7px;padding:5px 15px 5px 6px;font-size:19px;box-shadow:0 6px 16px rgba(90,100,150,.14);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 #cvPawLG svg{width:32px;height:32px}#cvPawLG b{font-variant-numeric:tabular-nums}#cvPawLG small{white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.4px;opacity:.75;text-transform:uppercase}
 body.cvLive[data-mode=logic] #cvPawLG{display:flex}body.alienpz #cvPawLG{display:none!important}
-#cvPawLG.bump{transform:translateX(-50%) scale(1.14)}
+#cvPawLG.bump{transform:translateX(-50%) scale(1.14)}#cvPawLG:active{transform:translateX(-50%) scale(.94)}#cvPawLG small:after{content:' ›';font-size:13px}
 
 .cvSeats{display:flex;align-items:center;justify-content:center;gap:8px}
 .cvSeat{width:118px;padding:12px 6px 10px;border-radius:20px;border:2px dashed rgba(120,110,160,.45);background:rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -8074,12 +8074,18 @@ const CVX=(()=>{
     await fadeOut();await open(S.id||NET.island||TEST_ISLANDS[0],true);await fadeIn();}
   function pill(){if(!CVT&&!CV_OPEN)return['CATVENTURE','Coming soon'];const lb=NET.lob;
     if(!NET.team||!NET.live){const op=lb&&lb.open,cd=coolDays(lb);if(cd)return['CATVENTURE','Resting · back in '+cd+' day'+(cd>1?'s':'')];if(lb&&lb.team&&lb.team.status==='open')return['CATVENTURE','Waiting for a partner'];if(op)return['CATVENTURE',(op.members&&op.members[0]?op.members[0].name:'Someone')+' needs a partner!'];return['CATVENTURE','Two seats · tap to start'];}const d=Math.max(1,Math.ceil((new Date(NET.liveUntil)-new Date())/864e5));return['CATVENTURE','Team tour · '+d+' day'+(d>1?'s':'')+' left'];}
+  /* tap the paw counter above a puzzle: a quick fade straight into the tour, and back to the same puzzle afterwards */
+  async function fromLogic(){if(trans||mode!=='logic'||spin||(LG&&LG.race)||!document.body.classList.contains('cvLive')||fromLogic.on)return;fromLogic.on=1;
+    try{try{audio.wake();sfx.pick();}catch(_){}S.back='logic';await fadeOut();await open(S.id||NET.island||TEST_ISLANDS[0],true);await fadeIn();}finally{fromLogic.on=0;}}
   async function close(){if(trans||mode!=='cv')return;clearInterval(pollT);await fadeOut();
-    if(worldOpen()){UNI.st.r=VR;mode='world';document.body.dataset.mode='world';for(const k in L)L[k]=k==='world'?1:0;}else{mode='hub';document.body.dataset.mode='hub';for(const k in L)L[k]=k==='hub'?1:0;}
+    const back=S.back;S.back=null;
+    if(back==='logic'&&LG&&!LG.done&&!LG.race){const r=REG(WMAP[save.current]);if(r!==VR)setRegion(r);mode='logic';document.body.dataset.mode='logic';for(const k in L)L[k]=k==='logic'?1:0;try{frame.force=performance.now();}catch(_){}}
+    else if(worldOpen()){UNI.st.r=VR;mode='world';document.body.dataset.mode='world';for(const k in L)L[k]=k==='world'?1:0;}else{mode='hub';document.body.dataset.mode='hub';for(const k in L)L[k]=k==='hub'?1:0;}
     try{setLabels();updateHud(true);}catch(_){}await fadeIn();}
   pc.addEventListener('pointerdown',e=>{e.stopPropagation();press();});
   $c('cvMult').addEventListener('pointerdown',e=>{e.stopPropagation();if(S.busy)return;S.mult=MULTS[(MULTS.indexOf(S.mult)+1)%MULTS.length];const b=$c('cvMult');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');try{audio.tone(660+MULTS.indexOf(S.mult)*110,0,0.15,0.03);}catch(_){}hud();});
   $c('cvBack').addEventListener('pointerdown',e=>{e.stopPropagation();close();});
+  $c('cvPawLG').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();fromLogic();});
   $c('cvShare').addEventListener('click',e=>{e.stopPropagation();try{audio.wake();sfx.pick();}catch(_){}shareBox();});
   if(!CVT)$c('cvTestW').style.display='none';
   $c('cvTestB').addEventListener('pointerdown',async e=>{e.stopPropagation();if(!NET.ok)return;try{applyMe(await NET.rpc('cv_test_paws',Object.assign(auth(),{p_n:500})));say('+500 test paws');}catch(_){}});
@@ -8202,7 +8208,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1796082671';
+const BUILD='1796083684';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
