@@ -6415,7 +6415,7 @@ const dMult=()=>{let m=MULTS.includes(save.dropMult)?save.dropMult:1;if(m>save.p
 function layoutDrop(){const sm=H<760;document.body.classList.toggle('dsmall',sm);const top0=sm?(document.querySelector('.top').getBoundingClientRect().bottom+6):dropTop;const bottom=(sm?104:132),avail=H-top0-14-bottom;dS=Math.max(16,Math.min((W-34)/DW,avail/(DH+3.3)));
   const mh=(DH+3.3)*dS;dX=Math.round((W-DW*dS)/2);const top=top0+14+Math.max(0,(avail-mh)*0.35);dY=Math.round(top+2.5*dS);
   const mt=$('mTop');mt.style.top=(top+1.17*dS)+'px';mt.style.left=(dX-dS*0.1)+'px';mt.style.width=(DW*dS+dS*0.2)+'px';mt.style.height=(0.98*dS)+'px';
-  $('dcost').style.display=dS<30?'none':'';}
+  $('dcost').style.display=dS<30?'none':'';try{fitDcost();}catch(_){}}
 const dropBusy=()=>{const act=DB.balls.filter(b=>!b.done);return act.length>=2||act.some(b=>b.y<DH*0.68);};
 function dropTarget(){const av=keepsAvailable();if(!av.length)return null;const t=save.prizeTarget;if(t&&av.some(a=>a.id===t.id&&a.k===t.k))return t;return av[0];}
 function dropBall(x){if(dropBusy())return;if(allKeeps()){toast('Every keepsake is yours ✦ The Prize Drop is resting',2600);return;}
@@ -6514,7 +6514,8 @@ function drawDrop(t){
     ctx.fillStyle=big?'#7a4f0a':'#46557a';ctx.font=`800 ${Math.min(dS*0.46,(cupB-lipT)*0.66)*(String(v*m).length>2?0.82:1)}px Quicksand,ui-rounded,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(v*m),x+w/2,lipT+(cupB-lipT)*0.55);});
 }
 function updateDropHud(){const p=save.dropPts||0;$('mFill').style.width=(100*p/PRIZE_PTS)+'%';$('mPT').textContent=p+' / '+PRIZE_PTS;$('dfill').style.width=(100*p/PRIZE_PTS)+'%';$('dtext').textContent=p+' / '+PRIZE_PTS;const tg=dropTarget();$('dtitle').textContent=tg?'Drop coins to win the '+KEEPS[tg.id][tg.k].name.toLowerCase():'Drop coins to win';
-  const m=dMult();$('dmult').textContent='×'+m;$('dmult').classList.toggle('hot',m>1);$('dcost').textContent=m+(m>1?' coins':' coin')+' per drop';}
+  const m=dMult();$('dmult').textContent='×'+m;$('dmult').classList.toggle('hot',m>1);$('dcost').textContent=m+(m>1?' coins':' coin')+' per drop';fitDcost();}
+/* keep the cost words clear of the cat beside the coin pill: full words, then shorter, then hidden */function fitDcost(){const e=$('dcost'),c=$('dcatC');if(!e||!c||e.style.display==='none')return;const m=dMult(),tries=[m+(m>1?' coins':' coin')+' per drop',m+' per drop',''];for(const tx of tries){e.textContent=tx;e.style.visibility=tx?'':'hidden';if(!tx)break;const a=e.getBoundingClientRect(),b=c.getBoundingClientRect();if(!a.width||a.left>=b.right+4)break;}}
 /* pedestal: a small separate 3D view of the next keepsake */
 let ped=null;
 function initPedestal(){const c=$('pedCanvas');const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.outputColorSpace=THREE.SRGBColorSpace;
@@ -8215,7 +8216,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1796272661';
+const BUILD='1796273171';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
