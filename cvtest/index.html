@@ -5669,7 +5669,7 @@ function updateWorldLabels(){{const b=$('sunBub');if(L.world<0.9)b.classList.rem
     let name,sub,cls='';const RG=REGIONS[r]&&regWorlds(r).length?REGIONS[r]:null;
     if(!RG){name='Coming soon';sub=r===15?'A tiny world is waiting':['A new world is forming','Still being dreamed up','Something purrfect is coming','Stardust is gathering','Hatching soon'][(r-5+5)%5];cls='lock';}
     else{const p=regionProgress(r),first=regWorlds(r)[0];
-      if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);name=RG.name;sub=(pd.done>=pd.n&&keepLock(first.id))?'🔒 '+Math.min(regionKeeps(r-1),KEEP_NEED)+' / '+KEEP_NEED+' keepsakes':'Finish '+REGIONS[r-1].name;cls='lock';}
+      if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);name=RG.name;sub=(pd.done>=pd.n&&keepLock(first.id))?'🔒 '+Math.min(regionKeeps(r-1),KEEP_NEED)+' / '+KEEP_NEED+' '+REGIONS[r-1].name.replace(/^The /,'')+' keepsakes':'Finish '+REGIONS[r-1].name;cls='lock';}
       else if(gateOpen(first.id)){name='✦ '+RG.name;sub='New world · tap to visit';cls='new';}
       else{name=RG.name;sub=p.done>=p.n?'All '+p.n+' islands ✓':p.done+' of '+p.n+' islands';if(r===VR)cls='cur';}}
     const txt=name+'|'+sub+'|'+cls;if(e.dataset.t!==txt){e.dataset.t=txt;e.querySelector('b').textContent=name;e.querySelector('span').textContent=sub;e.className='wlabel pill '+cls;}}}
