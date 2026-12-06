@@ -1028,7 +1028,7 @@ try{
     localStorage.setItem(SAVE_KEY,JSON.stringify({pearls:300,free:0,mult:1,intro:false,current:'garden',solved:10,gates:{garden:true},builds:{lighthouse:{stage:6,pts:0,level:9},garden:{stage:3,pts:0,level:5}}}));}}catch(e){}}
   let s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
   if(!s){const o=JSON.parse(localStorage.getItem('seaglass-v1')||'null');if(o)s={pearls:o.pearls,free:o.free,mult:o.mult,intro:o.intro,current:'lighthouse',builds:{lighthouse:{stage:o.stage||0,pts:o.pts||0,level:o.level||1}}};}
-  if(s){['pearls','free','mult','intro','current','solved','gates','keeps','dropPts','dropMult','prizeTarget','pourSeed','zoomHint','me','meSkip','worldSeen','crownDone','crownKeep','ccPaid','spinN','mayoCyc','mayoAnn','moonAnn','hopped2','hopKeeps','bearPaid','raceN','raceRid','raceK','gift5k','gifts','bearDay','bearFuel','bearLast','moonNudge','quack'].forEach(k=>{if(s[k]!==undefined)save[k]=s[k];});if(s.builds)for(const id in s.builds)if(save.builds[id])Object.assign(save.builds[id],s.builds[id]);}
+  if(s){['pearls','free','mult','intro','current','solved','gates','keeps','dropPts','dropMult','prizeTarget','pourSeed','zoomHint','me','meSkip','worldSeen','crownDone','crownKeep','ccPaid','spinN','mayoCyc','mayoAnn','moonAnn','hopped2','hopKeeps','bearPaid','raceN','raceRid','raceK','gift5k','gifts','bearDay','bearFuel','bearLast','moonNudge','quack','freeM'].forEach(k=>{if(s[k]!==undefined)save[k]=s[k];});if(s.builds)for(const id in s.builds)if(save.builds[id])Object.assign(save.builds[id],s.builds[id]);}
   if(!WMAP[save.current])save.current='lighthouse';
   if((location.hash==='#hop-94a3c89432'||(save.me&&save.me.id==='234696f3-e980-40f0-88b9-17d01b567a28'))&&save.me&&save.me.name==='Gareth'&&!save.hopped2){try{localStorage.setItem(SAVE_KEY+'-bak',localStorage.getItem(SAVE_KEY)||'');}catch(_){}regWorlds(1).forEach(w=>{save.builds[w.id].stage=w.stages.length;save.builds[w.id].pts=0;if(w!==WORLDS[0])save.gates[w.id]=true;});const f2=regWorlds(2)[0];if(f2){save.current=f2.id;save.gates[f2.id]=true;}save.hopped2=1;save.hopKeeps=1;try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}}
 }catch(e){}
@@ -7146,7 +7146,7 @@ function updateLabels(){
 }
 
 /* ---------- wheel ---------- */
-const effMult=()=>save.free>0?1:save.mult;
+const effMult=()=>save.free>0?((save.freeM&&save.freeM.length)?save.freeM[save.freeM.length-1]:1):save.mult;
 function canSpin(){return save.stage<NSC()&&(save.free>0||save.pearls>=SPIN_COST*save.mult);}
 function mayoBanner(name,sub,kick='Special delivery!',icon='📬',delay=1500,ms=5200){setTimeout(()=>{$('mayoName').textContent=name;$('mayoSub').textContent=sub;$('mayoKick').textContent=kick;$('mayoIco').textContent=icon;const b=$('mayoBan');b.classList.add('show');clearTimeout(mayoBanner.t);mayoBanner.t=setTimeout(()=>b.classList.remove('show'),ms);b.onclick=()=>b.classList.remove('show');},delay);}
 const MAYO_I=1,MAYO_GAP=7,MAYO_SPINS=7,MAYO_CYC=MAYO_GAP+MAYO_SPINS,mayoCyc=n=>Math.floor(n/MAYO_CYC),mayoOn=()=>{const n=save.spinN||0;return n%MAYO_CYC>=MAYO_GAP&&save.mayoCyc!==mayoCyc(n);},mayoLeft=()=>MAYO_CYC-((save.spinN||0)%MAYO_CYC);
@@ -7210,7 +7210,7 @@ function trySpin(){
   if(spin||mode!=='build'||save.stage>=NSC())return;
   hubPress=performance.now();
   if(!canSpin()){if(save.pearls>=SPIN_COST){const m=WMULTS.filter(x=>x<save.mult&&SPIN_COST*x<=save.pearls).pop()||1;save.mult=m;updateHud(true);toast('Down to ×'+m);return;}toast('Not enough coins · tap ‹ Puzzle to earn more',2200);return;}
-  const em=effMult();if(save.free>0)save.free--;else{const c=SPIN_COST*save.mult;save.pearls-=c;dPearls-=c;}
+  const em=effMult();if(save.free>0){save.free--;if(save.freeM&&save.freeM.length)save.freeM.pop();if(save.freeM&&save.freeM.length>save.free)save.freeM.length=save.free;}else{const c=SPIN_COST*save.mult;save.pearls-=c;dPearls-=c;}
   persist();
   const n=SLICES.length,seg=Math.PI*2/n,MZ0=mayoOn();/* the Treasure jackpot is 1 spin in 20; every other slice shares the rest evenly */const TRE_I=SLICES.findIndex(x=>x.kind==='treasure');const evenPick=skip=>{const o=[];for(let i=0;i<n;i++)if(!skip.includes(i))o.push(i);return o[Math.random()*o.length|0];};
   let k;if(MZ0&&(mayoLeft()===1||Math.random()<1.25/n))k=MAYO_I;else if(Math.random()<0.05)k=TRE_I;else k=evenPick(MZ0?[TRE_I,MAYO_I]:[TRE_I]);
@@ -7227,7 +7227,7 @@ function updateSpin(t){
 }
 function reward(k,m){
   const s=SLICES[k],t=performance.now(),px=wcx,py=wcy-R*1.15;
-  if(s.kind==='free'){save.free++;fx.push({type:'text',text:'Free spin!',x:px,y:py-62,t0:t+250,dur:1600,size:26,big:false});}
+  if(s.kind==='free'){save.free++;/* the free spin keeps the multiplier it was won at */save.freeM=(save.freeM||[]).concat(Math.max(1,m|0));fx.push({type:'text',text:'Free spin!',x:px,y:py-62,t0:t+250,dur:1600,size:26,big:false});}
   if(s.kind==='pearls'){const v=s.v*m;save.pearls+=v;fx.push({type:'text',text:'+'+v+' coins',x:px,y:py-20,t0:t,dur:1600,size:28});pourPearls(v,px,py,t+150);}
   else{
     const v=s.v*m,tre=s.kind==='treasure';
@@ -8228,7 +8228,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1796579750';
+const BUILD='1796580350';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
