@@ -7297,7 +7297,7 @@ function drawWheel(t,off){
   const ink=save.stage>=NSC()?'#8a5f1c':ok?'#25596a':'#7d889b',FF='Quicksand,ui-rounded,system-ui,sans-serif';
   ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle';
   if(save.stage>=NSC()){ctx.font=`700 ${R*0.13}px ${FF}`;ctx.fillText('Built!',0,0);}
-  else if(save.free>0){ctx.font=`700 ${R*0.13}px ${FF}`;ctx.fillText('FREE ×1',0,-R*0.07);ctx.font=`700 ${R*0.1}px ${FF}`;ctx.fillText(save.free+' left',0,R*0.1);}
+  else if(save.free>0){ctx.font=`700 ${R*0.13}px ${FF}`;ctx.fillText('FREE ×'+effMult(),0,-R*0.07);ctx.font=`700 ${R*0.1}px ${FF}`;ctx.fillText(save.free+' left',0,R*0.1);}
   else{ctx.font=`700 ${R*0.115}px ${FF}`;ctx.fillText('SPIN',0,-R*0.1);
     const cost=String(SPIN_COST*save.mult);ctx.font=`700 ${R*0.17}px ${FF}`;const cw=ctx.measureText(cost).width,pr=R*0.055,tot=pr*2+R*0.03+cw,x0=-tot/2;
     paintPearl(ctx,x0+pr,R*0.1,pr);ctx.fillStyle=ink;ctx.textAlign='left';ctx.fillText(cost,x0+pr*2+R*0.03,R*0.105);}
