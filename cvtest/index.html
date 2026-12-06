@@ -7212,7 +7212,7 @@ function pigeonMayo(){const cv=document.createElement('canvas');cv.style.cssText
 function trySpin(){
   if(spin||mode!=='build'||save.stage>=NSC())return;
   hubPress=performance.now();
-  if(!canSpin()){if(save.pearls>=SPIN_COST){save.mult=1;updateHud(true);toast('Back to ×1');return;}toast('Not enough coins · tap ‹ Puzzle to earn more',2200);return;}
+  if(!canSpin()){if(save.pearls>=SPIN_COST){const m=WMULTS.filter(x=>x<save.mult&&SPIN_COST*x<=save.pearls).pop()||1;save.mult=m;updateHud(true);toast('Down to ×'+m);return;}toast('Not enough coins · tap ‹ Puzzle to earn more',2200);return;}
   const em=effMult();if(save.free>0)save.free--;else{const c=SPIN_COST*save.mult;save.pearls-=c;dPearls-=c;}
   persist();
   const n=SLICES.length,seg=Math.PI*2/n,MZ0=mayoOn();/* the Treasure jackpot is 1 spin in 20; every other slice shares the rest evenly */const TRE_I=SLICES.findIndex(x=>x.kind==='treasure');const evenPick=skip=>{const o=[];for(let i=0;i<n;i++)if(!skip.includes(i))o.push(i);return o[Math.random()*o.length|0];};
