@@ -7254,26 +7254,27 @@ function updateBar(t){
   else if(dPts<save.pts){dPts=Math.min(save.pts,dPts+Math.max(2,(save.pts-dPts)*0.07));}
 }
 function drawWheelCat(){}
+/* battery: paint a still piece of the wheel once (in the wheel's own frame), reuse it until the size or the prizes change */
+function wheelLayer(k,x,y,w,h,extra,fn){const key=[x,y,w,h,DPR].map(v=>(+v).toFixed(1)).join(',')+'|'+extra;const L=drawWheel.L||(drawWheel.L={});let e=L[k];
+  if(!e||e.key!==key){const c=(e&&e.c)||document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*DPR));c.height=Math.max(1,Math.ceil(h*DPR));const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,-x*DPR,-y*DPR);g.clearRect(x,y,w,h);fn(g);e=L[k]={c,key};}
+  ctx.drawImage(e.c,x,y,w,h);}
 function drawWheel(t,off){
   if(off>H*0.69)return;
   const n=SLICES.length,seg=Math.PI*2/n;
   ctx.save();ctx.translate(wcx,wcy+off);
+  /* battery: the wheel's soft shadow and backing are painted once */let g;wheelLayer('base',-R*1.1-46,-R*1.1-40,R*2.2+92,R*2.2+104,'',ctx=>{
   ctx.save();ctx.shadowColor='rgba(60,70,120,0.3)';ctx.shadowBlur=34;ctx.shadowOffsetY=14;ctx.beginPath();ctx.arc(0,0,R*1.1,0,7);ctx.fillStyle='#f4ecf3';ctx.fill();ctx.restore();
-  let g=ctx.createLinearGradient(0,-R*1.1,0,R*1.1);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d8cbe9');ctx.beginPath();ctx.arc(0,0,R*1.1,0,7);ctx.fillStyle=g;ctx.fill();
+  let g=ctx.createLinearGradient(0,-R*1.1,0,R*1.1);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d8cbe9');ctx.beginPath();ctx.arc(0,0,R*1.1,0,7);ctx.fillStyle=g;ctx.fill();});
   for(let i=0;i<24;i++){const a=i/24*Math.PI*2,on=(Math.floor(t/(spin?140:520))+i)%2===0,x=Math.cos(a)*R*1.045,y=Math.sin(a)*R*1.045;
     if(on){const gl=ctx.createRadialGradient(x,y,0,x,y,R*0.07);gl.addColorStop(0,'rgba(255,240,200,0.9)');gl.addColorStop(1,'rgba(255,240,200,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,y,R*0.07,0,7);ctx.fill();}
     ctx.fillStyle=on?'#fffaf0':'#e4d8ef';ctx.beginPath();ctx.arc(x,y,R*0.024,0,7);ctx.fill();}
-  const MZ=spin?spin.mayo:mayoOn();ctx.save();ctx.rotate(wheelRot);
+  const MZ=spin?spin.mayo:mayoOn(),mK=spin?spin.mult:effMult();ctx.save();ctx.rotate(wheelRot);
+  /* battery: slices, prizes and shading are painted once (per multiplier) and turned as one picture; only the gold slice's shine is live */
+  wheelLayer('face',-R-4,-R-4,2*R+8,2*R+8,(MZ?1:0)+'|'+mK,ctx=>{
   for(let i=0;i<n;i++){const s=SLICES[i];ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*0.98,i*seg,(i+1)*seg);ctx.closePath();
     let col=SLICE_COLS[i%4];if(MZ&&i===MAYO_I){const mg=ctx.createRadialGradient(0,0,R*0.2,0,0,R);mg.addColorStop(0,'#fffdf0');mg.addColorStop(0.6,'#fff1b8');mg.addColorStop(1,'#f5d77a');col=mg;}else if(s.kind==='treasure'){const tg=ctx.createRadialGradient(0,0,R*0.2,0,0,R);tg.addColorStop(0,'#fff0a6');tg.addColorStop(0.45,'#f6c93e');tg.addColorStop(0.8,'#e0a120');tg.addColorStop(1,'#b97a0e');col=tg;}else if(s.kind==='free')col='#c9eedb';else if(s.kind==='pearls')col='#fdf6ea';
     ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.95)';ctx.lineWidth=2;ctx.stroke();
-    if(s.kind==='treasure'){ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*0.98,i*seg,(i+1)*seg);ctx.closePath();ctx.clip();
-      const ph=((t*0.00045)%1.6)-0.3,mid=(i+0.5)*seg,ca=Math.cos(mid),sa=Math.sin(mid),px=-sa,py=ca;const sw=R*0.5,o=(ph-0.5)*R*1.2;
-      const lg2=ctx.createLinearGradient(px*(o-sw)+ca*R*0.6,py*(o-sw)+sa*R*0.6,px*(o+sw)+ca*R*0.6,py*(o+sw)+sa*R*0.6);lg2.addColorStop(0,'rgba(255,255,255,0)');lg2.addColorStop(0.5,'rgba(255,253,235,0.75)');lg2.addColorStop(1,'rgba(255,255,255,0)');
-      ctx.fillStyle=lg2;ctx.fillRect(-R,-R,2*R,2*R);
-      for(let k=0;k<5;k++){const tw=Math.max(0,Math.sin(t*0.004+k*1.9)),a2=i*seg+seg*(0.2+0.6*((k*0.37)%1)),rr=R*(0.4+0.5*((k*0.61)%1));if(tw<0.3)continue;
-        ctx.save();ctx.translate(Math.cos(a2)*rr,Math.sin(a2)*rr);ctx.globalAlpha=tw;ctx.fillStyle='#fffdf0';ctx.beginPath();for(let j=0;j<8;j++){const aa=j*Math.PI/4,r3=j%2?R*0.008:R*0.035*tw;ctx.lineTo(Math.cos(aa)*r3,Math.sin(aa)*r3);}ctx.fill();ctx.restore();}
-      ctx.restore();ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*0.98,i*seg,(i+1)*seg);ctx.closePath();ctx.strokeStyle='#fff3c0';ctx.lineWidth=3;ctx.stroke();ctx.restore();}}
+}
   const sh=ctx.createRadialGradient(0,0,R*0.3,0,0,R);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(160,140,200,0.12)');ctx.fillStyle=sh;ctx.beginPath();ctx.arc(0,0,R*0.98,0,7);ctx.fill();
   const m=spin?spin.mult:effMult(),maxW=2*R*0.66*Math.sin(seg/2)*0.86,F='Quicksand,ui-rounded,system-ui,sans-serif';
   const fit=(txt,size)=>{ctx.font=`700 ${size}px ${F}`;const w=ctx.measureText(txt).width;if(w>maxW){size*=maxW/w;ctx.font=`700 ${size}px ${F}`;}return size;};
@@ -7281,10 +7282,19 @@ function drawWheel(t,off){
     if(MZ&&i===MAYO_I){const sc=R*0.19;ctx.save();ctx.translate(0,R*0.1);ctx.scale(sc,sc);ctx.fillStyle='#8a6a4a';ctx.fillRect(-0.06,0.1,0.12,0.5);ctx.fillStyle='#5f8ad8';ctx.beginPath();ctx.moveTo(-0.32,0.12);ctx.lineTo(-0.32,-0.12);ctx.arc(0,-0.12,0.32,Math.PI,0);ctx.lineTo(0.32,0.12);ctx.closePath();ctx.fill();ctx.fillStyle='#3f6ab8';ctx.fillRect(-0.32,0.02,0.64,0.1);ctx.fillStyle='#ff5c6a';ctx.fillRect(0.3,-0.36,0.06,0.3);ctx.fillRect(0.3,-0.36,0.18,0.1);ctx.restore();ctx.fillStyle='#b0741a';fit('PIGEON',R*0.085);ctx.fillText('PIGEON',0,-R*0.17);fit('MAYO',R*0.11);ctx.fillText('MAYO',0,-R*0.07);}
     else if(s.kind==='free'){const tx=String(s.v*m);fit(tx,R*0.14);ctx.fillStyle='#3f8a6c';ctx.fillText(tx,0,-R*0.07);fit('+FREE',R*0.1);ctx.fillText('+FREE',0,R*0.08);fit('SPIN',R*0.075);ctx.fillText('SPIN',0,R*0.18);}
     else if(s.kind==='pearls'){paintPearl(ctx,0,-R*0.085,R*0.07);const tx='+'+s.v*m;fit(tx,R*0.13);ctx.fillStyle='#a8762a';ctx.fillText(tx,0,R*0.09);}
-    else{const tx=String(s.v*m);fit(tx,R*0.17);if(s.kind==='treasure'){ctx.save();ctx.shadowColor='rgba(120,70,0,0.55)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fillStyle='#ffffff';ctx.fillText(tx,0,0);ctx.restore();ctx.lineWidth=1.2;ctx.strokeStyle='rgba(150,95,10,0.6)';ctx.strokeText(tx,0,0);ctx.fillStyle='#fffbe8';star(0,-R*0.17,R*0.055);}
+    else{const tx=String(s.v*m);fit(tx,R*0.17);if(s.kind==='treasure'){ctx.save();ctx.shadowColor='rgba(120,70,0,0.55)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fillStyle='#ffffff';ctx.fillText(tx,0,0);ctx.restore();ctx.lineWidth=1.2;ctx.strokeStyle='rgba(150,95,10,0.6)';ctx.strokeText(tx,0,0);ctx.fillStyle='#fffbe8';{const x=0,y=-R*0.17,r=R*0.055;ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?r*0.35:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.closePath();ctx.fill();}}
       else{ctx.fillStyle='#53627f';ctx.fillText(tx,0,0);}}
 
     ctx.restore();}
+  });
+  for(let i=0;i<n;i++){const s=SLICES[i];if(MZ&&i===MAYO_I)continue;
+    if(s.kind==='treasure'){ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*0.98,i*seg,(i+1)*seg);ctx.closePath();ctx.clip();
+      const ph=((t*0.00045)%1.6)-0.3,mid=(i+0.5)*seg,ca=Math.cos(mid),sa=Math.sin(mid),px=-sa,py=ca;const sw=R*0.5,o=(ph-0.5)*R*1.2;
+      const lg2=ctx.createLinearGradient(px*(o-sw)+ca*R*0.6,py*(o-sw)+sa*R*0.6,px*(o+sw)+ca*R*0.6,py*(o+sw)+sa*R*0.6);lg2.addColorStop(0,'rgba(255,255,255,0)');lg2.addColorStop(0.5,'rgba(255,253,235,0.75)');lg2.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=lg2;ctx.fillRect(-R,-R,2*R,2*R);
+      for(let k=0;k<5;k++){const tw=Math.max(0,Math.sin(t*0.004+k*1.9)),a2=i*seg+seg*(0.2+0.6*((k*0.37)%1)),rr=R*(0.4+0.5*((k*0.61)%1));if(tw<0.3)continue;
+        ctx.save();ctx.translate(Math.cos(a2)*rr,Math.sin(a2)*rr);ctx.globalAlpha=tw;ctx.fillStyle='#fffdf0';ctx.beginPath();for(let j=0;j<8;j++){const aa=j*Math.PI/4,r3=j%2?R*0.008:R*0.035*tw;ctx.lineTo(Math.cos(aa)*r3,Math.sin(aa)*r3);}ctx.fill();ctx.restore();}
+      ctx.restore();ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*0.98,i*seg,(i+1)*seg);ctx.closePath();ctx.strokeStyle='#fff3c0';ctx.lineWidth=3;ctx.stroke();ctx.restore();}}
   ctx.restore();
   ctx.beginPath();ctx.arc(0,0,R*0.98,0,7);ctx.strokeStyle='rgba(255,255,255,0.95)';ctx.lineWidth=3;ctx.stroke();
   const pr=Math.max(0,1-(t-hubPress)/220),hs=1-0.06*Math.sin(pr*Math.PI),ok=canSpin(),hr=R*0.3*hs;
@@ -7566,6 +7576,8 @@ function drawFx(t,layer,shiftY){
   fx=keep;
 }
 let lastInput=0;['pointerdown','pointermove','touchstart','wheel','keydown'].forEach(ev=>addEventListener(ev,()=>{lastInput=performance.now();/* wake a resting puzzle straight away */if(frame.zt){clearTimeout(frame.zt);frame.zt=0;requestAnimationFrame(frame);}},{passive:true,capture:true}));
+/* is the island on the build screen itself changing (pieces dropping in, a fresh finale, mist moving, camera turning; gentle bobbing doesn't count)? */
+function islandBusy(){const I=islands[save.current];return !!(I&&(I.drops.length||(I.fin&&performance.now()-I.fin.t0<8000)||Math.abs((I.mistLv||0)-(I.mistTo||0))>0.001))||(vT>0.02&&vT<0.98);}
 function busyNow(t){if(trans||spin||(GR&&GR.on)||fx.length||t-lastInput<2500||(mode==='pour'&&PG&&PG.anim))return true;try{if(CVX.busy())return true;}catch(_){}if(DB&&DB.balls&&DB.balls.length)return true;
   for(const id in islands)if(islands[id].drops.length)return true;return false;}
 function frame(t){
@@ -7576,13 +7588,13 @@ function frame(t){
      (mode==='pour'&&PG&&!PG.anim&&idleT>3000&&!busyNow(t))||
      ((mode==='hub'||mode==='build'||mode==='world')&&idleT>20000&&!busyNow(t)));
    if(calm){if(frame.calm){frame.zt=setTimeout(()=>{frame.zt=0;requestAnimationFrame(frame);},200);return;}frame.calm=1;}else frame.calm=0;}
-  {const b=busyNow(t),deep=!b&&t-lastInput>8000,deeper=!b&&t-lastInput>30000,pz=mode==='logic'&&!trans,pidle=t-lastInput,gap=pz?(fx.length||pidle<2000?33:pidle<10000?66:125):(mode==='cv'&&!trans)?(deeper?100:deep?48:33):b?0:deeper?100:deep?48:30;if(gap&&t-(frame.rt||0)<gap){requestAnimationFrame(frame);return;}frame.rt=t;let mov=!!(trans||spin||(GR&&GR.on));if(!mov)for(const id in islands)if(islands[id].drops.length){mov=true;break;}if((mode==='cv'&&!trans)?(CVX.sceneBusy()&&t-(frame.sh||0)>66):(mov||(!deeper&&t-(frame.sh||0)>(deep?1500:(t-lastInput<2500?120:500))))){renderer.shadowMap.needsUpdate=true;frame.sh=t;}frame.slow=!b;frame.deeper=deeper;if(document.body.classList.contains('zz')!==deep)document.body.classList.toggle('zz',deep);{const pr=(mode==='logic'&&!trans)?((LG&&LG.race)?1:Math.min(window.devicePixelRatio||1,1.5)):(mode==='cv'&&!trans)?Math.min(window.devicePixelRatio||1,deeper?1.25:1.5):Math.min(window.devicePixelRatio||1,deeper?1.25:1.75);if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);frame.force=t;}}}
+  {const b=busyNow(t),deep=!b&&t-lastInput>8000,deeper=!b&&t-lastInput>30000,pz=mode==='logic'&&!trans,pidle=t-lastInput,gap=pz?(fx.length||pidle<2000?33:pidle<10000?66:125):((mode==='cv'||mode==='build')&&!trans)?(deeper?100:deep?48:33):b?0:deeper?100:deep?48:30;if(gap&&t-(frame.rt||0)<gap){requestAnimationFrame(frame);return;}frame.rt=t;let mov=!!(trans||spin||(GR&&GR.on));if(!mov)for(const id in islands)if(islands[id].drops.length){mov=true;break;}if((mode==='build'&&!trans)?(islandBusy()&&t-(frame.sh||0)>66):(mode==='cv'&&!trans)?(CVX.sceneBusy()&&t-(frame.sh||0)>66):(mov||(!deeper&&t-(frame.sh||0)>(deep?1500:(t-lastInput<2500?120:500))))){renderer.shadowMap.needsUpdate=true;frame.sh=t;}frame.slow=!b;frame.deeper=deeper;if(document.body.classList.contains('zz')!==deep)document.body.classList.toggle('zz',deep);{const pr=(mode==='logic'&&!trans)?((LG&&LG.race)?1:Math.min(window.devicePixelRatio||1,1.5)):((mode==='cv'||mode==='build')&&!trans)?Math.min(window.devicePixelRatio||1,deeper?1.25:1.5):Math.min(window.devicePixelRatio||1,deeper?1.25:1.75);if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);frame.force=t;}}}
   now=t;
   if(trans){const e=ease(Math.min(1,(t-trans.t0)/trans.dur));for(const k in L)L[k]=trans.L0[k]+((k===trans.to?1:0)-trans.L0[k])*e;}
   CVX.tick(t);
   updateCamera(t);
   if(trans&&t-trans.t0>=trans.dur){const d=trans.done;trans=null;if(mode==='logic'||mode==='drop')frame.lz=t;if(mode==='hub')setTimeout(()=>{placeDrop.key=null;},60);for(const k in L)L[k]=k===mode?1:0;d&&d();}
-  if(consOpen&&($('consFrame')||$('qgFrame'))){}else if(!trans&&frame.rn>3&&document.querySelector('.card.show:not(#done):not(#plist)')){}else if(RC.open||(typeof SBR!=='undefined'&&SBR.open)){}else if(LG&&LG.race&&(mode==='logic'||(trans&&(trans.to==='logic'||trans.from==='logic')))){if(trans||!frame.sky||t-frame.sky>3000||t-(frame.force||0)<400){frame.sky=t;raceSkyRender(t);}}else if(L.world>0.5){UNI.st.k=Math.min(1,L.world*2-1);UNI.update(t);renderer.render(UNI.sc,UNI.cam);}else if((mode==='logic'||mode==='drop')&&!trans&&(frame.l3||0)>(frame.lz||0)&&t-(frame.force||0)>400){}else if(mode==='cv'&&!trans&&!CVX.sceneBusy()&&t-(frame.l3||0)<83&&t-(frame.force||0)>400){/* battery: while only the dice move, the island redraws ~12 times a second */}else{frame.l3=t;update3D(t);renderer.render(scene,camera);}frame.rn=(frame.rn||0)+1;
+  if(consOpen&&($('consFrame')||$('qgFrame'))){}else if(!trans&&frame.rn>3&&document.querySelector('.card.show:not(#done):not(#plist)')){}else if(RC.open||(typeof SBR!=='undefined'&&SBR.open)){}else if(LG&&LG.race&&(mode==='logic'||(trans&&(trans.to==='logic'||trans.from==='logic')))){if(trans||!frame.sky||t-frame.sky>3000||t-(frame.force||0)<400){frame.sky=t;raceSkyRender(t);}}else if(L.world>0.5){UNI.st.k=Math.min(1,L.world*2-1);UNI.update(t);renderer.render(UNI.sc,UNI.cam);}else if((mode==='logic'||mode==='drop')&&!trans&&(frame.l3||0)>(frame.lz||0)&&t-(frame.force||0)>400){}else if(mode==='build'&&!trans&&!islandBusy()&&t-(frame.l3||0)<83&&t-(frame.force||0)>400){/* battery: while only the wheel turns, the island redraws ~12 times a second */}else if(mode==='cv'&&!trans&&!CVX.sceneBusy()&&t-(frame.l3||0)<83&&t-(frame.force||0)>400){/* battery: while only the dice move, the island redraws ~12 times a second */}else{frame.l3=t;update3D(t);renderer.render(scene,camera);}frame.rn=(frame.rn||0)+1;
   if(!consOpen){const f=$('wfade'),v=(trans&&(trans.to==='world'||trans.from==='world'))?Math.max(0,1-Math.abs(L.world-0.5)*3.2):0;if(f._v!==v){f._v=v;f.style.opacity=v.toFixed(3);}}
   updateWorldLabels();
   if(mode==='hub'&&!trans&&worldOpen()&&!save.worldSeen&&!GR.on&&!document.querySelector('.card.show')){if(!frame.ow)frame.ow=t+2200;else if(t>frame.ow){frame.ow=0;openWorld();}}else frame.ow=0;
