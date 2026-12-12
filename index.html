@@ -610,6 +610,7 @@ body.rotBlock #rotNote{display:flex}
   <button class="btn" id="gsOk">Lift the mist</button>
 </div></div>
 <div id="players"></div>
+<div class="card" id="rcard"><div class="inner"><div class="kicker">Welcome back</div><h1 id="rTitle">Restore your profile?</h1><p id="rMsg">This brings back your saved progress and puts your marker back on the map. It replaces whatever is on this phone right now.</p><button class="btn" id="rGo">Restore my profile</button><button class="btn soft" id="rNo">Not now</button></div></div>
 <div class="card" id="pcard"><div class="inner">
   <div class="kicker">On the map</div>
   <h1>Your marker</h1>
@@ -1078,7 +1079,7 @@ function activeWorld(){const w=WORLDS.find(w=>unlocked(w.id)&&!isDone(w.id));if(
 save.current=activeWorld();
 let VR=REG(WMAP[save.current]);
 function hubFocus(){const a=activeWorld();if(REG(WMAP[a])===VR)return a;const ws=regWorlds(VR).filter(w=>unlocked(w.id));return(ws[ws.length-1]||regWorlds(VR)[0]).id;}
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+function persist(){if(window.__rst)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
 
 let buildTop=0,blockTop=0,hubTop=0,W,H,DPR,cell,boardX,boardY,boardS,trayY,trayH,tcell,shoreY,hudB,R,wcx,wcy;
 let board,tray,trayBorn=[0,0,0],score=0,shownScore=0,shells=0,sand=0,dShells=0,dSand=0,streak=0,miss=0,won=false,started=false,goal={shells:6,sand:4},boardWorld=null;
@@ -6177,6 +6178,14 @@ function orbitPlayers(){const box=$('wlabels'),t=performance.now(),seen=new Set(
 const GIFTS=[{id:'1ec0eb95-0d5f-4e7f-abe3-5018f5f3103a',k:'lily2000',amt:2000,msg:'A gift from the game maker · enjoy!'},
   {id:'b430d922-1d24-4858-8c4f-6bed86c7ac63',k:'nov24gift500',amt:500,msg:'A special gift from the game maker · enjoy!'},{id:'8779d662-5be6-4b38-bdd9-6a64618bd10d',k:'nov24gift500',amt:500,msg:'A special gift from the game maker · enjoy!'},{id:'1ec0eb95-0d5f-4e7f-abe3-5018f5f3103a',k:'nov24gift500',amt:500,msg:'A special gift from the game maker · enjoy!'},{id:'c962705d-e4ae-4c01-80db-ed701521faa1',k:'tyson2500',amt:2500,msg:'A gift from the game maker · enjoy!'},{id:'234696f3-e980-40f0-88b9-17d01b567a28',k:'gareth3000nov28',amt:3000,msg:'A gift for the game maker · enjoy!'},{id:'1ec0eb95-0d5f-4e7f-abe3-5018f5f3103a',k:'lily1647dec2',amt:1647,msg:'A gift from the game maker · enjoy!'},{id:'1ec0eb95-0d5f-4e7f-abe3-5018f5f3103a',k:'lily2301special',amt:2301,msg:'A special gift just for you · enjoy!'},{id:'c534b421-805b-4399-b56e-a583311cf4c4',k:'eli2301special',amt:2301,msg:'A special gift just for you · enjoy!'},{id:'234696f3-e980-40f0-88b9-17d01b567a28',k:'gareth5000dec2',amt:5000,msg:'A gift for the game maker · enjoy!'},{id:'234696f3-e980-40f0-88b9-17d01b567a28',k:'gareth9999dec6',amt:9999,msg:'A gift for the game maker · enjoy!'},{id:'234696f3-e980-40f0-88b9-17d01b567a28',k:'gareth14578dec7',amt:14578,msg:'A gift for the game maker · enjoy!'}];
 setInterval(()=>{try{if(!save.me)return;save.gifts=save.gifts||{};for(const g of GIFTS){if(g.id!==save.me.id||save.gifts[g.k])continue;save.gifts[g.k]=1;save.pearls+=g.amt;persist();updateHud(true);try{mayoBanner(g.amt.toLocaleString()+' coins',g.msg,'Special delivery','🎁',300,4600);}catch(_){toast('🎁 +'+g.amt.toLocaleString()+' coins',3000);}break;}}catch(_){}},3000);
+/* profile restore link: …#restore=CODE (one-time code made on the server for a player who lost their profile) */
+(function(){const m=location.hash.match(/^#restore=([A-Za-z0-9-]{6,40})$/);if(!m)return;const code=m[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}
+  setTimeout(()=>{const c=$('rcard');if(!c)return;c.style.zIndex=100000;c.classList.add('show');const msg=$('rMsg'),go=$('rGo'),no=$('rNo');no.onclick=()=>c.classList.remove('show');
+    go.onclick=async()=>{go.disabled=true;go.textContent='Restoring…';try{const sec=rid()+rid();const r=await fetch(SB_URL+'/rest/v1/rpc/restore_profile',{method:'POST',headers:sbH,body:JSON.stringify({p_code:code,p_secret:sec})});
+      if(!r.ok)throw new Error('bad');const j=await r.json();const o=j.save||{};o.me=Object.assign({},o.me||{},{id:j.id,name:j.name,icon:j.icon,secret:sec});delete o.me.photo;
+      window.__rst=1;localStorage.setItem(SAVE_KEY,JSON.stringify(o));try{sessionStorage.setItem('rstShow',j.name||'');}catch(_){}location.reload();}
+    catch(_){go.disabled=false;go.textContent='Restore my profile';$('rTitle').textContent='That link didn’t work';msg.textContent='This restore link has already been used or has expired. Ask for a new one.';go.style.display='none';no.textContent='OK';}};},1200);})();
+try{const rn=sessionStorage.getItem('rstShow');if(rn!==null){sessionStorage.removeItem('rstShow');setTimeout(()=>{try{mayoBanner('Welcome back'+(rn?', '+rn:''),'Your profile and progress are restored','Profile restored','🎉',300,5200);}catch(_){toast('Welcome back! Profile restored',4000);}},2500);}}catch(_){}
 /* one-off move: Gareth to 3 islands behind Kez (clockcat), skipped islands completed */
 setTimeout(function mvG(){try{if(!save.me||!save.me.id){setTimeout(mvG,1500);return;}
 if(save.me.id!=='234696f3-e980-40f0-88b9-17d01b567a28'||(save.gifts&&save.gifts.garethMoveDec8))return;
@@ -8833,7 +8842,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1796849334';
+const BUILD='1797044010';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
