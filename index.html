@@ -291,7 +291,7 @@ h1{margin:4px 0 6px;font-size:28px;color:#4b5a73;font-weight:700}
 .btn:active{transform:scale(.97)}
 .btn.soft{background:transparent;color:#6f84a1;box-shadow:none;margin-top:6px;font-size:15px}
 
-.wlabel.rocketL{background:linear-gradient(180deg,rgba(255,122,184,.92),rgba(160,60,200,.92))!important;border-color:rgba(255,220,240,.9)!important;box-shadow:0 0 18px rgba(255,122,184,.55)}.wlabel.rocketL b{letter-spacing:.14em}.wlabel.rocketL span{color:#ffe9f4!important}
+.wlabel.rocketL{background:linear-gradient(180deg,rgba(255,122,184,.92),rgba(160,60,200,.92))!important;border-color:rgba(255,220,240,.9)!important;box-shadow:0 0 18px rgba(255,122,184,.55)}.wlabel.rocketL b{letter-spacing:.14em}.holeL{background:linear-gradient(180deg,rgba(20,10,40,.92),rgba(70,30,120,.92))!important;border-color:rgba(255,190,120,.85)!important;box-shadow:0 0 20px rgba(255,150,80,.45)}.holeL b{letter-spacing:.08em;color:#ffe0b8!important}.holeL span{color:#d8c8ff!important}.wlabel.rocketL span{color:#ffe9f4!important}
 .bearPill .gshim{font-style:normal;font-size:inherit;letter-spacing:inherit}
 #bearView{position:fixed;inset:0;z-index:5;display:none;background:#140f33;color:#fff;font-family:inherit;opacity:0;transition:opacity .5s}#bearCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #bBear{display:none!important;position:absolute;left:50%;width:min(38vw,160px);pointer-events:none;animation:bFloat 5s ease-in-out infinite}#bBear.plant{animation:bPlant 1.6s ease-in forwards}#bBear.dance{animation:bDance .5s ease-in-out 6}
@@ -7979,7 +7979,35 @@ rays.material.rotation=t*0.00005;rays2.material.rotation=-t*0.00003;halo.materia
   sbear.scale.setScalar(2.5);{/* fixed spot in the universe (it turns with the view like the rocket), in the open space to the right of the newest planets */const o3=75.5,rb=1.99;sbear.position.set(Math.sin(rb)*o3,-14,Math.cos(rb)*o3);}sbear.visible=window.BEAR_ON!==false;sc.add(sbear);
   const _ru=update;update=function(t){_ru(t);rocket.position.y=-14+Math.sin(t*0.002)*0.6;rocket.rotation.y=t*0.0006;rocket.userData.fl.scale.y=0.8+Math.random()*0.4;sbear.position.y=-14+Math.sin(t*0.0016+1)*0.8;sbear.lookAt(cam.position);sbear.rotateY(Math.sin(t*0.0007)*0.15);sbear.rotateZ(Math.sin(t*0.0011)*0.1);};
   const _rp=pick;pick=function(x,y){if(RACE_ON){const c=toScr(rocket.position);if(c.z<1&&Math.hypot(c.x-x,c.y-y)<64)return 'rocket';}if(window.BEAR_ON!==false){const c=toScr(sbear.position);if(c.z<1&&Math.hypot(c.x-x,c.y-y)<70)return 'bear';}return _rp(x,y);};
-  return{sky:{neb,starsP,starM},rocket,sbear,sun,sunR:R_.sun,sc,cam,update,st,PL,toScr,pick,moon,MR,moonHidden,FIN,skyFlash:()=>FIN.flash,sunTop:()=>toScr(new V3(0,R_.sun*1.25,0).applyQuaternion(sun.quaternion)),setYaw:v=>{yawT=v;},get yaw(){return yawT;},/* is this planet on the side we're facing? (the universe spins all the way round) */facing:r=>{const d=PL[r];const x=((d.ang-yawT)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return Math.abs(x)<1.5;}};
+  /* SUPER-MASSIVE BLACK HOLE (coming soon): fills the empty sweep of space past the last planets; one day a portal to something new */
+  const hole=new THREE.Group();const HR=12;{const oH=72,aH=4.95;hole.position.set(Math.sin(aH)*oH,-8,Math.cos(aH)*oH);
+    const disk=new THREE.Mesh(new THREE.RingGeometry(HR*1.22,HR*4.2,160,6),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uT:{value:0}},
+      vertexShader:`varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`uniform float uT;varying vec2 vP;
+        float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+        void main(){float r=length(vP)/${HR.toFixed(1)},a=atan(vP.y,vP.x);float sw=a+uT*1.6/(r*r)+log(r)*2.2;
+          vec2 q=vec2(cos(sw),sin(sw))*r;float b=n(q*2.2+3.)*0.55+n(q*6.5)*0.3+n(vec2(sw*8.,r*20.))*0.25;
+          float t=clamp((r-1.22)/(4.2-1.22),0.,1.);vec3 hot=vec3(1.,.86,.62),mid=vec3(1.,.48,.16),cool=vec3(.55,.25,.95);
+          vec3 c=mix(hot,mid,smoothstep(0.,.3,t));c=mix(c,cool,smoothstep(.3,.9,t));
+          float al=smoothstep(0.,.05,t)*(1.-smoothstep(.55,1.,t))*(.18+b*.75)*(1.05-t*.55);gl_FragColor=vec4(c*(.6+b*.55),al);}`}));
+    const tilt=new THREE.Group();hole.add(tilt);disk.rotation.x=-0.12;tilt.add(disk);hole.userData.tilt=tilt;hole.userData.disk=disk;
+    hole.add(new THREE.Mesh(new THREE.SphereGeometry(HR,48,32),new THREE.MeshBasicMaterial({color:'#000000'})));
+    const ringTex=tex(512,512,(g,w)=>{const c=w/2;for(const[r0,r1,col]of[[0.70,0.98,'rgba(255,190,110,'],[0.74,0.86,'rgba(255,245,220,']]){const gr=g.createRadialGradient(c,c,c*r0,c,c,c*r1);gr.addColorStop(0,col+'0)');gr.addColorStop(0.35,col+'0.95)');gr.addColorStop(1,col+'0)');g.fillStyle=gr;g.fillRect(0,0,w,w);}});
+    const ring=new THREE.Sprite(new THREE.SpriteMaterial({map:ringTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));ring.scale.set(HR*2.95,HR*2.95,1);hole.add(ring);
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#9a6aff',transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.set(HR*11,HR*11,1);halo.renderOrder=-1;hole.add(halo);
+    const N=420,pa=new Float32Array(N*3),pb=new Float32Array(N);for(let i=0;i<N;i++){pa[i*3]=Math.random();pa[i*3+1]=Math.random()*Math.PI*2;pa[i*3+2]=(Math.random()-0.5);pb[i]=Math.random();}
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pa,3));pg.setAttribute('seed',new THREE.BufferAttribute(pb,1));
+    const parts=new THREE.Points(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:{value:0},uR:{value:HR}},
+      vertexShader:`uniform float uT,uR;attribute float seed;varying float vA;void main(){float f=fract(position.x-uT*0.05*(0.6+seed));float r=uR*(1.25+f*5.);float a=position.y+uT*0.9/(1.+f*3.)+(1.-f)*4.;
+        vec3 p=vec3(cos(a)*r,sin(a)*r,position.z*r*0.06);vA=smoothstep(0.,.15,f)*(1.-smoothstep(.7,1.,f));
+        vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=(0.8+seed*1.6)*(200./-mv.z);gl_Position=projectionMatrix*mv;}`,
+      fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.72,.45,vA*.8*(1.-smoothstep(.15,.5,d)));}`}));
+    disk.add(parts);hole.userData.parts=parts;}
+  sc.add(hole);
+  {const _hu=update;update=function(t){_hu(t);const s=t*0.001;hole.userData.disk.material.uniforms.uT.value=s;hole.userData.parts.material.uniforms.uT.value=s;/* the disk always tilts toward the viewer, like the real thing */const lc=hole.parent.worldToLocal(cam.position.clone());hole.userData.tilt.rotation.y=Math.atan2(lc.x-hole.position.x,lc.z-hole.position.z);};}
+  {const _hp=pick;pick=function(x,y){const c=toScr(hole.position);if(c.z<1){const e=toScr(hole.position.clone().add(cam.up.clone().multiplyScalar(HR*2.2)));if(Math.hypot(c.x-x,c.y-y)<Math.max(60,Math.hypot(e.x-c.x,e.y-c.y)))return 'hole';}return _hp(x,y);};}
+  return{sky:{neb,starsP,starM},rocket,sbear,hole,HR,sun,sunR:R_.sun,sc,cam,update,st,PL,toScr,pick,moon,MR,moonHidden,FIN,skyFlash:()=>FIN.flash,sunTop:()=>toScr(new V3(0,R_.sun*1.25,0).applyQuaternion(sun.quaternion)),setYaw:v=>{yawT=v;},get yaw(){return yawT;},/* is this planet on the side we're facing? (the universe spins all the way round) */facing:r=>{const d=PL[r];const x=((d.ang-yawT)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return Math.abs(x)<1.5;}};
 })();
 let _cd=0,_cdt=0;const consDone=()=>{const n=performance.now();if(n-_cdt>1000){_cdt=n;try{const c=JSON.parse(localStorage.getItem('cc-v1')||'{}');_cd=(c.done||[]).length>=279;}catch(e){_cd=false;}}return _cd;};
 const keepTotals=()=>{let n=0,o=0;WORLDS.forEach(w=>{n+=(KEEPS[w.id]||[]).length;o+=keepsOwned(w.id).length;});return{n,o};};
@@ -7989,7 +8017,7 @@ const moonOpen=()=>keepTotals().o>=MOON_NEED();
 function regionProgress(r){const ws=regWorlds(r);return{done:ws.filter(w=>isDone(w.id)).length,n:ws.length};}
 const worldOpen=()=>isDone('palace');
 const wLabels={};
-function makeWorldLabels(){const box=$('wlabels');{const d=document.createElement('button');d.className='wlabel pill moonL';d.innerHTML='<b></b><span></span>';d.addEventListener('click',()=>{audio.wake();pickMoon();});box.appendChild(d);wLabels.moon=d;}for(let r=1;r<=15;r++){const d=document.createElement('button');d.className='wlabel pill';d.innerHTML='<b></b><span></span>';d.addEventListener('click',()=>{audio.wake();pickRegion(r);});box.appendChild(d);wLabels[r]=d;}{const d=document.createElement('button');d.className='wlabel pill rocketL';d.innerHTML='<b>ROCKET RACE</b><span>Race 2 friends · win 7,000 gold</span>';d.addEventListener('click',()=>{audio.wake();openRace();});box.appendChild(d);wLabels.rocket=d;}{const d=document.createElement('button');d.className='wlabel pill wNav';d.innerHTML='<b></b><span></span>';d.addEventListener('click',()=>{audio.wake();sfx.pick();UNI.setYaw(UNI.yaw>0.8?0:Math.PI/2);});box.appendChild(d);wLabels.nav=d;}}
+function makeWorldLabels(){const box=$('wlabels');{const d=document.createElement('button');d.className='wlabel pill moonL';d.innerHTML='<b></b><span></span>';d.addEventListener('click',()=>{audio.wake();pickMoon();});box.appendChild(d);wLabels.moon=d;}for(let r=1;r<=15;r++){const d=document.createElement('button');d.className='wlabel pill';d.innerHTML='<b></b><span></span>';d.addEventListener('click',()=>{audio.wake();pickRegion(r);});box.appendChild(d);wLabels[r]=d;}{const d=document.createElement('button');d.className='wlabel pill rocketL';d.innerHTML='<b>ROCKET RACE</b><span>Race 2 friends · win 7,000 gold</span>';d.addEventListener('click',()=>{audio.wake();openRace();});box.appendChild(d);wLabels.rocket=d;}{const d=document.createElement('button');d.className='wlabel pill holeL';d.innerHTML='<b>✦ The Black Hole</b><span>Coming soon</span>';d.addEventListener('click',()=>{audio.wake();openHole();});box.appendChild(d);wLabels.hole=d;}{const d=document.createElement('button');d.className='wlabel pill wNav';d.innerHTML='<b></b><span></span>';d.addEventListener('click',()=>{audio.wake();sfx.pick();UNI.setYaw(UNI.yaw>0.8?0:Math.PI/2);});box.appendChild(d);wLabels.nav=d;}}
 /* every player's icon + name orbits the planet they're currently on (universe map) */
 const ORB={els:{}};
 function orbitPlayers(){const box=$('wlabels'),t=performance.now(),seen=new Set(),by={};
@@ -8035,6 +8063,7 @@ function updateWorldLabels(){{const b=$('sunBub');if(L.world<0.9)b.classList.rem
     if(mb._left==null&&!hid&&L.world>0.95&&!trans&&save.moonNudge!==dk&&moonOpen()&&ccLeft()>0){save.moonNudge=dk;persist();mb._left=7000;mb._wait=900;}
     /* the 7 seconds only count down while the moon is actually in view */const dt=Math.min(100,now-(mb._lt||now));mb._lt=now;const vis=!hid&&L.world>0.9&&!trans;if(vis&&mb._left>0){if(mb._wait>0)mb._wait-=dt;else mb._left-=dt;}const on=vis&&mb._left>0&&!(mb._wait>0);mb.classList.toggle('show',!!on);if(on){const c0=UNI.toScr(UNI.moon.position),ed=UNI.toScr(UNI.moon.position.clone().add(UNI.cam.up.clone().multiplyScalar(UNI.MR))),rad=Math.hypot(ed.x-c0.x,ed.y-c0.y),bw=mb.offsetWidth||220;mb.style.transform=`translate(${Math.max(8+bw/2,Math.min(W-8-bw/2,c0.x)).toFixed(1)}px,${(c0.y-rad*1.1-12).toFixed(1)}px) translate(-50%,-100%)`;}}
   {const e=wLabels.nav;e.style.display='none';}if(0){const e=wLabels.nav,far=UNI.yaw>0.8,txt=far?'‹ Our worlds|':(REGIONS[5]&&regWorlds(5).length?'New worlds ›|':'Coming soon ›|');if(e.dataset.t!==txt){e.dataset.t=txt;const[a,b]=txt.split('|');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;}const bw=e.offsetWidth||150;e.style.transform=`translate(${W-10-bw/2}px,${(H*0.4).toFixed(0)}px) translate(-50%,0)`;}
+  {const e=wLabels.hole,c0=UNI.toScr(UNI.hole.position),ed=UNI.toScr(UNI.hole.position.clone().add(UNI.cam.up.clone().multiplyScalar(UNI.HR*1.6))),rad=Math.hypot(ed.x-c0.x,ed.y-c0.y),off=c0.z>1||c0.x<-120||c0.x>W+120||c0.y<-60||c0.y>H+60;e.style.display=off?'none':'';if(!off){const lw=e.offsetWidth||170;e.style.transform=`translate(${Math.max(8+lw/2,Math.min(W-8-lw/2,c0.x)).toFixed(1)}px,${Math.min(H-70,c0.y+rad+8).toFixed(1)}px) translate(-50%,0)`;}}
   {const e=wLabels.rocket,c0=UNI.toScr(UNI.rocket.position),off=!RACE_ON||c0.z>1||c0.x<-90||c0.x>W+90||c0.y<-40||c0.y>H+40;e.style.display=off?'none':'';if(!off)e.style.transform=`translate(${c0.x.toFixed(1)}px,${(c0.y+38).toFixed(1)}px) translate(-50%,0)`;{const rr=RC.st&&RC.st.race,mine=!!(save.me&&rr&&rr.seat&&rr.status!=='done'),k=mine?save.me.id+'|'+(save.me.icon||'paw')+'|'+(save.me.photo?1:0):'';const W_=UNI.rocket.userData;if(W_._k!==k){W_._k=k;W_.win.material.map=mine?raceFaceTex(save.me.id,save.me.icon,save.me.photo?Date.now():0):W_.ft;W_.win.material.needsUpdate=true;}}
   const sub=RC.sub();if(e.dataset.t!==sub){e.dataset.t=sub;e.querySelector('span').innerHTML=sub.replace(/7,000 gold/,'<b class="gshim">7,000 gold</b>');}}
   try{orbitPlayers();}catch(_){}
@@ -9709,6 +9738,7 @@ function updateLabels(){
 /* ---------- wheel ---------- */
 const effMult=()=>save.free>0?((save.freeM&&save.freeM.length)?save.freeM[save.freeM.length-1]:1):save.mult;
 function canSpin(){return save.stage<NSC()&&(save.free>0||save.pearls>=SPIN_COST*save.mult);}
+function openHole(){try{sfx.pick();}catch(_){}mayoBanner('The Black Hole','A portal to something new is opening… coming soon','Coming soon','🌀',0,4200);}
 function mayoBanner(name,sub,kick='Special delivery!',icon='📬',delay=1500,ms=5200){setTimeout(()=>{$('mayoName').textContent=name;$('mayoSub').textContent=sub;$('mayoKick').textContent=kick;$('mayoIco').textContent=icon;const b=$('mayoBan');b.classList.add('show');clearTimeout(mayoBanner.t);mayoBanner.t=setTimeout(()=>b.classList.remove('show'),ms);b.onclick=()=>b.classList.remove('show');},delay);}
 const MAYO_I=1,MAYO_GAP=7,MAYO_SPINS=7,MAYO_CYC=MAYO_GAP+MAYO_SPINS,mayoCyc=n=>Math.floor(n/MAYO_CYC),mayoOn=()=>{const n=save.spinN||0;return n%MAYO_CYC>=MAYO_GAP&&save.mayoCyc!==mayoCyc(n);},mayoLeft=()=>MAYO_CYC-((save.spinN||0)%MAYO_CYC);
 function mayoAnnounce(delay){const n=save.spinN||0;if(!mayoOn()||save.mayoAnn===mayoCyc(n))return;save.mayoAnn=mayoCyc(n);persist();try{const a=audio.ctx;if(a&&!audio.muted)[523.25,659.25,783.99,1046.5].forEach((f,k)=>audio.tone(f,k*0.09,0.6,0.03,'triangle'));}catch(_){}
@@ -9935,7 +9965,7 @@ $('worldBtn').addEventListener('click',()=>{audio.wake();if(mode==='world')goHub
 let wDrag=null;
 cv.addEventListener('pointerdown',e=>{if(mode!=='world'||trans)return;wDrag={x:e.clientX,y:e.clientY,yaw:UNI.yaw,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!wDrag)return;const dx=e.clientX-wDrag.x;if(Math.abs(dx)>8||Math.abs(e.clientY-wDrag.y)>8)wDrag.moved=true;if(wDrag.moved)UNI.setYaw(wDrag.yaw-dx/W*1.1);});
-cv.addEventListener('pointerup',e=>{if(!wDrag)return;const d=wDrag;wDrag=null;if(!d.moved&&!document.body.classList.contains('uniLand')){const r=UNI.pick(e.clientX,e.clientY);if(r==='rocket')openRace();else if(r==='bear')openBear();else if(r==='catventure')CVX.fromUniverse();else if(r==='quack')openQuack();else if(r==='moon')pickMoon();else if(r)pickRegion(r);}});
+cv.addEventListener('pointerup',e=>{if(!wDrag)return;const d=wDrag;wDrag=null;if(!d.moved&&!document.body.classList.contains('uniLand')){const r=UNI.pick(e.clientX,e.clientY);if(r==='rocket')openRace();else if(r==='hole')openHole();else if(r==='bear')openBear();else if(r==='catventure')CVX.fromUniverse();else if(r==='quack')openQuack();else if(r==='moon')pickMoon();else if(r)pickRegion(r);}});
 $('dropLabel').addEventListener('click',()=>{audio.wake();$('dropBubble').classList.remove('show');goDrop();});
 $('dropBubble').addEventListener('click',()=>{audio.wake();$('dropBubble').classList.remove('show');goDrop();});
 $('dBack').addEventListener('click',()=>{audio.wake();goHub();});
@@ -10827,7 +10857,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797081833';
+const BUILD='1797268866';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
