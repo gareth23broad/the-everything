@@ -783,7 +783,7 @@ const SHAPES=[
   [[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[1,1],[2,1]],[[0,2],[1,0],[1,1],[1,2]],
 ];
 const WORDS=['Lovely','Beautiful','Serene','Wonderful','Dreamy','So calm','Gorgeous'];
-const SPIN_COST=20;const WMULTS=[1,2,3,5,10];const bestWMult=a=>WMULTS.filter(m=>m<=Math.max(1,a)).pop();
+const SPIN_COST=20;const WMULTS=[1,2,3,5,10,20];const bestWMult=a=>WMULTS.filter(m=>m<=Math.max(1,a)).pop();
 const SLICES=[{v:100},{v:40},{kind:'pearls',v:40},{v:80},{kind:'free',v:50},{v:150},{v:60},{kind:'treasure',v:1000},{v:200},{v:300}];
 const SLICE_COLS=['#fdf8f3','#e8e0f7','#d6efea','#fbe2dc'];
 
@@ -10922,7 +10922,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797288539';
+const BUILD='1797289179';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
