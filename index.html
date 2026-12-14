@@ -1160,10 +1160,10 @@ R15W.forEach((w,i)=>{const b=WORLDS[i];w.region=15;w.pos=b.pos.slice();w.scale=(
 /*</R15W>*/
 /*</R2:W>*/
 const MISTS=[];
-const REGIONS={1:{name:'The Bay',top:[.776,.831,.941],mid:[.918,.847,.902],hor:[.984,.890,.824],deep:[.50,.72,.79],smid:[.66,.83,.86],skyc:[.98,.89,.83],lag:[.64,.90,.87]},
-  3:{name:'The Sunset',top:[.70,.89,.74],mid:[.85,.95,.83],hor:[.96,.97,.82],deep:[.96,.62,.44],smid:[.99,.75,.56],skyc:[.95,.93,.80],lag:[1.0,.84,.64]},
-  2:{name:'The Lilac Sea',top:[.745,.735,.945],mid:[.935,.835,.925],hor:[.990,.880,.860],deep:[.55,.60,.83],smid:[.71,.73,.91],skyc:[.97,.885,.905],lag:[.73,.84,.95]},
-  4:{name:'The Candy Coast',top:[.99,.94,.72],mid:[1.0,.96,.86],hor:[1.0,.90,.92],deep:[.96,.52,.74],smid:[.99,.70,.84],skyc:[1.0,.93,.90],lag:[1.0,.84,.92]},
+const REGIONS={1:{name:'Bay',top:[.776,.831,.941],mid:[.918,.847,.902],hor:[.984,.890,.824],deep:[.50,.72,.79],smid:[.66,.83,.86],skyc:[.98,.89,.83],lag:[.64,.90,.87]},
+  3:{name:'Sunset',top:[.70,.89,.74],mid:[.85,.95,.83],hor:[.96,.97,.82],deep:[.96,.62,.44],smid:[.99,.75,.56],skyc:[.95,.93,.80],lag:[1.0,.84,.64]},
+  2:{name:'Lilac Sea',top:[.745,.735,.945],mid:[.935,.835,.925],hor:[.990,.880,.860],deep:[.55,.60,.83],smid:[.71,.73,.91],skyc:[.97,.885,.905],lag:[.73,.84,.95]},
+  4:{name:'Candy Coast',top:[.99,.94,.72],mid:[1.0,.96,.86],hor:[1.0,.90,.92],deep:[.96,.52,.74],smid:[.99,.70,.84],skyc:[1.0,.93,.90],lag:[1.0,.84,.92]},
   5:{name:'Dino Valley',top:[.80,.93,.82],mid:[.93,.97,.84],hor:[1.0,.93,.78],deep:[.30,.62,.52],smid:[.48,.78,.66],skyc:[.98,.93,.80],lag:[.60,.88,.74]},
   6:{name:'Gobble Grove',top:[.96,.78,.56],mid:[1.0,.88,.70],hor:[1.0,.80,.56],deep:[.27,.43,.50],smid:[.47,.60,.62],skyc:[1.0,.86,.62],lag:[.66,.76,.66]},
   7:{name:'Spooky Shores',top:[.40,.31,.60],mid:[.70,.52,.78],hor:[1.0,.66,.46],deep:[.17,.15,.30],smid:[.31,.25,.47],skyc:[1.0,.78,.55],lag:[.42,.80,.52]}};
@@ -1180,15 +1180,15 @@ REGIONS[10]={name:'Silver Screen',top:[.36,.30,.58],mid:[.80,.62,.80],hor:[1.0,.
 
 /*</R10R>*/
 /*<R11R>*/
-REGIONS[11]={name:'The Mocha Isles',top:[.56,.40,.30],mid:[.92,.72,.56],hor:[1.0,.88,.74],deep:[.30,.20,.16],smid:[.58,.42,.32],skyc:[.98,.86,.74],lag:[.78,.62,.48]};
+REGIONS[11]={name:'Mocha Isles',top:[.56,.40,.30],mid:[.92,.72,.56],hor:[1.0,.88,.74],deep:[.30,.20,.16],smid:[.58,.42,.32],skyc:[.98,.86,.74],lag:[.78,.62,.48]};
 
 /*</R11R>*/
 /*<R12R>*/
-REGIONS[12]={name:'The Snip & Curl Isles',top:[.62,.48,.70],mid:[.96,.76,.86],hor:[1.0,.86,.86],deep:[.30,.22,.42],smid:[.66,.50,.74],skyc:[.98,.84,.90],lag:[.84,.66,.86]};
+REGIONS[12]={name:'Snip & Curl Isles',top:[.62,.48,.70],mid:[.96,.76,.86],hor:[1.0,.86,.86],deep:[.30,.22,.42],smid:[.66,.50,.74],skyc:[.98,.84,.90],lag:[.84,.66,.86]};
 
 /*</R12R>*/
 /*<R13R>*/
-REGIONS[13]={name:'The Questing Isles',top:[.30,.28,.56],mid:[.64,.54,.80],hor:[.98,.82,.70],deep:[.14,.16,.34],smid:[.34,.38,.62],skyc:[.82,.74,.88],lag:[.50,.62,.74]};
+REGIONS[13]={name:'Questing Isles',top:[.30,.28,.56],mid:[.64,.54,.80],hor:[.98,.82,.70],deep:[.14,.16,.34],smid:[.34,.38,.62],skyc:[.82,.74,.88],lag:[.50,.62,.74]};
 
 /*</R13R>*/
 /*<R14R>*/
@@ -10857,7 +10857,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797269748';
+const BUILD='1797269947';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
