@@ -9808,7 +9808,7 @@ function mayoAfterSpin(s){const n=save.spinN||0;
   if(s.mayo&&!mayoOn()){mayoBanner('Time’s up!','Pigeon Mayo flew away… it’ll be back in '+MAYO_GAP+' spins','Pigeon Mayo','🪶',1800,4800);return;}
   if(s.mayo&&mayoOn()){const l=mayoLeft();setTimeout(()=>toast(l===1?'🕊️ Last spin to catch Pigeon Mayo!':'🕊️ Pigeon Mayo · '+l+' spins left',2200),1600);return;}
   mayoAnnounce(1800);}
-function pigeonMayo(){const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none';const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;document.body.appendChild(cv);const g=cv.getContext('2d');g.scale(d,d);
+function pigeonMayo(pm){const PM=Math.max(1,pm|0);const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none';const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;document.body.appendChild(cv);const g=cv.getContext('2d');g.scale(d,d);
   const W2=innerWidth,H2=innerHeight,t0=performance.now(),parts=[];let burst=false,awarded=false;
   try{const a=audio.ctx;if(a&&!audio.muted){const coo=(when,f0,f1,len)=>{const o=a.createOscillator(),gg=a.createGain(),tr=a.createOscillator(),tg=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.type='triangle';const t=a.currentTime+when;o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f1,t+len);tr.frequency.value=22;tg.gain.value=0.02;tr.connect(tg);tg.connect(gg.gain);gg.gain.setValueAtTime(0.0001,t);gg.gain.exponentialRampToValueAtTime(0.06,t+0.05);gg.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(lp).connect(gg).connect(audio.master);o.start(t);tr.start(t);o.stop(t+len+0.05);tr.stop(t+len+0.05);};
     coo(0.15,300,270,0.3);coo(0.5,330,250,0.55);coo(1.5,300,270,0.3);coo(1.85,340,250,0.6);
@@ -9856,7 +9856,7 @@ function pigeonMayo(){const cv=document.createElement('canvas');cv.style.cssText
   const mayoWin=()=>{const el=document.getElementById('insane');el.querySelector('span').textContent='PIGEON MAYO!';el.querySelector('span').style.fontSize='min(15vw,86px)';el.classList.remove('go');void el.offsetWidth;el.classList.add('go');const f=document.getElementById('goldFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');sfx.tada&&sfx.tada();if(navigator.vibrate)try{navigator.vibrate([30,40,30]);}catch(_){}
     const tg=dropTarget();
     if(tg){save.keeps=save.keeps||{};(save.keeps[tg.id]=save.keeps[tg.id]||[]).push(tg.k);save.prizeTarget=null;try{placeKeep(islands[tg.id],tg.k,true);}catch(_){}const nm=KEEPS[tg.id][tg.k].name;persist();mayoBanner(nm,'Delivered to '+WMAP[tg.id].name);try{refreshPedestal();}catch(_){}}
-    else{save.pearls+=100;persist();updateHud(true);mayoBanner('100 coins','No keepsakes left · the pigeon brought coins instead');}};
+    else{const cv2=100*PM;save.pearls+=cv2;persist();updateHud(true);mayoBanner(cv2.toLocaleString()+' coins','No keepsakes left · the pigeon brought coins instead');}};
   requestAnimationFrame(step);}
 function trySpin(){
   if(spin||mode!=='build'||save.stage>=NSC())return;
@@ -9875,7 +9875,7 @@ function updateSpin(t){
   const p=Math.min(1,(t-spin.t0)/spin.dur);wheelRot=spin.from+(spin.to-spin.from)*(1-Math.pow(1-p,4));
   const seg=Math.PI*2/SLICES.length,idx=Math.floor(mod(-Math.PI/2-wheelRot,Math.PI*2)/seg);
   if(idx!==spin.idx){if(spin.idx>=0){sfx.tick();pointerWob=1;}spin.idx=idx;}
-  if(p>=1){const s=spin;spin=null;if(s.mayo&&s.k===MAYO_I){save.mayoCyc=s.cyc;persist();pigeonMayo();return;}reward(s.k,s.mult);mayoAfterSpin(s);}
+  if(p>=1){const s=spin;spin=null;if(s.mayo&&s.k===MAYO_I){save.mayoCyc=s.cyc;persist();pigeonMayo(s.mult);return;}reward(s.k,s.mult);mayoAfterSpin(s);}
 }
 function reward(k,m){
   const s=SLICES[k],t=performance.now(),px=wcx,py=wcy-R*1.15;
@@ -10922,7 +10922,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797289179';
+const BUILD='1797290404';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
