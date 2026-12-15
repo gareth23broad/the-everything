@@ -10892,6 +10892,25 @@ setTimeout(()=>{qgInbox.at=Date.now();qgInbox().catch(()=>{});},12000);
   const _w=updateWorldLabels;updateWorldLabels=function(){_w();if(L.world<0.5){e.style.display='none';return;}{const k=QG_GIFTS>0?1:0;if(e._k!==k){e._k=k;e.innerHTML='<b>QUACK GRAB</b><span>'+(k?'🎁 A duck for you!':'Win rubber ducks')+'</span>';}}const c0=UNI.toScr(g.position),off=c0.z>1||c0.x<-90||c0.x>W+90||c0.y<-40||c0.y>H+40;e.style.display=off?'none':'';
     if(!off){const tp=UNI.toScr(g.position.clone().add(UNI.cam.up.clone().multiplyScalar(14)));e.style.transform=`translate(${c0.x.toFixed(1)}px,${(tp.y-4).toFixed(1)}px) translate(-50%,-100%)`;}};
   window.__qIcon=g;window.__qGl=gl;window.__qRing=[ring,ring2];})();
+/* ===== WORLD BUILDER: every island on every planet built → the planets turn polished gold, a glowing golden path joins them in order, +50,000 coins once ===== */
+(function(){const allIsl=()=>WORLDS.every(w=>isDone(w.id));let built=false,path=null,pul=[],halos=[],ig=-1,curve=null;const sc=UNI.sc;
+  function build(){built=true;const pts=[];for(let r=1;r<=15;r++){const P=UNI.PL[r];if(P)pts.push(P.grp.position.clone());}if(pts.length<2)return;
+    curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');path=new THREE.Mesh(new THREE.TubeGeometry(curve,420,0.6,8,false),new THREE.MeshBasicMaterial({color:'#ffc83a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));sc.add(path);
+    for(let k=0;k<7;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#fff1b0',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(3.2,3.2,1);sc.add(sp);pul.push({sp,o:k/7});}
+    for(let r=1;r<=15;r++){const P=UNI.PL[r];if(!P)continue;const h=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffcf4a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));h.scale.set(P.size*4.4,P.size*4.4,1);P.grp.add(h);halos.push(h);
+      const m=P.body&&P.body.material;if(m){m.userData.g0={c:m.color.clone(),e:m.emissive.clone(),ei:m.emissiveIntensity,ro:m.roughness,me:m.metalness};}}}
+  function gild(on){for(let r=1;r<=15;r++){const P=UNI.PL[r],m=P&&P.body&&P.body.material;if(!m||!m.userData.g0)continue;const g=m.userData.g0;
+    if(on){m.color.set('#ffe6a0');m.emissive.set('#c88a10');m.emissiveIntensity=0.6;m.roughness=0.4;m.metalness=0.1;}else{m.color.copy(g.c);m.emissive.copy(g.e);m.emissiveIntensity=g.ei;m.roughness=g.ro;m.metalness=g.me;}m.needsUpdate=true;}}
+  let gl=false;
+  const _u=UNI.update;UNI.update=function(t){_u(t);const on=allIsl();if(on&&!built)build();if(!path)return;
+    if(on!==gl){gl=on;gild(on);}
+    if(on&&!(save.gifts&&save.gifts.worldBuilder)&&mode==='world'&&!(typeof qgOpen!=='undefined'&&qgOpen)&&!(typeof trans!=='undefined'&&trans)&&!(typeof consOpen!=='undefined'&&consOpen)){save.gifts=save.gifts||{};save.gifts.worldBuilder=1;save.pearls=(save.pearls|0)+50000;persist();try{backupSave(true);}catch(_){}ig=t;try{sfx.whoosh&&sfx.whoosh();}catch(_){}
+      setTimeout(()=>{try{sfx.tada&&sfx.tada();}catch(_){}try{updateHud(true);}catch(_){}try{mayoBanner('WORLD BUILDER','Every island on every planet is built · +50,000 coins','All islands built','🌟',200,6500);}catch(_){toast('🌟 World Builder! +50,000 coins',4000);}},2400);}
+    path.visible=on;pul.forEach(p=>p.sp.visible=on);halos.forEach(h=>h.visible=on);if(!on)return;
+    const g0=ig<0?1:Math.min(1,(t-ig)/2400);path.material.opacity=(0.75+0.15*Math.sin(t*0.002))*g0;
+    for(const p of pul){const u=((t*0.00005+p.o)%1);if(ig>=0&&u>g0){p.sp.material.opacity=0;continue;}curve.getPointAt(u,p.sp.position);p.sp.material.opacity=0.85*g0*(0.6+0.4*Math.sin(t*0.004+p.o*9));}
+    halos.forEach((h,i)=>{h.material.opacity=(0.32+0.1*Math.sin(t*0.002+i))*g0;});};
+  window.__wb={allIsl,build:()=>build()};})();
 /* ===== DUCK MASTER: find all 108 rubber ducks and the Sun Cat is ringed in fire and the floating duck turns solid shimmering gold (each player's own) ===== */
 (()=>{const duckAll=()=>((save.quack&&save.quack.order)||[]).length>=108;
   const fTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(32,96,2,32,80,60);gr.addColorStop(0,'rgba(255,235,150,1)');gr.addColorStop(0.3,'rgba(255,170,40,1)');gr.addColorStop(0.65,'rgba(240,80,10,0.9)');gr.addColorStop(1,'rgba(200,30,0,0)');
@@ -10941,7 +10960,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797297936';
+const BUILD='1797299882';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
