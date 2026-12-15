@@ -552,6 +552,28 @@ body.rotBlock #rotNote{display:flex}
 #holeV.pic .hvCap{opacity:1}
 #holeV .hvBack{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:10px 18px;color:#3a2f4a;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;opacity:0;transition:opacity .6s 1.8s}
 #holeV.pic .hvBack{opacity:1}
+#dropLabel.kdone{background:linear-gradient(180deg,#ffd76a,#e9a92a);box-shadow:0 10px 26px rgba(220,160,40,.5)}
+#kroom{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#3b2450,#1b1027);transform:translateY(100%);transition:transform .45s cubic-bezier(.3,1,.4,1);display:flex;flex-direction:column;font-family:Quicksand,system-ui,sans-serif;color:#fff3d6}
+#kroom.on{transform:none}
+#krHead{padding:calc(env(safe-area-inset-top) + 16px) 16px 6px;display:flex;align-items:center;gap:10px}
+#krHead h3{margin:0;font-size:22px;color:#ffe08a;text-shadow:0 2px 10px rgba(255,190,60,.35)}#krHead .kc{font-weight:600;opacity:.8;font-size:13px}
+#krClose{margin-left:auto;flex:0 0 auto;width:auto;padding:9px 18px;font-size:15px}#krHead>div{min-width:0;flex:1}
+#krPages{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}#krPages::-webkit-scrollbar{display:none}
+.krPg{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:4px 8px 10px;box-sizing:border-box}
+.krPg h4{margin:6px 8px 10px;font-size:17px;color:#ffe9b0;text-align:center}
+.krGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;padding:0 4px}
+.krIt{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.krIt .kim{width:100%;aspect-ratio:1;position:relative}
+.krIt .kim img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(0,0,0,.45));position:relative;z-index:1}
+.krIt .kim:after{content:'';position:absolute;left:4%;right:4%;bottom:2px;height:9px;border-radius:5px;background:linear-gradient(180deg,#fff4d2,#e8c37a);box-shadow:0 3px 0 #ffb83a,0 4px 12px rgba(255,190,70,.55)}
+.krIt b{font-size:11.5px;line-height:1.15;text-align:center;margin-top:6px;color:#fff6df}.krIt i{font-style:normal;font-size:10px;opacity:.6;text-align:center}
+#krFoot{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0 calc(env(safe-area-inset-bottom) + 16px);font-weight:700;font-size:13px;color:#ffe9b0}
+#krFoot button{width:44px;height:44px;border-radius:50%;border:2px solid #fff3d6;background:#3b2450;color:#ffe08a;font:700 22px Quicksand,system-ui;box-shadow:0 0 12px rgba(255,200,80,.4);cursor:pointer}
+#krBig{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:rgba(20,10,30,.6)}#krBig.on{display:flex}
+#krBig .krCard{background:#fff8ea;border-radius:26px;padding:18px 22px 20px;text-align:center;color:#5a3a20;box-shadow:0 20px 50px rgba(0,0,0,.4);width:min(84vw,330px)}
+#krBig img{width:100%;aspect-ratio:1;object-fit:contain}#krBig h3{margin:4px 0 2px;font-size:21px}#krBig p{margin:0 0 12px;opacity:.7;font-weight:600;font-size:13px}
+.bearBub{position:fixed;left:0;top:0;z-index:3;pointer-events:none;padding:9px 16px;border-radius:18px;background:linear-gradient(180deg,#fff6d0,#ffe08a);color:#6a3a20;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 8px 24px rgba(20,10,60,.35);opacity:0;transition:opacity .35s}
+.bearBub::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#ffe08a}.bearBub.show{opacity:1}
 </style>
 </head>
 <body>
@@ -594,7 +616,7 @@ body.rotBlock #rotNote{display:flex}
     <div id="hubHud"><div class="htitle">The Everything</div><div class="hsub">Tap an island</div></div>
   </div>
 </div>
-<div id="labels"></div><div id="wlabels"></div><div id="worldHud"><div class="whT">The Universe</div><div class="whS">Tap a world to visit</div></div><div id="wfade"></div><div id="sunBub"></div><div id="moonBub">⛏️ Constellations to dig today!</div>
+<div id="labels"></div><div id="wlabels"></div><div id="worldHud"><div class="whT">The Universe</div><div class="whS">Tap a world to visit</div></div><div id="wfade"></div><div id="sunBub"></div><div id="bearBub" class="bearBub"></div><div id="moonBub">⛏️ Constellations to dig today!</div>
 <div id="dropBar"><button id="dBack" class="pill">‹ Map</button>
   <div id="ped"><div class="pedMid"><div id="pedKick">NEXT PRIZE</div><canvas id="pedCanvas"></canvas><div id="pedName">—</div><div id="pedIsl"></div></div></div>
   <button id="dInfo" class="pill" aria-label="How to play"><span>i</span></button></div>
@@ -8089,7 +8111,7 @@ function updateWorldLabels(){{const b=$('sunBub');if(L.world<0.9)b.classList.rem
   const sub=RC.sub();if(e.dataset.t!==sub){e.dataset.t=sub;e.querySelector('span').innerHTML=sub.replace(/7,000 gold/,'<b class="gshim">7,000 gold</b>');}}
   try{orbitPlayers();}catch(_){}
   {let e=wLabels.bear;if(!e){e=document.createElement('button');e.className='wlabel pill rocketL bearPill';e.innerHTML='<b>SPACE BEAR</b><span>Gamble · win <i class="gshim">5,000</i></span>';e.addEventListener('click',()=>{audio.wake();openBear();});$('wlabels').appendChild(e);wLabels.bear=e;}
-    const c0=UNI.toScr(UNI.sbear.position),off=window.BEAR_ON===false||c0.z>1||c0.x<-90||c0.x>W+90||c0.y<-40||c0.y>H+40;e.style.display=off?'none':'';if(!off){/* the pill stays pinned just above the bear */const tp=UNI.toScr(UNI.sbear.position.clone().add(UNI.cam.up.clone().multiplyScalar(14)));e.style.transform=`translate(${c0.x.toFixed(1)}px,${(tp.y-4).toFixed(1)}px) translate(-50%,-100%)`;}}
+    const c0=UNI.toScr(UNI.sbear.position),off=window.BEAR_ON===false||c0.z>1||c0.x<-90||c0.x>W+90||c0.y<-40||c0.y>H+40;e.style.display=off?'none':'';if(!off){/* the pill stays pinned just above the bear */if(window.__kbOn){/* the balloon fills the space above the bear, so the pill sits just under the basket */const bp=UNI.toScr(UNI.sbear.position.clone().add(UNI.cam.up.clone().multiplyScalar(-5)));e.style.transform=`translate(${c0.x.toFixed(1)}px,${(bp.y+4).toFixed(1)}px) translate(-50%,0)`;}else{const tp=UNI.toScr(UNI.sbear.position.clone().add(UNI.cam.up.clone().multiplyScalar(14)));e.style.transform=`translate(${c0.x.toFixed(1)}px,${(tp.y-4).toFixed(1)}px) translate(-50%,-100%)`;}}}
   let firstLock=0;for(let r=1;r<=15;r++){const e=wLabels[r],P=UNI.PL[r],c0=UNI.toScr(P.grp.position),ed=UNI.toScr(P.grp.position.clone().add(UNI.cam.up.clone().multiplyScalar(P.size))),rad=Math.hypot(ed.x-c0.x,ed.y-c0.y),s={x:c0.x,y:c0.y+rad*1.12+4};
     const RGx=REGIONS[r]&&regWorlds(r).length;if(!UNI.facing(r)||c0.z>1||c0.x<-90||c0.x>W+90||c0.y<-40||c0.y>H+40){e.style.display='none';continue;}if(!RGx&&r<5){if(firstLock){e.style.display='none';continue;}firstLock=r;}e.style.display='';e.style.transform=`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) translate(-50%,0)`;
     let name,sub,cls='';const RG=REGIONS[r]&&regWorlds(r).length?REGIONS[r]:null;
@@ -9486,8 +9508,8 @@ function setLabels(){
   $('lmap').textContent=LG&&LG.race?'‹ Race':'‹ Map';$('toBuild').textContent=LG&&LG.race?'Back to the race':isDone(save.current)?'Back to the map':'Build the '+w.short.toLowerCase();
   $('back').textContent=isDone(save.current)?'‹ Map':'‹ Puzzle';
   {const a=activeWorld(),aw=WMAP[a];document.body.classList.remove('allbuilt');if(!isDone(a)){$('contSub').textContent=`${aw.world} · Puzzle ${(save.solved||0)+1}`;$('cont').querySelector('.ct').textContent='Continue';}
-   else{const nx=WORLDS[WORLDS.findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)){$('cont').querySelector('.ct').textContent='Continue';$('contSub').textContent=(nx.mega?'Bottle Sort · ':'Coin Grab · ')+nx.world;}
-   else{$('cont').querySelector('.ct').textContent='Prize Drop';$('contSub').textContent='All islands built';document.body.classList.add('allbuilt');}}}
+   else{const nx=WORLDS[WORLDS.findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)){$('cont').querySelector('.ct').textContent='Continue';$('contSub').textContent=(nx.mega?'Bottle Sort · ':grabDue(nx.id)?'Coin Grab · ':'Next · ')+nx.world;}
+   else{const kc=keepsComplete();$('cont').querySelector('.ct').textContent=kc?'Keepsake Room':'Prize Drop';$('contSub').textContent=kc?'See your keepsakes':'All islands built';document.body.classList.add('allbuilt');}}}
 }
 function go(target,opts={}){
   if(trans||mode===target)return false;clearHint();if(target==='build'){BZ.zt=1;BZ.at=0;vT=isDone(save.current)?1:0;}if((target==='build'||target==='logic')&&REG(WMAP[save.current])!==VR){setRegion(REG(WMAP[save.current]));hubZ=hubZt=clampZ(ctr(save.current).z-25);}if(target==='hub'){const prevR=REG(WMAP[save.current]),a=activeWorld();if(save.current!==a){save.current=a;persist();dStage=save.stage;dPts=save.pts;}const nr=opts.region||((mode==='build'||mode==='logic')?prevR:VR);if(nr!==VR)setRegion(nr);hubZt=clampZ(ctr(hubFocus()).z-25);if(hubZ===null||mode==='world')hubZ=hubZt;}
@@ -9783,7 +9805,7 @@ function updateLabels(){
         const ex=tx-p0.x,ey=ty-p0.y;bx+=(ex*by-ey*bx2)/det;bz+=(ax*ey-ay*ex)/det;}
       bTarget={x:bx,z:bz};}
     dl.style.transform=`translate(${placeDrop.cx.toFixed(1)}px,${placeDrop.cy.toFixed(1)}px) translate(-50%,0)`;dl.style.opacity=op;
-    dl.classList.toggle('lock',!dropUnlocked()||allKeeps());$('dropSub').textContent=allKeeps()?'All prizes won ✓':dropUnlocked()?'Win keepsakes':'Finish an island';
+    dl.classList.toggle('lock',!dropUnlocked()||(allKeeps()&&!keepsComplete()));dl.classList.toggle('kdone',keepsComplete());$('dropSub').textContent=keepsComplete()?'See your keepsakes':allKeeps()?'All prizes won ✓':dropUnlocked()?'Win keepsakes':'Finish an island';{const bt=dl.querySelector('b'),tx=keepsComplete()?'Keepsake Room':'Prize Drop';if(bt&&bt.textContent!==tx)bt.textContent=tx;}
     const bb=$('dropBubble'),bw_=Math.min(210,bb.offsetWidth||210),bx=Math.max(10,Math.min(W-bw_-10,placeDrop.cx-bw_/2));bb.style.transform=`translate(${bx.toFixed(1)}px,${(placeDrop.cy-58).toFixed(1)}px) translate(0,-100%)`;
     if(!bubbleShown&&mode==='hub'&&!trans&&save.pearls>=500&&dropUnlocked()){bubbleShown=true;bb.classList.add('show');setTimeout(()=>bb.classList.remove('show'),7000);}}
   for(const id in labelEls){
@@ -10036,7 +10058,7 @@ function updateSnap(){
 $('map').addEventListener('click',()=>{audio.wake();goHub();});
 function goContinue(){if(trans||mode!=='hub')return;const a=activeWorld();
   if(!isDone(a)){save.current=a;goLogic();return;}
-  const nx=WORLDS[WORLDS.findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)&&REG(nx)!==VR){openWorld();return;}if(nx&&gateOpen(nx.id)){hubZt=clampZ(nx.pos[1]-25);const q=!nx.mega&&!grabDue(nx.id);openGate(nx.id);/* no coin grab this time: the mist lifts and the next island's puzzle follows straight on */if(q)setTimeout(()=>{if(mode==='hub'&&!trans)goContinue();},2000);return;}goDrop();}
+  const nx=WORLDS[WORLDS.findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)&&REG(nx)!==VR){openWorld();return;}if(nx&&gateOpen(nx.id)){hubZt=clampZ(nx.pos[1]-25);const q=!nx.mega&&!grabDue(nx.id);openGate(nx.id);/* no coin grab this time: the mist lifts and the next island's puzzle follows straight on */if(q)setTimeout(()=>{if(mode==='hub'&&!trans)goContinue();},2000);return;}if(keepsComplete())openKeepRoom();else goDrop();}
 $('cont').addEventListener('click',()=>{audio.wake();goContinue();});
 function goPuzzle(){if(trans||spin)return;save.current=activeWorld();if(LG&&LG.done)LG=null;goLogic();}
 $('bonus').addEventListener('click',()=>{audio.wake();sfx.pick();goPuzzle();});
@@ -10046,7 +10068,7 @@ let wDrag=null;
 cv.addEventListener('pointerdown',e=>{if(mode!=='world'||trans)return;wDrag={x:e.clientX,y:e.clientY,yaw:UNI.yaw,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!wDrag)return;const dx=e.clientX-wDrag.x;if(Math.abs(dx)>8||Math.abs(e.clientY-wDrag.y)>8)wDrag.moved=true;if(wDrag.moved)UNI.setYaw(wDrag.yaw-dx/W*1.1);});
 cv.addEventListener('pointerup',e=>{if(!wDrag)return;const d=wDrag;wDrag=null;if(!d.moved&&!document.body.classList.contains('uniLand')){const r=UNI.pick(e.clientX,e.clientY);if(r==='rocket')openRace();else if(r==='hole')openHole();else if(r==='bear')openBear();else if(r==='catventure')CVX.fromUniverse();else if(r==='quack')openQuack();else if(r==='moon')pickMoon();else if(r)pickRegion(r);}});
-$('dropLabel').addEventListener('click',()=>{audio.wake();$('dropBubble').classList.remove('show');goDrop();});
+$('dropLabel').addEventListener('click',()=>{audio.wake();$('dropBubble').classList.remove('show');if(keepsComplete())openKeepRoom();else goDrop();});
 $('dropBubble').addEventListener('click',()=>{audio.wake();$('dropBubble').classList.remove('show');goDrop();});
 $('dBack').addEventListener('click',()=>{audio.wake();goHub();});
 $('sOk').addEventListener('click',()=>$('dsum').classList.remove('show'));
@@ -10892,6 +10914,49 @@ setTimeout(()=>{qgInbox.at=Date.now();qgInbox().catch(()=>{});},12000);
   const _w=updateWorldLabels;updateWorldLabels=function(){_w();if(L.world<0.5){e.style.display='none';return;}{const k=QG_GIFTS>0?1:0;if(e._k!==k){e._k=k;e.innerHTML='<b>QUACK GRAB</b><span>'+(k?'🎁 A duck for you!':'Win rubber ducks')+'</span>';}}const c0=UNI.toScr(g.position),off=c0.z>1||c0.x<-90||c0.x>W+90||c0.y<-40||c0.y>H+40;e.style.display=off?'none':'';
     if(!off){const tp=UNI.toScr(g.position.clone().add(UNI.cam.up.clone().multiplyScalar(14)));e.style.transform=`translate(${c0.x.toFixed(1)}px,${(tp.y-4).toFixed(1)}px) translate(-50%,-100%)`;}};
   window.__qIcon=g;window.__qGl=gl;window.__qRing=[ring,ring2];})();
+
+/* ===== KEEPSAKE ROOM: once every keepsake is found, the Prize Drop pill opens a shelf of them all, a page per planet ===== */
+const KR={r:null,cache:new Map(),q:[],busy:false,pages:[]};
+const keepsComplete=()=>allKeeps()&&WORLDS.every(w=>isDone(w.id));
+function krRenderer(){if(KR.r)return KR.r;const cv=document.createElement('canvas');cv.width=cv.height=192;const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#c8b0d8',1.1));const k=new THREE.DirectionalLight('#ffffff',1.7);k.position.set(3,5,4);sc.add(k);const cam=new THREE.PerspectiveCamera(30,1,0.01,100);KR.r={r,sc,cam};return KR.r;}
+function krShot(id,k,size){const key=id+'|'+k+'|'+size;if(KR.cache.has(key))return KR.cache.get(key);const R=krRenderer();R.r.setSize(size,size,false);
+  const g=new THREE.Group();try{KEEPS[id][k].make(g);}catch(_){}const bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(new V3()),c=bb.getCenter(new V3()),m=Math.max(sz.x,sz.y,sz.z)||1;g.position.sub(c);g.rotation.y=-0.5;
+  const wrap=new THREE.Group();wrap.add(g);R.sc.add(wrap);const d=m*2.15;R.cam.position.set(0,m*0.55,d);R.cam.lookAt(0,0,0);R.r.render(R.sc,R.cam);R.sc.remove(wrap);
+  g.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();});const url=R.r.domElement.toDataURL('image/png');KR.cache.set(key,url);return url;}
+function krPump(){if(KR.busy)return;KR.busy=true;const step=()=>{if(!$('kroom').classList.contains('on')){KR.busy=false;return;}const t0=performance.now();
+  while(KR.q.length&&performance.now()-t0<24){const it=KR.q.shift();if(!it.img.isConnected||it.img.src)continue;it.img.src=krShot(it.id,it.k,192);}
+  if(KR.q.length)requestAnimationFrame(step);else KR.busy=false;};requestAnimationFrame(step);}
+function openKeepRoom(){if(trans)return;try{sfx.pick();}catch(_){}const box=$('krPages');box.innerHTML='';let total=0;const pages=[];
+  const byR={};WORLDS.forEach(w=>{const L=KEEPS[w.id];if(!L||!L.length)return;const r=REG(w)||1;(byR[r]=byR[r]||[]).push(w);});
+  Object.keys(byR).map(Number).sort((a,b)=>a-b).forEach(r=>{const pg=document.createElement('div');pg.className='krPg';const nm=(REGIONS[r]&&REGIONS[r].name)||'Planet '+r;pg.innerHTML='<h4>'+nm+'</h4>';const gr=document.createElement('div');gr.className='krGrid';pg.appendChild(gr);
+    byR[r].forEach(w=>KEEPS[w.id].forEach((d,k)=>{if(!keepsOwned(w.id).includes(k))return;total++;const it=document.createElement('div');it.className='krIt';it.innerHTML='<div class="kim"><img alt=""></div><b></b><i></i>';it.querySelector('b').textContent=d.name;it.querySelector('i').textContent=w.name;
+      it.onclick=()=>{try{sfx.pick();}catch(_){}const B=$('krBig');B.querySelector('img').src=krShot(w.id,k,384);B.querySelector('h3').textContent=d.name;B.querySelector('p').textContent=w.name+' · '+nm;B.classList.add('on');};
+      gr.appendChild(it);KR.q.push({img:it.querySelector('img'),id:w.id,k});}));box.appendChild(pg);pages.push(nm);});
+  KR.pages=pages;$('krCount').textContent=total+' keepsakes · all found ✦';$('kroom').classList.add('on');box.scrollLeft=0;krTitle();
+  /* thumbnails: the page you're on first */const sortQ=()=>{const pi=Math.round(box.scrollLeft/Math.max(1,box.clientWidth));KR.q.sort((a,b)=>Math.abs(pgOf(a)-pi)-Math.abs(pgOf(b)-pi));};const pgOf=it=>[...box.children].indexOf(it.img.closest('.krPg'));sortQ();krPump();box.onscroll=()=>{clearTimeout(KR.st);KR.st=setTimeout(()=>{krTitle();sortQ();krPump();},120);};}
+function krTitle(){const box=$('krPages'),pi=Math.round(box.scrollLeft/Math.max(1,box.clientWidth));$('krT').textContent=(KR.pages[pi]||'')+'  ·  '+(pi+1)+' / '+KR.pages.length;}
+$('krClose').addEventListener('click',()=>{try{sfx.pick();}catch(_){}$('kroom').classList.remove('on');setTimeout(()=>{if(!$('kroom').classList.contains('on')){$('krPages').innerHTML='';KR.q=[];}},500);});
+$('krL').addEventListener('click',()=>{const b=$('krPages');b.scrollTo({left:b.scrollLeft-b.clientWidth,behavior:'smooth'});});
+$('krR').addEventListener('click',()=>{const b=$('krPages');b.scrollTo({left:b.scrollLeft+b.clientWidth,behavior:'smooth'});});
+$('krBigOk').addEventListener('click',()=>$('krBig').classList.remove('on'));$('krBig').addEventListener('click',e=>{if(e.target.id==='krBig')$('krBig').classList.remove('on');});
+/* ===== KEEPSAKE KEEPER on the universe: Space Bear rides a giant golden hot-air balloon and congratulates you ===== */
+(function(){if(!UNI.sbear)return;let bal=null,nextSay=0;const bub=$('bearBub');
+  function make(){const g=new THREE.Group();const N=16,pts=[];for(let i=0;i<=24;i++){const u=i/24,a=u*Math.PI;const r=Math.sin(a)*(u<0.5?1:1-0.42*(u-0.5)*2)*2.3+0.25*(1-u)*(u>0.85?1:0);pts.push(new THREE.Vector2(Math.max(0.35,r),-Math.cos(a)*2.6));}
+    pts.reverse();const tex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');for(let i=0;i<N;i++){x.fillStyle=i%2?'#ffd24a':'#ffe9a0';x.fillRect(i*256/N,0,256/N+1,64);}return new THREE.CanvasTexture(c);})();tex.colorSpace=THREE.SRGBColorSpace;
+    const env=new THREE.Mesh(new THREE.LatheGeometry(pts,32),new THREE.MeshStandardMaterial({map:tex,metalness:0.45,roughness:0.3,emissive:'#7a5000',emissiveIntensity:0.35}));env.position.y=6.2;g.add(env);
+    const crown=new THREE.Mesh(new THREE.TorusGeometry(0.55,0.12,8,20),new THREE.MeshStandardMaterial({color:'#ffcf4a',metalness:0.8,roughness:0.2,emissive:'#8a5a00',emissiveIntensity:0.4}));crown.rotation.x=Math.PI/2;crown.position.y=3.55;g.add(crown);
+    const rope=new THREE.MeshStandardMaterial({color:'#c8a060',roughness:0.8});for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,x0=Math.cos(a)*0.55,z0=Math.sin(a)*0.55,x1=Math.cos(a)*1.05,z1=Math.sin(a)*1.05;const len=Math.hypot(x1-x0,3.55-(-0.15),z1-z0);const c=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,len,5),rope);c.position.set((x0+x1)/2,(3.55-0.15)/2,(z0+z1)/2);c.lookAt(x1,-0.15,z1);c.rotateX(Math.PI/2);g.add(c);}
+    const bk=new THREE.Mesh(new THREE.CylinderGeometry(1.15,0.95,0.9,20,1,true),new THREE.MeshStandardMaterial({color:'#b07a3a',roughness:0.85,side:THREE.DoubleSide}));bk.position.y=-0.6;g.add(bk);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.09,8,24),new THREE.MeshStandardMaterial({color:'#ffcf4a',metalness:0.7,roughness:0.3}));rim.rotation.x=Math.PI/2;rim.position.y=-0.15;g.add(rim);
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffd56a',transparent:true,opacity:0.45,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(11,11,1);gl.position.y=6.2;g.add(gl);
+    g.scale.setScalar(1.8);g.position.y=0.25;UNI.sbear.add(g);return g;}
+  const _u=UNI.update;UNI.update=function(t){_u(t);const on=keepsComplete()&&window.BEAR_ON!==false;window.__kbOn=on;if(on&&!bal)bal=make();if(bal)bal.visible=on;if(!on){bub.classList.remove('show');return;}
+    if(bal)bal.rotation.y=Math.sin(t*0.0004)*0.25;
+    const c0=UNI.toScr(UNI.sbear.position),off=mode!=='world'||c0.z>1||c0.x<-60||c0.x>W+60||c0.y<-60||c0.y>H+60;
+    if(off){bub.classList.remove('show');return;}
+    bal.updateMatrixWorld(true);let tp=UNI.toScr(bal.localToWorld(new V3(0,9.1,0)));for(const yy of[6.2]){const q=UNI.toScr(bal.localToWorld(new V3(0,yy+2.7,0)));tp=q.y<tp.y?q:tp;}bub.style.transform=`translate(${(c0.x).toFixed(1)}px,${(tp.y-8).toFixed(1)}px) translate(-50%,-100%)`;
+    if(t>nextSay){nextSay=t+14000;const nm=save.me&&save.me.name,L=nm?[`Well done ${nm}! Every keepsake found ✦`,`${nm}, you found them all!`,`What a collection, ${nm}!`]:['Well done! Every keepsake found ✦','You found them all!','What a collection!'];bub.textContent=L[(KR.say=(KR.say||0)+1)%L.length];bub.classList.add('show');clearTimeout(KR.bt);KR.bt=setTimeout(()=>bub.classList.remove('show'),3600);}};})();
 /* ===== WORLD BUILDER: every island on every planet built → the planets turn polished gold, a glowing golden path joins them in order, +50,000 coins once ===== */
 (function(){const allIsl=()=>WORLDS.every(w=>isDone(w.id));let built=false,path=null,pul=[],halos=[],ig=-1,curve=null;const sc=UNI.sc;
   function build(){built=true;const pts=[];for(let r=1;r<=15;r++){const P=UNI.PL[r];if(P)pts.push(P.grp.position.clone());}if(pts.length<2)return;
@@ -10960,7 +11025,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797299882';
+const BUILD='1797300845';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -11313,5 +11378,6 @@ $('rMult').addEventListener('click',()=>{const r=RC.st&&RC.st.race,f=raceFuel(r)
 $('raceCv').addEventListener('pointerup',e=>{const r=RC.st&&RC.st.race;if(!r||r.status!=='live'||!r.seat||!RC.three)return;if(RC.boxXY&&Math.hypot(RC.boxXY[0]-e.clientX,RC.boxXY[1]-e.clientY)<72){audio.wake();raceBoxTap();return;}const R_=RC.three.rk[r.seat-1],p=R_.getWorldPosition(new THREE.Vector3()).project(RC.three.cm),x=(p.x+1)/2*innerWidth,y=(1-p.y)/2*innerHeight;if(Math.hypot(x-e.clientX,y-e.clientY)<80)rToast('Tap BLAST to fly your rocket',1500);else{for(const sx of RSEATS(r)){if(sx===r.seat)continue;const o=RC.three.rk[sx-1],q=o.getWorldPosition(new THREE.Vector3()).project(RC.three.cm);if(Math.hypot((q.x+1)/2*innerWidth-e.clientX,(1-q.y)/2*innerHeight-e.clientY)<70){rToast('That’s '+(RNAME(r,sx)||'a rival')+'’s rocket · tap yours!',1600);break;}}}});
 
 </script>
+<div id="kroom"><div id="krHead"><div><h3>Keepsake Room</h3><span class="kc" id="krCount"></span></div><button id="krClose" class="btn pill">Close</button></div><div id="krPages"></div><div id="krFoot"><button id="krL" aria-label="Previous">‹</button><div id="krT"></div><button id="krR" aria-label="Next">›</button></div></div><div id="krBig"><div class="krCard"><img alt=""><h3></h3><p></p><button class="btn pill" id="krBigOk">Lovely</button></div></div>
 </body>
 </html>
