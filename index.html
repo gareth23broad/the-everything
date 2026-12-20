@@ -613,6 +613,20 @@ body.boss[data-mode=logic] #bossBg,body.boss[data-mode=logic] #bossFloor,body.bo
 #bossFloor{position:fixed;left:0;right:0;bottom:0;pointer-events:none;display:none;z-index:1;background:linear-gradient(180deg,#141a2c,#0d1120)}
 #bossTag{position:fixed;left:50%;transform:translateX(-50%);z-index:5;display:none;padding:6px 16px;border-radius:999px;font:700 13px Quicksand,system-ui,sans-serif;letter-spacing:.14em;white-space:nowrap;background:linear-gradient(180deg,#2c3757,#1a2140);color:#cfe0ff;border:1px solid #8fb0ff;box-shadow:0 0 16px rgba(120,160,255,.5);pointer-events:none}
 body.boss[data-mode=logic] .chip{background:rgba(255,255,255,.75)}body.boss[data-mode=logic] #lvl{color:#f3f0ff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+
+body.bsun #bossBg{background:linear-gradient(180deg,#7fd0ff 0%,#bfe8ff 38%,#fff1c9 75%,#ffe0a3 100%)}
+#bossBg .sun{position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#fff9d6 0 30%,#ffe066 42%,#ffc93c 52%,rgba(255,200,60,0) 70%)}
+#bossBg .rays{position:absolute;right:-260px;top:-260px;width:640px;height:640px;background:repeating-conic-gradient(rgba(255,236,150,.38) 0 7deg,transparent 7deg 18deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:bSpin 50s linear infinite}
+@keyframes bSpin{to{transform:rotate(360deg)}}
+#bossBg .cd{position:absolute;height:34px;border-radius:30px;background:#fff;opacity:.9;filter:blur(1px);animation:bDrift 40s linear infinite}
+#bossBg .cd:before,#bossBg .cd:after{content:'';position:absolute;background:#fff;border-radius:50%}
+#bossBg .cd:before{width:44px;height:44px;left:16px;top:-22px}#bossBg .cd:after{width:30px;height:30px;left:48px;top:-14px}
+@keyframes bDrift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+#bossBg .sp{position:absolute;color:#fff6c2;font-size:13px;animation:bTw 2s ease-in-out infinite;text-shadow:0 0 6px #ffd34d}@keyframes bTw{50%{opacity:.25;transform:scale(.6)}}
+body.bsun #bossBg .fr{box-shadow:0 0 0 4px #ffd34d,0 0 0 7px rgba(255,255,255,.9),0 0 40px 12px rgba(255,210,80,.55);background:rgba(255,250,235,.55)}
+body.bsun #bossTag{background:linear-gradient(180deg,#fff6c9,#ffd45a);color:#8a4b00;border:1px solid #fff;box-shadow:0 4px 16px rgba(255,190,60,.55)}
+body.bsun #bossFloor{background:linear-gradient(180deg,#ffe7b0,#ffd98a)}
+body.bsun[data-mode=logic] #lvl{color:inherit;text-shadow:none}
 </style>
 </head>
 <body>
@@ -8608,7 +8622,7 @@ function logicWin(){
   if(perfect)insaneFx();
   setTimeout(()=>{if(!perfect)fx.push({type:'text',text:'Level complete',x:W/2,y:lY+lS*0.45,t0:performance.now(),dur:1900,size:Math.max(30,lS*0.1),big:true,layer:'logic'});sfx.win();
     burst(W/2,lY+lS*0.45,40,['#ffffff','#fff1d6','#ffe3ec']);const sp=iconPos('lCountBox');pourPearls(earn,sp.x,sp.y,performance.now()+500);},700);
-  setTimeout(()=>{$('doneEarn').textContent='+'+earn+' coins';$('doneKick').textContent=(LG.boss?'⚡ Storm beaten · +1,000 bonus · ':'')+(tcWin?'⏱ Beat the clock · ×3 · ':'')+(onFire?'On fire · coins doubled +50%':perfect?'Perfect run · coins doubled':'Level complete');$('done').classList.toggle('perfect',perfect);$('doneTitle').textContent=perfect?['Flawless','Not a single slip','Perfectly done'][Math.random()*3|0]:['Beautifully done','So lovely','Calm and clear','Wonderful'][Math.random()*4|0];setLabels();if(mode==='logic'||(trans&&trans.to==='logic'))$('done').classList.add('show');else if(LG)LG._doneLater=1;},3000);
+  setTimeout(()=>{$('doneEarn').textContent='+'+earn+' coins';$('doneKick').textContent=(LG.boss?(LG.boss==='sun'?'☀️ Sunshine beaten · +1,000 bonus · ':'⚡ Storm beaten · +1,000 bonus · '):'')+(tcWin?'⏱ Beat the clock · ×3 · ':'')+(onFire?'On fire · coins doubled +50%':perfect?'Perfect run · coins doubled':'Level complete');$('done').classList.toggle('perfect',perfect);$('doneTitle').textContent=perfect?['Flawless','Not a single slip','Perfectly done'][Math.random()*3|0]:['Beautifully done','So lovely','Calm and clear','Wonderful'][Math.random()*4|0];setLabels();if(mode==='logic'||(trans&&trans.to==='logic'))$('done').classList.add('show');else if(LG)LG._doneLater=1;},3000);
 }
 function drawLogic(t){
   if(!LG)return;
@@ -11123,7 +11137,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797799402';
+const BUILD='1797799669';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -11150,20 +11164,23 @@ function tcEnd(won){if(!LG||!LG.tc||LG.tc.out)return;LG.tc.out=true;LG.tc.won=!!
   if(document.hidden||mode!=='logic'||$('fail').classList.contains('show')||$('tcAsk').classList.contains('show'))return;
   t.used+=Math.min(dt,1);if(t.used>=t.lim){t.out=true;tcDraw();try{toast('⏱ Time’s up · keep going, normal coins',2200);}catch(_){}}},250);}
 
-/* ===== BOSS PUZZLE: every 47th puzzle is an 11×11 storm · +1,000 coins on top ===== */
-function bossDue(){return ((save.solved|0)+1)%47===0;}
-{const _nl=newLogic;newLogic=function(race){_nl.apply(this,arguments);try{if(LG&&!LG.race&&LG.n===11&&bossDue()){LG.boss=true;setTimeout(()=>{try{toast('⚡ Boss puzzle! Beat the storm for +1,000 coins',3200);}catch(_){}},900);}}catch(_){}bossSync(true);};}
+/* ===== BOSS PUZZLE: every 14th puzzle is an 11×11 board, Storm and Sunshine taking turns · +1,000 coins on top ===== */
+function bossDue(){return ((save.solved|0)+1)%14===0;}
+const bossTheme=()=>Math.floor(((save.solved|0)+1)/14)%2?'storm':'sun';
+{const _nl=newLogic;newLogic=function(race){_nl.apply(this,arguments);try{if(LG&&!LG.race&&LG.n===11&&bossDue()){LG.boss=bossTheme();const sn=LG.boss==='sun';setTimeout(()=>{try{toast(sn?'☀️ Boss puzzle! Beat the sunshine for +1,000 coins':'⚡ Boss puzzle! Beat the storm for +1,000 coins',3200);}catch(_){}},900);}}catch(_){}bossSync(true);};}
 let bossKey='';
-function bossSync(force){const on=!!(LG&&LG.boss&&!LG.race);document.body.classList.toggle('boss',on);if(!on){bossKey='';return;}
-  const pad=Math.max(6,lS*0.025),k=lX+'|'+lY+'|'+lS;if(!force&&k===bossKey)return;bossKey=k;
+function bossSync(force){const on=!!(LG&&LG.boss&&!LG.race);document.body.classList.toggle('boss',on);const sn=on&&LG.boss==='sun';document.body.classList.toggle('bsun',sn);if(!on){bossKey='';return;}
+  const pad=Math.max(6,lS*0.025),k=lX+'|'+lY+'|'+lS+'|'+LG.boss;if(!force&&k===bossKey)return;bossKey=k;
   let bg=document.getElementById('bossBg');if(!bg){bg=document.createElement('div');bg.id='bossBg';cv.before(bg);}
-  bg.innerHTML='<div class="rain"></div><div class="cl"></div><svg class="bolt" viewBox="0 0 40 90"><path d="M24 0 6 50h14L10 90 36 34H22L32 0z" fill="#eef3ff"/></svg><div class="fl"></div>'+
+  let sk='<div class="rain"></div><div class="cl"></div><svg class="bolt" viewBox="0 0 40 90"><path d="M24 0 6 50h14L10 90 36 34H22L32 0z" fill="#eef3ff"/></svg><div class="fl"></div>';
+  if(sn){sk='<div class="rays"></div><div class="sun"></div>';for(const[l,t,w,d]of[[-20,9,90,0],[30,19,70,-14],[60,4,110,-26],[10,30,60,-33]])sk+=`<div class="cd" style="left:${l}%;top:${t}%;width:${w}px;animation-delay:${d}s"></div>`;for(let q=0;q<16;q++)sk+=`<div class="sp" style="left:${(q*37)%100}%;top:${(q*61+7)%100}%;animation-delay:${(q*0.13).toFixed(2)}s">✦</div>`;}
+  bg.innerHTML=sk+
     `<div class="fr" style="left:${lX-pad}px;top:${lY-pad}px;width:${lS+2*pad}px;height:${lS+2*pad}px"></div>`;
   let fl=document.getElementById('bossFloor');if(!fl){fl=document.createElement('div');fl.id='bossFloor';cv.after(fl);}fl.style.top=(lY+lS+pad+40)+'px';
-  let tag=document.getElementById('bossTag');if(!tag){tag=document.createElement('div');tag.id='bossTag';tag.textContent='⚡ BOSS PUZZLE · THE STORM';document.body.appendChild(tag);}tag.style.top=(lY-pad-46)+'px';tagFit();}
+  let tag=document.getElementById('bossTag');if(!tag){tag=document.createElement('div');tag.id='bossTag';document.body.appendChild(tag);}tag.textContent=sn?'☀️ BOSS PUZZLE · SUNSHINE':'⚡ BOSS PUZZLE · THE STORM';tag.style.top=(lY-pad-46)+'px';tagFit();}
 function tagFit(){const tag=document.getElementById('bossTag');if(!tag)return;const st=$('streak'),sb=st&&st.offsetParent?st.getBoundingClientRect().bottom:0,top=parseFloat(tag.style.top)||0;tag.style.visibility=(top<sb+6||document.querySelector('.card.show'))?'hidden':'';}
 setInterval(()=>{bossSync(false);tagFit();},400);
-{const _sl=setLabels;setLabels=function(){_sl.apply(this,arguments);try{if(mode==='logic'&&LG&&LG.boss&&!LG.race)$('lvl').textContent='Boss puzzle · The Storm';}catch(_){}};}
+{const _sl=setLabels;setLabels=function(){_sl.apply(this,arguments);try{if(mode==='logic'&&LG&&LG.boss&&!LG.race)$('lvl').textContent=LG.boss==='sun'?'Boss puzzle · Sunshine':'Boss puzzle · The Storm';}catch(_){}};}
 window.__game={get UNI(){return UNI},get RC(){return RC},pickMoon,tapCell,stepBall,bigWinFx,goDrop,dropBall,get DB(){return DB},winPrize,get PG(){return PG},tapBottle,undoPour,restartPour,get hubZ(){return hubZt},setHubZ(z){hubZt=clampZ(z)},get LG(){return LG},placePiece,tapCell,newLogic,startGate,goLogic,get board(){return board},get tray(){return tray},place,fits,goBuild,goBlock,goHub,go,selectWorld,islands,L,trySpin,save,get state(){return{score,shells,sand,won,mode,dStage,dPearls}},win(){shells=goal.shells;sand=goal.sand;won=true;levelComplete();}};
 initPedestal();makeBalloon();document.body.dataset.mode=mode;layout();makeLabels();makeWorldLabels();newLevel(1);newLogic();setLabels();paintIcons();
 if(save.intro){started=true;}else $('intro').classList.add('show');
