@@ -577,7 +577,7 @@ body.rotBlock #rotNote{display:flex}
 .bearBub{position:fixed;left:0;top:0;z-index:3;pointer-events:none;padding:9px 16px;border-radius:18px;background:linear-gradient(180deg,#fff6d0,#ffe08a);color:#6a3a20;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 8px 24px rgba(20,10,60,.35);opacity:0;transition:opacity .35s}
 .bearBub::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#ffe08a}.bearBub.show{opacity:1}
 
-#streak{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 12px 5px 14px;border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(90,100,150,.12);white-space:nowrap;transition:background .4s,box-shadow .4s,border-color .4s,opacity .3s}
+#streak{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(var(--stx,-50%));display:flex;align-items:center;gap:8px;padding:5px 12px 5px 14px;border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(90,100,150,.12);white-space:nowrap;transition:background .4s,box-shadow .4s,border-color .4s,opacity .3s}
 #streak.hide{opacity:0;pointer-events:none}
 #streak .skl{font-size:11px;font-weight:700;letter-spacing:.08em;color:#8a7aa0}
 #streak .fls{display:flex;gap:3px}
@@ -597,7 +597,7 @@ body[data-mode=logic] #streak svg.on{animation-play-state:running}
 #streak.fire .skl{color:#c45a12}#streak.fire .skb{display:inline-block}
 #mayoPoop{position:fixed;z-index:620;width:180px;height:180px;margin:-90px 0 0 -90px;touch-action:none;cursor:grab;transform:scale(.2);opacity:0;transition:transform .22s cubic-bezier(.3,1.6,.5,1),opacity .12s}#mayoPoop.in{transform:scale(1);opacity:1}#mayoPoop svg{width:100%;height:100%;overflow:visible;pointer-events:none}
 #mayoPoop .mpHint{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;font:700 14px Quicksand,system-ui,sans-serif;color:#3a2f4a;background:rgba(255,255,255,.94);padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);opacity:0;transition:opacity .4s;pointer-events:none;animation:mpBob 1.2s ease-in-out infinite}#mayoPoop.hint .mpHint{opacity:1}@keyframes mpBob{50%{margin-top:9px}}
-#tcPill{position:absolute;left:50%;top:calc(100% + 58px);transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:linear-gradient(180deg,#fff4e6,#ffe1c4);border:1px solid #ffb27a;box-shadow:0 6px 18px rgba(255,140,60,.25);white-space:nowrap;font-weight:700;font-size:14px;color:#c2561a;font-variant-numeric:tabular-nums}
+#tcPill{position:absolute;left:50%;top:calc(100% + 12px);display:none;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:linear-gradient(180deg,#fff4e6,#ffe1c4);border:1px solid #ffb27a;box-shadow:0 6px 18px rgba(255,140,60,.25);white-space:nowrap;font-weight:700;font-size:14px;color:#c2561a;font-variant-numeric:tabular-nums}
 body[data-mode=logic] #tcPill.on{display:flex}#tcPill .tx3{font-size:11px;letter-spacing:.08em;color:#e07a2a}#tcPill.low b{color:#e0303a;animation:tcPulse .8s ease-in-out infinite}#tcPill.out{background:rgba(255,255,255,.7);border-color:#e3dbec;color:#8a7aa0;box-shadow:none}#tcPill.out .tx3{color:#8a7aa0}@keyframes tcPulse{50%{opacity:.4}}
 #tcAsk h1{margin-bottom:6px}#tcAsk p{margin:0 0 16px;line-height:1.45}#tcAsk .tcBig{font-size:40px;line-height:1;margin:2px 0 6px}
 </style>
@@ -615,7 +615,7 @@ body[data-mode=logic] #tcPill.on{display:flex}#tcPill .tx3{font-size:11px;letter
   <div class="stack">
     <div id="logicHud">
       <div class="crow"><div class="counter" id="lCountBox"><canvas data-ic="piece"></canvas><span id="lCount">0/4</span></div><div class="counter lives" id="lives"><span class="lvt">LIVES</span><canvas class="lf"></canvas><canvas class="lf"></canvas><canvas class="lf"></canvas></div><button class="ibtn pill" data-help="logic" aria-label="How to play">i</button></div>
-      <div class="chips"><span class="chip" id="chip1">1 shell per colour</span><span class="chip">1 per row &amp; column</span><span class="chip" id="chip3">Shells can’t touch</span></div><div id="tcPill" aria-label="Time challenge"><span>⏱</span><b>3:00</b><span class="tx3">×3 COINS</span></div><div id="streak" aria-label="Perfect streak"><span class="skl">PERFECT STREAK</span><span class="fls"><svg viewBox="0 0 24 28" aria-hidden="true"><path class="o" d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-1-3 0-7 1-10z"/><path class="i" d="M12 12c.6 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.7-4 .3 1 .9 1.6 1.8 1.6-.6-1.8 0-4 .5-5.6z"/></svg><svg viewBox="0 0 24 28" aria-hidden="true"><path class="o" d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-1-3 0-7 1-10z"/><path class="i" d="M12 12c.6 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.7-4 .3 1 .9 1.6 1.8 1.6-.6-1.8 0-4 .5-5.6z"/></svg><svg viewBox="0 0 24 28" aria-hidden="true"><path class="o" d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-1-3 0-7 1-10z"/><path class="i" d="M12 12c.6 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.7-4 .3 1 .9 1.6 1.8 1.6-.6-1.8 0-4 .5-5.6z"/></svg></span><span class="skb">+50% COINS</span></div>
+      <div class="chips"><span class="chip" id="chip1">1 shell per colour</span><span class="chip">1 per row &amp; column</span><span class="chip" id="chip3">Shells can’t touch</span></div><div id="tcPill" aria-label="Time challenge"><span>⏱</span><b>3:00</b><span class="tx3">×3</span></div><div id="streak" aria-label="Perfect streak"><span class="skl">PERFECT STREAK</span><span class="fls"><svg viewBox="0 0 24 28" aria-hidden="true"><path class="o" d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-1-3 0-7 1-10z"/><path class="i" d="M12 12c.6 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.7-4 .3 1 .9 1.6 1.8 1.6-.6-1.8 0-4 .5-5.6z"/></svg><svg viewBox="0 0 24 28" aria-hidden="true"><path class="o" d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-1-3 0-7 1-10z"/><path class="i" d="M12 12c.6 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.7-4 .3 1 .9 1.6 1.8 1.6-.6-1.8 0-4 .5-5.6z"/></svg><svg viewBox="0 0 24 28" aria-hidden="true"><path class="o" d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-1-3 0-7 1-10z"/><path class="i" d="M12 12c.6 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.7-4 .3 1 .9 1.6 1.8 1.6-.6-1.8 0-4 .5-5.6z"/></svg></span><span class="skb">+50% COINS</span></div>
     </div>
     <div id="dropHud">
       <div class="bcard"><div class="brow"><span class="bname" id="dtitle">Drop coins to win</span></div>
@@ -8222,7 +8222,7 @@ function layout(){
   const bAvail=H-buildTop-88;
   R=Math.max(70,Math.min(W*0.4,220,bAvail*0.27));wcx=W/2;wcy=H-88-R*1.12;
   $('toast').style.top=(Math.max(blockTop,buildTop,logicTop)+14)+'px';
-  {const gap=(H<760?30:44)+50+(tcGapWant()?46:0),tools=58,vis=H<760?60:70,avail=H-logicTop-gap-tools-vis-10;lS=Math.floor(Math.min(W-28,520,avail));lX=Math.round((W-lS)/2);
+  {const gap=(H<760?30:44)+50,tools=58,vis=H<760?60:70,avail=H-logicTop-gap-tools-vis-10;lS=Math.floor(Math.min(W-28,520,avail));lX=Math.round((W-lS)/2);
    lY=Math.round(logicTop+gap+Math.max(0,(avail-lS)*0.45));const pad=Math.max(6,lS*0.025);lShore=lY+lS+pad+18;$('tools').style.top=(lY+lS+pad+12)+'px';}
   layoutPour();layoutDrop();
   sprites.clear();
@@ -8589,7 +8589,7 @@ function logicWin(){
   if(LG.race){raceWin();return;}
   LG.done=true;const t=performance.now(),n=LG.n;
   for(let i=0;i<n*n;i++)if(LG.st[i]===2)LG.anim[i]={t0:t+300+((i/n|0)+(i%n))*60,type:'dance'};
-  const perfect=!LG.wrong,onFire=perfect&&(save.pstreak|0)>=3,tcWin=tcMul()===3,earn=Math.round((logicReward(n)+15*(REG(WMAP[LG.world])-1))*(perfect?2:1)*(onFire?1.5:1)*(tcWin?3:1));save.pearls+=earn;tcEnd(tcWin);if((save.solved|0)+1>=50&&((save.solved|0)+1)%50===0)save.tcOffer=(save.solved|0)+1;if(perfect){save.pstreak=Math.min(3,(save.pstreak|0)+1);setTimeout(()=>updStreak('up'),900);}save.level++;save.solved=(save.solved||0)+1;persist();
+  const perfect=!LG.wrong,onFire=perfect&&(save.pstreak|0)>=3,tcWin=tcMul()===3,earn=Math.round((logicReward(n)+15*(REG(WMAP[LG.world])-1))*(perfect?2:1)*(onFire?1.5:1)*(tcWin?3:1));save.pearls+=earn;tcEnd(tcWin);if((save.solved|0)+1>=23&&((save.solved|0)+1)%23===0)save.tcOffer=(save.solved|0)+1;if(perfect){save.pstreak=Math.min(3,(save.pstreak|0)+1);setTimeout(()=>updStreak('up'),900);}save.level++;save.solved=(save.solved||0)+1;persist();
   if(perfect)insaneFx();
   setTimeout(()=>{if(!perfect)fx.push({type:'text',text:'Level complete',x:W/2,y:lY+lS*0.45,t0:performance.now(),dur:1900,size:Math.max(30,lS*0.1),big:true,layer:'logic'});sfx.win();
     burst(W/2,lY+lS*0.45,40,['#ffffff','#fff1d6','#ffe3ec']);const sp=iconPos('lCountBox');pourPearls(earn,sp.x,sp.y,performance.now()+500);},700);
@@ -11108,28 +11108,29 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797795604';
+const BUILD='1797795891';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});setInterval(()=>{if(document.visibilityState==='visible')checkUpdate();},4*60e3);setTimeout(checkUpdate,4000);
 window.__grab=()=>GR;window.__cat=paintCatFace;window.__voice=voice;window.__BZ=BZ;
-/* ===== TIME CHALLENGE: every 50th puzzle, offer the next one against the clock for ×3 on everything ===== */
+/* ===== TIME CHALLENGE: every 23rd puzzle, offer the next one against the clock for ×3 on everything ===== */
 const tcLimit=n=>n>=10?180:n>=8?120:n>=7?90:Math.round(n*n*1.8);
 function tcMul(){return LG&&!LG.race&&LG.tc&&!LG.tc.out?3:1;}
 const tcFmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 function tcMaybe(){if(!save.tcOffer||!LG||LG.race||LG.tc)return;save.tcOffer=0;persist();const lim=tcLimit(LG.n);
   $('tcTxt').innerHTML='Solve this '+LG.n+'×'+LG.n+' in <b>'+tcFmt(lim)+'</b> and everything pays <b>×3</b> · the puzzle, cats and colour blocks. Run out of time and it just pays as normal.';
   setTimeout(()=>{$('tcAsk').classList.add('show');try{sfx.pick();}catch(_){}},400);}
-$('tcYes').addEventListener('click',()=>{$('tcAsk').classList.remove('show');if(!LG||LG.race)return;LG.tc={lim:tcLimit(LG.n),used:0,out:false};tcDraw();try{layout();}catch(_){}try{sfx.whoosh(0.5);}catch(_){}});
+$('tcYes').addEventListener('click',()=>{$('tcAsk').classList.remove('show');if(!LG||LG.race)return;LG.tc={lim:tcLimit(LG.n),used:0,out:false};tcDraw();try{sfx.whoosh(0.5);}catch(_){}});
 $('tcNo').addEventListener('click',()=>{$('tcAsk').classList.remove('show');});
-function tcGapWant(){return !!(LG&&!LG.race&&LG.tc);}
-function tcDraw(){const el=$('tcPill');if(!el)return;const t=LG&&!LG.race&&LG.tc;el.classList.toggle('on',!!t);if(!t)return;
-  if(t.out){el.classList.add('out');el.classList.remove('low');el.querySelector('b').textContent=t.won?'Beat the clock!':'Time’s up';el.querySelector('.tx3').textContent=t.won?'×3 COINS':'NORMAL COINS';return;}
-  const left=t.lim-t.used;el.classList.remove('out');el.classList.toggle('low',left<=20);el.querySelector('b').textContent=tcFmt(left);el.querySelector('.tx3').textContent='×3 COINS';}
+function tcPlace(){const st=$('streak'),tp=$('tcPill');if(!st||!tp)return;if(!tp.classList.contains('on')||!tp.offsetWidth){st.style.removeProperty('--stx');return;}
+  const w1=st.offsetWidth,w2=tp.offsetWidth,T=w1+w2+8;st.style.setProperty('--stx',(-T/2)+'px');tp.style.transform='translateX('+(-T/2+w1+8)+'px)';}
+function tcDraw(){const el=$('tcPill');if(!el)return;const t=LG&&!LG.race&&LG.tc;el.classList.toggle('on',!!t);if(!t){tcPlace();return;}
+  if(t.out){el.classList.add('out');el.classList.remove('low');el.querySelector('b').textContent=t.won?'Beat the clock!':'Time’s up';el.querySelector('.tx3').textContent=t.won?'×3':'normal';tcPlace();return;}
+  const left=t.lim-t.used;el.classList.remove('out');el.classList.toggle('low',left<=20);el.querySelector('b').textContent=tcFmt(left);el.querySelector('.tx3').textContent='×3';tcPlace();}
 function tcEnd(won){if(!LG||!LG.tc||LG.tc.out)return;LG.tc.out=true;LG.tc.won=!!won;tcDraw();}
 {let last=performance.now(),gapOn=false;setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;
-  const want=tcGapWant();if(want!==gapOn){gapOn=want;try{layout();}catch(_){}}tcDraw();
+  tcDraw();
   const t=LG&&LG.tc;if(!t||t.out||LG.done||LG.race)return;
   if(document.hidden||mode!=='logic'||$('fail').classList.contains('show')||$('tcAsk').classList.contains('show'))return;
   t.used+=Math.min(dt,1);if(t.used>=t.lim){t.out=true;tcDraw();try{toast('⏱ Time’s up · keep going, normal coins',2200);}catch(_){}}},250);}
