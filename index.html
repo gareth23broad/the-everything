@@ -802,10 +802,9 @@ body.bbear[data-mode=logic] #lvl{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45
 <div class="card" id="tcAsk"><div class="inner">
   <div class="tcBig">⏱</div>
   <div class="kicker">Time Challenge</div>
-  <h1>Triple coins?</h1>
+  <h1>Beat the clock!</h1>
   <p id="tcTxt">Finish the next puzzle in time and everything pays ×3.</p>
-  <button class="btn" id="tcYes">Take the challenge</button>
-  <button class="btn soft" id="tcNo">No thanks</button>
+  <button class="btn" id="tcYes">Go!</button>
 </div></div>
 
 <div class="card" id="pStuck"><div class="inner">
@@ -11177,7 +11176,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797817184';
+const BUILD='1797825289';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -11188,10 +11187,9 @@ const tcLimit=n=>n>=10?180:n>=8?120:n>=7?90:Math.round(n*n*1.8);
 function tcMul(){return LG&&!LG.race&&LG.tc&&!LG.tc.out?3:1;}
 const tcFmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 function tcMaybe(){if(!save.tcOffer||!LG||LG.race||LG.tc)return;save.tcOffer=0;persist();const lim=tcLimit(LG.n);
-  $('tcTxt').innerHTML='Solve this '+LG.n+'×'+LG.n+' in <b>'+tcFmt(lim)+'</b> and everything pays <b>×3</b> · the puzzle, cats and colour blocks. Run out of time and it just pays as normal.';
+  $('tcTxt').innerHTML='Solve this '+LG.n+'×'+LG.n+' in <b>'+tcFmt(lim)+'</b> and everything pays <b>×3</b> · the puzzle, cats and colour blocks. The clock starts when you tap Go. Run out of time and it just pays as normal.';
   setTimeout(()=>{$('tcAsk').classList.add('show');try{sfx.pick();}catch(_){}},400);}
 $('tcYes').addEventListener('click',()=>{$('tcAsk').classList.remove('show');if(!LG||LG.race)return;LG.tc={lim:tcLimit(LG.n),used:0,out:false};tcDraw();try{sfx.whoosh(0.5);}catch(_){}});
-$('tcNo').addEventListener('click',()=>{$('tcAsk').classList.remove('show');});
 function tcPlace(){const st=$('streak'),tp=$('tcPill');if(!st||!tp)return;if(!tp.classList.contains('on')||!tp.offsetWidth){st.style.removeProperty('--stx');return;}
   tp.style.height=st.offsetHeight+'px';const w1=st.offsetWidth,w2=tp.offsetWidth,T=w1+w2+8;st.style.setProperty('--stx',(-T/2)+'px');tp.style.transform='translateX('+(-T/2+w1+8)+'px)';}
 function tcDraw(){const el=$('tcPill');if(!el)return;const t=LG&&!LG.race&&LG.tc;el.classList.toggle('on',!!t);if(!t){tcPlace();return;}
