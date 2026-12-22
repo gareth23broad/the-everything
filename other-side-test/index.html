@@ -12417,13 +12417,12 @@ function osIcDraw(t){if(mode!=='hub'&&!(trans&&trans.from==='hub'))return;const 
     let bx=-200,by=-200,bw=Rv*1.25,brot=0,bear=false;
     if(O){bear=true;const a=Math.min(1,T/1200),ea=a*a*(3-2*a);bx=-bw+(sx-Rv*0.6+bw)*ea;by=-bw+(sy-Rv*0.8+bw)*ea;
       if(T>1200){const u=Math.min(1,(T-1200)/1200),eu=u*u*(3-2*u);sy-=Rv*1.3*eu;rot=-0.55+0.55*eu;bx=sx-Rv*0.6;by=sy-Rv*0.7;}
-      if(T>2400){brot=Math.sin((T-2400)*0.018)*0.35;}
       if(T>3300){const v=Math.min(1,(T-3300)/1000),ev=v*v;sx+=W*ev;sy-=Rv*1.8*ev;bx=sx-Rv*0.6;by=sy-Rv*0.7;}}
     else sy+=Math.sin(now*0.004)*1.2;
     ctx.save();ctx.translate(sx,sy);ctx.rotate(rot);ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=16;ctx.shadowOffsetY=8;ctx.drawImage(OSIC.img,-sw/2,-sw*0.35,sw,sw*0.703);ctx.restore();
     if(bear&&OSIC.bear&&OSIC.bear.complete){const bh=bw*OSIC.bear.height/OSIC.bear.width;ctx.save();ctx.translate(bx,by);ctx.rotate(brot);ctx.drawImage(OSIC.bear,-bw/2,-bh/2,bw,bh);ctx.restore();
       if(T>1100&&T<3400){ctx.strokeStyle='rgba(255,240,200,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bx+bw*0.2,by+bh*0.2);ctx.quadraticCurveTo((bx+sx)/2,(by+sy)/2+18,sx-sw*0.15,sy-sw*0.05);ctx.stroke();}
-      if(T>2400&&T<3300){ctx.fillStyle='#fff';ctx.font='700 '+Math.round(Rv*0.32)+'px Quicksand,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('👋',bx-bw*0.45,by-bh*0.4+Math.sin((T-2400)*0.018)*4);}}
+      }
     /* smoke, sparks and a little fire while it's stuck */if(fade>0.02){const pf=(x,y,r,al,cl)=>{const p=ctx.createRadialGradient(x,y,0,x,y,r);p.addColorStop(0,'rgba('+cl+','+al+')');p.addColorStop(.6,'rgba('+cl+','+(al*0.55)+')');p.addColorStop(1,'rgba('+cl+',0)');ctx.fillStyle=p;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();};
       for(let k=0;k<18;k++){const t2=((now*0.00018+k/18)%1),x=c.x-R*0.1+Math.sin(t2*7+k)*Rv*0.25*t2+t2*Rv*0.4,y=c.y-R*0.15-t2*Rv*2.2,r=Rv*(0.22+t2*0.35);pf(x,y,r,(0.85-t2*0.8)*fade,k%3?'52,46,62':'96,90,110');}
       const fl=0.6+0.4*Math.sin(now*0.013);pf(c.x-R*0.05,c.y,Rv*0.5,0.45*fl*fade,'255,150,60');pf(c.x-R*0.05,c.y,Rv*0.22,0.6*fl*fade,'255,220,140');
