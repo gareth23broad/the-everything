@@ -10924,7 +10924,8 @@ function setLabels(){
   $('back').textContent=isDone(save.current)?'‹ Map':'‹ Puzzle';
   {const a=activeWorld(),aw=WMAP[a];document.body.classList.remove('allbuilt');if(!isDone(a)){$('contSub').textContent=`${aw.world} · Puzzle ${(save.solved||0)+1}`;$('cont').querySelector('.ct').textContent='Continue';}
    else{const nx=WORLDS.filter(myUni)[WORLDS.filter(myUni).findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)){$('cont').querySelector('.ct').textContent='Continue';$('contSub').textContent=(nx.mega?'Bottle Sort · ':(OSM()&&osIcDue(nx.id))?'Crash site · ':grabDue(nx.id)?'Coin Grab · ':'Next · ')+nx.world;}
-   else{const kc=keepsComplete();$('cont').querySelector('.ct').textContent=kc?'Keepsake Room':'Prize Drop';$('contSub').textContent=kc?'See your keepsakes':'All islands built';document.body.classList.add('allbuilt');}}}
+   else{const kc=keepsComplete();$('cont').querySelector('.ct').textContent=kc?'Keepsake Room':'Prize Drop';$('contSub').textContent=kc?'See your keepsakes':'All islands built';document.body.classList.add('allbuilt');}}
+   $('cont').style.display=(OSM()&&document.body.classList.contains('allbuilt'))?'none':'';}
 }
 function go(target,opts={}){
   try{document.getElementById('mayoPoop')?.remove();document.getElementById('mayoBlock')?.remove();}catch(_){}
@@ -11503,7 +11504,7 @@ function updateSnap(){
 $('map').addEventListener('click',()=>{audio.wake();goHub();});
 function goContinue(){if(trans||mode!=='hub')return;const a=activeWorld();
   if(!isDone(a)){save.current=a;goLogic();return;}
-  const nx=WORLDS.filter(myUni)[WORLDS.filter(myUni).findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)&&REG(nx)!==VR){openWorld();return;}if(nx&&gateOpen(nx.id)){hubZt=clampZ(nx.pos[1]-25);const q=!nx.mega&&!grabDue(nx.id);openGate(nx.id);/* no coin grab this time: the mist lifts and the next island's puzzle follows straight on */if(q)setTimeout(()=>{if(mode==='hub'&&!trans)goContinue();},2000);return;}if(keepsComplete())openKeepRoom();else goDrop();}
+  const nx=WORLDS.filter(myUni)[WORLDS.filter(myUni).findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)&&REG(nx)!==VR){openWorld();return;}if(nx&&gateOpen(nx.id)){hubZt=clampZ(nx.pos[1]-25);const q=!nx.mega&&!grabDue(nx.id);openGate(nx.id);/* no coin grab this time: the mist lifts and the next island's puzzle follows straight on */if(q)setTimeout(()=>{if(mode==='hub'&&!trans)goContinue();},2000);return;}if(OSM()){goPuzzle();return;}if(keepsComplete())openKeepRoom();else goDrop();}
 $('cont').addEventListener('click',()=>{audio.wake();goContinue();});
 function goPuzzle(){if(trans||spin)return;save.current=activeWorld();if(LG&&LG.done)LG=null;goLogic();}
 $('bonus').addEventListener('click',()=>{audio.wake();sfx.pick();goPuzzle();});
