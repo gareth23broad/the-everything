@@ -8104,7 +8104,7 @@ function osCritter(i,w){const pal=[['#ff7ce0','#ffd4f0'],['#7df3ff','#d8fbff'],[
     STAGE_FN[w.id]=w.mega?catTower(osMegaCfg(w.cat)):SF(w.b);
     LAND[w.id]=w.mega?[[0,0.2,-0.4],[0,0.2,3.6],[0,1.4,-0.4],[0,2.8,-0.4],[0,3.5,-0.6],[0,4.9,-0.35],[0,5.0,-0.4],[0,0.8,2.2]]:[[0,0.25,0],[0,1.2,0],[0,2.0,0],[0,2.6,0],[0,3.0,0],[0,1.2,0.8]];
     const T=['Cat','Bath','Cocktail','Bayou'][(i/20)|0];
-    KEEPS[w.id]=[0,1].map(q=>({name:OS_CN[(i*2+q)%20]+(q?' ':' ')+['the','von'][q]+' '+T+' Critter',make:osCritter(i*2+q+(q?37:0),w),pos:KP[(i+q*2)%4],glow:1,critter:1,sc:1.75}));
+    KEEPS[w.id]=[0,1,2].map(q=>({name:OS_CN[(i*3+q)%20]+' '+['the','von','de'][q]+' '+T+' Critter',make:osCritter(i*2+q+q*37,w),pos:KP[(i+q*2+(q>1?1:0))%4],glow:1,critter:1,sc:1.75}));
     R2MSG[w.id]=w.short+' is glowing on the other side';});}
 /*</OSA>*/
 /*</R15A>*/
@@ -11144,7 +11144,7 @@ function frame(t){
   else drawFx(t,'block',shift);
   {const ap=!!(LG&&LG.race&&(mode==='logic'||(trans&&trans.from==='logic')));if(document.body._ap!==ap){document.body._ap=ap;document.body.classList.toggle('alienpz',ap);}}
   if(mode==='build'&&!trans)vT+=((isDone(save.current)?1:0)-vT)*0.05;document.body.classList.toggle('viewing',vT>0.5);
-  if(vT<0.98)drawWheel(t,(1-L.build)*H*0.7+vT*H*0.75);
+  if(vT<0.98){drawWheel(t,(1-L.build)*H*0.7+vT*H*0.75);if(OSM())osCrashDraw(t,(1-L.build)*H*0.7+vT*H*0.75);}
   if(L.build>0.01&&(!frame.slow||t-(frame.wc||0)>66)){frame.wc=t;const c=$('wcatC'),g2=c.getContext('2d'),WS=wCatState(t),wr=21;g2.setTransform(2,0,0,2,0,0);g2.clearRect(0,0,56,60);paintCatFace(g2,28,34+WS.oy*wr*0.5,wr,{smile:WS.sm,blink:WS.bl,lx:WS.lx+WS.yaw*0.5,ly:WS.ly,tilt:WS.tl,yaw:WS.yaw,tab:1});}
   if((mode==='logic'||L.logic>0.01)&&(!frame.slow||t-(frame.rv||0)>66)){frame.rv=t;const c=$('rvC'),g2=c.getContext('2d'),r2=11,ph=(t%4200)/4200,bl=ph<0.04?Math.sin(ph/0.04*Math.PI):0,lx=Math.sin(t*0.0009)*0.7,ty=Math.sin(t*0.0006)*0.08;g2.setTransform(2,0,0,2,0,0);g2.clearRect(0,0,28,28);paintCatFace(g2,14,16,r2,{smile:0.45,blink:bl,lx,ly:Math.sin(t*0.0013)*0.3,tilt:ty,yaw:Math.sin(t*0.0007)*0.25,sand:1});}
   drawFx(t,'top',0);
@@ -12050,8 +12050,8 @@ html.os body.boss #osFloor{display:none!important}
 .osEgg svg{width:22px;height:26px}@keyframes osEggB{50%{box-shadow:0 0 34px rgba(255,124,224,.85)}}
 #osEggV{position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(70% 50% at 50% 42%,#2a1550,#0a0518 70%,#000);font-family:Quicksand,system-ui,sans-serif;color:#efe8ff;touch-action:manipulation}
 #osEggV.on{display:flex}#osEggV .k{font-size:11px;letter-spacing:.22em;color:#a99bc8;font-weight:700}#osEggV h2{margin:6px 0 2px;font-size:26px}#osEggV p{margin:0;color:#a99bc8;font-size:14px}
-#osEggV .eggs{display:flex;gap:14px;margin:16px 0 6px;align-items:flex-end}#osEggV .eslot{display:flex;flex-direction:column;align-items:center;opacity:.55;transition:opacity .3s,transform .3s;transform:scale(.88)}#osEggV .eslot.cur{opacity:1;transform:scale(1)}#osEggV .eslot.got{opacity:1;transform:none}#osEggV .eslot.got b{font-size:12px;color:#a99bc8;max-width:40vw;text-align:center}#osEggV .crit2{width:min(36vw,150px);height:min(36vw,150px);filter:drop-shadow(0 0 16px rgba(125,243,255,.5))}
-#osEggV .egg{position:relative;width:min(38vw,160px);height:min(49vw,206px);cursor:pointer}#osEggV .egg svg{width:100%;height:100%;overflow:visible}
+#osEggV .eggs{display:flex;gap:8px;margin:16px 0 6px;align-items:flex-end}#osEggV .eslot{display:flex;flex-direction:column;align-items:center;opacity:.55;transition:opacity .3s,transform .3s;transform:scale(.88)}#osEggV .eslot.cur{opacity:1;transform:scale(1)}#osEggV .eslot.got{opacity:1;transform:none}#osEggV .eslot.got b{font-size:12px;color:#a99bc8;max-width:40vw;text-align:center}#osEggV .crit2{width:min(26vw,112px);height:min(26vw,112px);filter:drop-shadow(0 0 16px rgba(125,243,255,.5))}
+#osEggV .egg{position:relative;width:min(27vw,120px);height:min(35vw,155px);cursor:pointer}#osEggV .egg svg{width:100%;height:100%;overflow:visible}
 #osEggV .egg.wob{animation:osWob .45s}#osEggV .egg.big{animation:osBig .9s ease-in forwards}
 @keyframes osWob{20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-4deg)}}
 @keyframes osBig{30%{transform:scale(.92) rotate(-3deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1.25)}}
@@ -12190,7 +12190,7 @@ function osHasCrit(id){return keepsOwned(id).length>=(KEEPS[id]||[]).length;}
 function osNextEgg(id){const o=keepsOwned(id);return (KEEPS[id]||[]).findIndex((_,k)=>!o.includes(k));}
 function osEggCost(id){return WMAP[id].mega?{c:5,n:4}:{c:3,n:3};}
 const OS_EGGC=[['#e9dcff','#a98bea','#5a3f9a'],['#d0fbff','#7df3ff','#2a7aa0'],['#ffd6f4','#ff7ce0','#8a2a78'],['#fff6c0','#ffe94d','#a07a10']];
-function osEggSvg(id,q){q=q|0;const i=WORLDS.indexOf(WMAP[id]),wh=(REG(WMAP[id])-16),C=OS_EGGC[(wh+q*2)%4]||OS_EGGC[0];return `<svg viewBox="0 0 200 260"><defs><radialGradient id="oeg${q}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></radialGradient>
+function osEggSvg(id,q){q=q|0;const i=WORLDS.indexOf(WMAP[id]),wh=(REG(WMAP[id])-16),C=OS_EGGC[(wh+q*2+(q>1?1:0))%4]||OS_EGGC[0];return `<svg viewBox="0 0 200 260"><defs><radialGradient id="oeg${q}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></radialGradient>
   <filter id="oegl${q}"><feGaussianBlur stdDeviation="8"/></filter></defs><ellipse cx="100" cy="150" rx="86" ry="104" fill="${C[1]}" opacity=".35" filter="url(#oegl${q})"/>
   <g id="oeT"><path d="M100 20C52 20 16 92 16 150c0 2 0 4 .2 6L40 140l22 18 20-20 18 18 18-18 20 20 22-18 23.8 16c.1-2 .2-4 .2-6C184 92 148 20 100 20z" fill="url(#oeg${q})"/></g>
   <g id="oeB"><path d="M16.2 156C19 210 56 250 100 250s81-40 83.8-94L160 140l-22 18-20-20-18 18-18-18-20 20-22-18z" fill="url(#oeg${q})"/></g>
@@ -12202,12 +12202,12 @@ function osCritShot(id,k){/* one still of the critter, drawn with the game's own
   const px=new Uint8Array(S*S*4);renderer.readRenderTargetPixels(rt,0,0,S,S,px);renderer.setRenderTarget(prev);renderer.setClearColor(pc,pa);rt.dispose();
   const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),im=g.createImageData(S,S);for(let y=0;y<S;y++)im.data.set(px.subarray((S-1-y)*S*4,(S-y)*S*4),y*S*4);g.putImageData(im,0,0);return c.toDataURL();}catch(e){console.warn(e);return '';}}
 let OSE=null;
-/* two alien eggs wait on every finished icon; crack them one at a time */
+/* three alien eggs wait on every finished icon; crack them one at a time */
 function osOpenEgg(id){if(!WMAP_OS[id]||osHasCrit(id)||!isDone(id))return;let v=$('osEggV');if(!v){v=document.createElement('div');v.id='osEggV';document.body.appendChild(v);}
   const K=osEggCost(id),own=keepsOwned(id),k=osNextEgg(id);OSE={id,k,hits:0,busy:false,K};
   const slot=q=>own.includes(q)?`<div class="eslot got"><img class="crit2" src="${osCritShot(id,q)}"><b>${KEEPS[id][q].name}</b></div>`:`<div class="eslot${q===k?' cur':''}" data-q="${q}"><div class="egg" id="oeE${q}">${osEggSvg(id,q)}</div><div class="hits" id="oeH${q}">${'<i></i>'.repeat(K.n)}</div></div>`;
-  v.className='';v.innerHTML=`<canvas class="fx"></canvas><div class="flash"></div><div class="k" id="oeK">${WMAP[id].short.toUpperCase()} · TWO ALIEN EGGS</div><h2 id="oeH">Something’s inside…</h2><p id="oeP">Smash an egg with obsidian · ${K.n} hits each</p>
-   <div class="eggs">${slot(0)}${slot(1)}</div><img class="crit" id="oeC" alt="">
+  v.className='';v.innerHTML=`<canvas class="fx"></canvas><div class="flash"></div><div class="k" id="oeK">${WMAP[id].short.toUpperCase()} · THREE ALIEN EGGS</div><h2 id="oeH">Something’s inside…</h2><p id="oeP">Smash an egg with obsidian · ${K.n} hits each</p>
+   <div class="eggs">${slot(0)}${slot(1)}${slot(2)}</div><img class="crit" id="oeC" alt="">
    <div class="row"><button class="no" id="oeX">Later</button><button class="go" id="oeS">Smash · ${K.c} obsidian</button></div>`;
   v.classList.add('on');$('oeX').onclick=()=>{v.classList.remove('on');OSE=null;osEggPlaceAll(id);};$('oeS').onclick=osSmash;v.querySelectorAll('.eslot[data-q]').forEach(el=>el.onclick=()=>{const q=+el.dataset.q;if(OSE&&!OSE.busy&&!OSE.won&&OSE.hits===0&&q!==OSE.k){OSE.k=q;v.querySelectorAll('.eslot[data-q]').forEach(x=>x.classList.toggle('cur',+x.dataset.q===q));}if(OSE&&+el.dataset.q===OSE.k)osSmash();});
   osEggJar(v);const fx=v.querySelector('canvas.fx'),d=Math.min(devicePixelRatio||1,2);fx.width=innerWidth*d;fx.height=innerHeight*d;fx.getContext('2d').setTransform(d,0,0,d,0,0);OSE.fx=fx;OSE.parts=[];}
@@ -12295,6 +12295,46 @@ function osShipGem(r,rad){const c=document.createElement('canvas');c.width=512;c
   const rays=new THREE.Sprite(new THREE.SpriteMaterial({map:r.gem?r.gem.raysT:null,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));rays.visible=false;rays.position.z=-rad*2.5;g.add(rays);
   let lt=0;const paint=t=>{if(t-lt<90)return;lt=t;const k=shipCanvas(t),x=c.getContext('2d');x.clearRect(0,0,512,360);x.drawImage(k,0,0);tex.needsUpdate=true;};paint(performance.now()+999);
   const sh=new THREE.Mesh(r.shG,r.shM);sh.scale.setScalar(rad*1.4);sh.position.set(rad*0.25,-rad*0.9,-rad*3);g.add(sh);g.userData={m,sh,rays,glow,ship:1,paint};r.sc.add(g);return g;}
+
+/* ---------- crash landing: about every 30 spins Bemo & Moto crash into the wheel right after it lands; 5 obsidian refuels them ---------- */
+const OSCR={img:null,lt:0};const OS_FIX=5;
+function osCrashOn(){const o=osSave();return !!(OSM()&&o.crash);}
+function osCrashGeo(){if(OSCR.geo)return OSCR.geo;let s0=7;const rnd=()=>(s0=(s0*16807)%2147483647)/2147483647;const cr=[];const ix=-0.12,iy=0.13;
+  const line=(x,y,a,len,w,dp)=>{const pts=[[x,y]];const n=7+rnd()*5|0;for(let i=0;i<n;i++){a+=(rnd()-.5)*0.7;const st=len/n*(0.6+rnd()*0.8);x+=Math.cos(a)*st;y+=Math.sin(a)*st;pts.push([x,y]);}cr.push({pts,w,dp});if(dp<2)for(let i=2;i<pts.length-1;i+=2+(rnd()*2|0))if(rnd()<.6)line(pts[i][0],pts[i][1],a+(rnd()<.5?-1:1)*(0.5+rnd()*0.6),len*0.45,w*0.55,dp+1);};
+  for(let k=0;k<9;k++)line(ix,iy,k/9*Math.PI*2+rnd()*0.4,0.8+rnd()*0.7,0.02,0);const ring=[];for(let k=0;k<=14;k++){const a=k/14*Math.PI*2,r=0.15+rnd()*0.06;ring.push([ix+Math.cos(a)*r,iy+Math.sin(a)*r]);}
+  const sp=[];for(let k=0;k<26;k++)sp.push({a:-Math.PI*0.95+rnd()*Math.PI*0.9,d:0.18+rnd()*0.55,ph:rnd()*6});
+  return OSCR.geo={cr,ring,sp,ix,iy};}
+function osCrashDraw(t,off){const o=osSave();if(!o.crash&&!OSCR.out)return;if(mode!=='build'&&!(trans&&(trans.to==='build'||trans.from==='build')))return;const G=osCrashGeo(),cx=wcx,cy=wcy+off,Rr=R,ix=cx+G.ix*Rr,iy=cy+G.iy*Rr,now=performance.now();
+  const T0=OSCR.t0||0,inT=Math.min(1,(now-T0)/650),hit=inT>=1,crk=OSCR.out?Math.max(0,1-(now-OSCR.out)/700):Math.min(1,Math.max(0,(now-T0-650)/260));
+  ctx.save();
+  if(crk>0){ctx.save();ctx.beginPath();ctx.arc(cx,cy,Rr*1.02,0,7);ctx.clip();const sc=ctx.createRadialGradient(ix,iy,4,ix,iy,Rr*0.56);sc.addColorStop(0,'rgba(20,8,4,'+(.85*crk)+')');sc.addColorStop(.5,'rgba(40,18,10,'+(.45*crk)+')');sc.addColorStop(1,'rgba(40,18,10,0)');ctx.fillStyle=sc;ctx.fillRect(cx-Rr*1.2,cy-Rr*1.2,Rr*2.4,Rr*2.4);
+    ctx.lineJoin='round';ctx.lineCap='round';for(const c of G.cr){const n=Math.max(2,Math.ceil(c.pts.length*crk));const P=c.pts.slice(0,n).map(p=>[cx+p[0]*Rr,cy+p[1]*Rr]);const w=c.w*Rr;
+      ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=w+2.2;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0]+1.2,p[1]+1.2):ctx.moveTo(p[0]+1.2,p[1]+1.2));ctx.stroke();ctx.strokeStyle='#120818';ctx.lineWidth=w;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();}
+    ctx.globalAlpha=crk;ctx.strokeStyle='#120818';ctx.lineWidth=2.5;ctx.beginPath();G.ring.forEach((p,i)=>{const x=cx+p[0]*Rr,y=cy+p[1]*Rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();ctx.stroke();ctx.restore();}
+  /* the ship: flies in from the top right, then sits wedged in at an angle */
+  if(!OSCR.img||now-OSCR.lt>100){OSCR.lt=now;OSCR.img=shipCanvas(now);}
+  let sx=ix+Rr*0.02,sy=iy-Rr*0.08,rot=-0.49,sw=Rr*2.05;if(!hit){const e=inT*inT;sx=W+sw*0.4+(sx-W-sw*0.4)*e;sy=-sw*0.5+(sy+sw*0.5)*e;rot=-0.9+0.41*e;}
+  if(OSCR.out){const u=Math.min(1,(now-OSCR.out)/900),e=u*u;sx+=(-W*0.2-sx)*e;sy+=(-sw-sy)*e;rot=-0.49-0.5*e;if(u>=1){OSCR.out=0;}}
+  else if(hit)sy+=Math.sin(now*0.004)*1.2;
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(rot);ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=20;ctx.shadowOffsetY=10;ctx.drawImage(OSCR.img,-sw/2,-sw*0.35,sw,sw*0.703);ctx.restore();
+  /* smoke and sparks */if(crk>0&&!OSCR.out){const pf=(x,y,r,al,c)=>{const p=ctx.createRadialGradient(x,y,0,x,y,r);p.addColorStop(0,'rgba('+c+','+al+')');p.addColorStop(.6,'rgba('+c+','+(al*0.55)+')');p.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=p;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();};
+    for(let k=0;k<22;k++){const t2=((now*0.00018+k/22)%1),x=ix-10+Math.sin(t2*7+k)*26*t2+t2*50,y=iy-10-t2*Rr*1.6,r=Rr*(0.17+t2*0.3);pf(x,y,r,(0.85-t2*0.8)*crk,k%3?'52,46,62':'96,90,110');}
+    for(let k=0;k<9;k++){const t2=((now*0.00014+k/9)%1),x=ix-Rr*0.45-t2*30,y=iy-t2*Rr*1.1,r=Rr*(0.12+t2*0.2);pf(x,y,r,(0.7-t2*0.65)*crk,'74,68,88');}
+    const fl=0.6+0.4*Math.sin(now*0.013);pf(ix,iy,Rr*0.36,0.5*fl*crk,'255,150,60');pf(ix,iy,Rr*0.17,0.65*fl*crk,'255,220,140');
+    for(const q of G.sp){const tw=Math.sin(now*0.01+q.ph);if(tw<0.2)continue;const x=ix+Math.cos(q.a)*q.d*Rr,y=iy+Math.sin(q.a)*q.d*Rr;ctx.globalAlpha=tw;ctx.strokeStyle=q.ph>3?'#ffd27a':'#ff8a3d';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(q.a)*7,y+Math.sin(q.a)*7);ctx.stroke();}ctx.globalAlpha=1;}
+  ctx.restore();frame.force=now;}
+function osCrashCard(){let c=$('osCrash');if(!c){c=document.createElement('div');c.id='osCrash';document.body.appendChild(c);
+    const st=document.createElement('style');st.textContent='#osCrash{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translate(-50%,-12px);z-index:640;width:min(330px,calc(100vw - 32px));padding:18px 18px 14px;border-radius:24px;background:rgba(22,14,40,.94);border:1px solid rgba(190,150,255,.45);box-shadow:0 0 30px rgba(140,90,255,.35);text-align:center;font-family:Quicksand,system-ui,sans-serif;color:#efe8ff;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}#osCrash.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#osCrash .k{font-weight:700;font-size:11px;letter-spacing:.22em;color:#7df3ff}#osCrash h3{font-weight:700;font-size:21px;margin:6px 0}#osCrash p{font-weight:600;font-size:14px;opacity:.82;line-height:1.35;margin:0}#osCrash .r{display:flex;gap:10px;justify-content:center;margin-top:14px}#osCrash button{border:0;border-radius:999px;padding:12px 20px;font:700 16px Quicksand,system-ui,sans-serif}#osCrash .go{color:#0a0616;background:linear-gradient(180deg,#c9fbff,#68e8f6);box-shadow:0 0 22px rgba(125,243,255,.6)}#osCrash .go.no{filter:grayscale(1) brightness(.7);box-shadow:none}#osCrash .x{color:#efe8ff;background:rgba(255,255,255,.08);border:1px solid rgba(190,150,255,.3)}#osCrash small{display:block;font-weight:600;font-size:12px;opacity:.65;margin-top:9px}';document.head.appendChild(st);}
+  const have=(save.pearls|0)>=OS_FIX*OSU;c.innerHTML='<div class="k">CRASH LANDING!</div><h3>Bemo &amp; Moto hit the wheel</h3><p>Their ship is out of fuel. Top it up to send them off and get the wheel spinning again.</p><div class="r"><button class="x" id="osCrX">Later</button><button class="go'+(have?'':' no')+'" id="osCrGo">Refuel · '+OS_FIX+' obsidian</button></div>'+(have?'':'<small>You need '+OS_FIX+' obsidian · solve a puzzle to earn more</small>');
+  c.classList.add('on');$('osCrX').onclick=()=>{try{sfx.pick();}catch(_){}c.classList.remove('on');};$('osCrGo').onclick=osRefuel;}
+function osRefuel(){const o=osSave();if(!o.crash)return;if((save.pearls|0)<OS_FIX*OSU){toast('You need '+OS_FIX+' obsidian · solve a puzzle to earn more',2600);return;}
+  save.pearls=(save.pearls|0)-OS_FIX*OSU;o.crash=0;persist();try{updateHud(true);}catch(_){}$('osCrash').classList.remove('on');OSCR.out=performance.now();try{audio.wake();osWarp(1.3,0.07,90,1100);}catch(_){}setTimeout(()=>{try{toast('Refuelled · the wheel is back online',2200);}catch(_){}},900);}
+function osCrashLand(){const o=osSave();o.crash=1;persist();OSCR.t0=performance.now();OSCR.out=0;try{audio.wake();osWarp(0.7,0.06,900,120);setTimeout(()=>{audio.tone(70,0,0.5,0.12,'sine');audio.tone(110,0,0.3,0.08,'triangle');try{audio.swish(0.6,0.08,200,900);}catch(_){}try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},620);}catch(_){}
+  setTimeout(()=>{try{if(osCrashOn()&&mode==='build')osCrashCard();}catch(_){}},1500);}
+{const _ma=mayoAfterSpin;mayoAfterSpin=function(s){const r=_ma.apply(this,arguments);try{if(!OSM())return r;const o=osSave();if(o.crash)return r;if(o.crashIn==null)o.crashIn=22+Math.floor(Math.random()*17);o.crashIn--;
+  if(o.crashIn<=0){if(mayoOn()||save.stage>=NSC()){o.crashIn=1;}else{o.crashIn=null;setTimeout(()=>{try{if(OSM()&&mode==='build'&&!osSave().crash)osCrashLand();else if(OSM())osSave().crashIn=1;}catch(_){}},1100);}}persist();}catch(_){}return r;};}
+{const _ts=trySpin;trySpin=function(){if(osCrashOn()){if(mode==='build'&&!spin){try{sfx.wrong&&sfx.wrong();}catch(_){}osCrashCard();}return;}return _ts.apply(this,arguments);};}
+setInterval(()=>{try{const c=$('osCrash');if(c&&c.classList.contains('on')&&(!OSM()||mode!=='build'||trans||!osSave().crash))c.classList.remove('on');}catch(_){}},200);
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
