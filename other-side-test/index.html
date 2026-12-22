@@ -12247,6 +12247,17 @@ setTimeout(()=>{try{if(OSM())osApply();}catch(e){console.error(e);}},0);
 window.__osm={osEnter,osExit,osApply,osOpenEgg,osOpenDig,osMuffin,OSU};
 
 {const st=document.createElement('style');st.textContent='html.os #moonBub,html.os #dropBubble{display:none!important}';document.head.appendChild(st);}
+/* Other Side sounds: warp whoosh for spins/flights, shimmer for finished icons */
+function osWarp(dur,vol,f0,f1,when=0){const a=audio.ctx;if(!a||audio.muted)return;const t=a.currentTime+when;
+  for(const [d,ty,v] of [[1,'sawtooth',vol*0.35],[1.006,'sine',vol]]){const o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type=ty;o.frequency.setValueAtTime(f0*d,t);o.frequency.exponentialRampToValueAtTime(f1*d,t+dur*0.55);o.frequency.exponentialRampToValueAtTime(f0*0.5*d,t+dur);
+    f.type='lowpass';f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(3200,t+dur*0.5);f.frequency.exponentialRampToValueAtTime(400,t+dur);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+dur*0.35);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(f).connect(g).connect(audio.master);o.start(t);o.stop(t+dur+0.05);}
+  if(audio.noise){const s=a.createBufferSource();s.buffer=audio.noise;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=2.2;bp.frequency.setValueAtTime(300,t);bp.frequency.exponentialRampToValueAtTime(2600,t+dur*0.55);bp.frequency.exponentialRampToValueAtTime(220,t+dur);
+    const g=a.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol*1.4,t+dur*0.4);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(bp).connect(g).connect(audio.master);s.start(t,Math.random()*2);s.stop(t+dur+0.1);}}
+{const _sp=sfx.spin,_wh=sfx.whoosh,_td=sfx.tide;
+ sfx.spin=function(){if(!OSM())return _sp.apply(this,arguments);osWarp(0.95,0.05,180,900);audio.tone(987.77,0.05,0.35,0.025,'triangle');};
+ sfx.whoosh=function(v=1){if(!OSM())return _wh.apply(this,arguments);osWarp(2.2*v,0.06,90,700);};
+ sfx.tide=function(){if(!OSM())return _td.apply(this,arguments);[783.99,1046.5,1318.5,1567.98,2093].forEach((f,i)=>{audio.tone(f,i*0.07,1.1,0.03,'sine');audio.tone(f*1.004,i*0.07+0.02,1.0,0.012,'triangle');});};}
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
