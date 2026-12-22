@@ -11481,6 +11481,11 @@ OS.resize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.
 setTimeout(()=>{const h=document.getElementById('os_hint');if(h)h.style.opacity=0;},6000);
 };
 
+/* OS_AUTO: the test page opens straight on the Black Hole screen, and shows a small TEST tag */
+(function(){const go=()=>{try{if(!document.getElementById('holeV')&&!OS.on)holeReveal();}catch(e){setTimeout(go,500);}};
+  setTimeout(go,1200);
+  const t=document.createElement('div');t.textContent='TEST';t.style.cssText='position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2000;font:700 10px Quicksand,system-ui,sans-serif;letter-spacing:.2em;padding:3px 10px;border-radius:999px;background:#ff3df0;color:#fff;pointer-events:none';document.body.appendChild(t);})();
+
 window.__os=OS;
 window.__game={get UNI(){return UNI},get RC(){return RC},pickMoon,tapCell,stepBall,bigWinFx,goDrop,dropBall,get DB(){return DB},winPrize,get PG(){return PG},tapBottle,undoPour,restartPour,get hubZ(){return hubZt},setHubZ(z){hubZt=clampZ(z)},get LG(){return LG},placePiece,tapCell,newLogic,startGate,goLogic,get board(){return board},get tray(){return tray},place,fits,goBuild,goBlock,goHub,go,selectWorld,islands,L,trySpin,save,get state(){return{score,shells,sand,won,mode,dStage,dPearls}},win(){shells=goal.shells;sand=goal.sand;won=true;levelComplete();}};
 initPedestal();makeBalloon();document.body.dataset.mode=mode;layout();makeLabels();makeWorldLabels();newLevel(1);newLogic();setLabels();paintIcons();
