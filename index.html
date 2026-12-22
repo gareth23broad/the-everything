@@ -2520,7 +2520,7 @@ const W_=()=>WMAP[save.current],B=()=>save.builds[save.current],NS=id=>WMAP[id].
 WORLDS.forEach((w,i)=>{if(i>0&&(save.builds[w.id].stage>0||save.builds[w.id].pts>0))save.gates[w.id]=true;});
 const KEEP_NEED=40,regionKeeps=r=>regWorlds(r).reduce((n,w)=>n+keepsOwned(w.id).length,0);
 const keepLock=id=>{const w=WMAP[id],r=REG(w);if(r<=1||r>=16||save.gates[id])return false;const f=regWorlds(r)[0];if(!f||f.id!==id)return false;return keepsHave()<keepNeed(r);};
-/* a running total: every sea after The Bay asks for 40 more keepsakes than the one before it */const keepNeed=r=>KEEP_NEED*(r-1),keepsHave=()=>WORLDS.reduce((n,w)=>n+keepsOwned(w.id).length,0);
+/* a running total: every sea after The Bay asks for 40 more keepsakes than the one before it */const keepNeed=r=>KEEP_NEED*(r-1),keepsHave=()=>WORLDS.reduce((n,w)=>WMAP_OS[w.id]?n:n+keepsOwned(w.id).length,0);
 const prevDone=id=>{const i=WORLDS.findIndex(w=>w.id===id);if(i===0)return true;if(save.builds[WORLDS[i-1].id].stage<NS(WORLDS[i-1].id))return false;return !keepLock(id);};
 const unlocked=id=>{const i=WORLDS.findIndex(w=>w.id===id);return i===0||(prevDone(id)&&!!save.gates[id]);};
 const gateOpen=id=>!unlocked(id)&&prevDone(id);
@@ -9434,7 +9434,7 @@ rays.material.rotation=t*0.00005;rays2.material.rotation=-t*0.00003;halo.materia
   return{sky:{neb,starsP,starM},rocket,sbear,hole,HR,sun,sunR:R_.sun,sc,cam,update,st,PL,toScr,pick,moon,MR,moonHidden,FIN,skyFlash:()=>FIN.flash,sunTop:()=>toScr(new V3(0,R_.sun*1.25,0).applyQuaternion(sun.quaternion)),setYaw:v=>{yawT=v;},get yaw(){return yawT;},/* is this planet on the side we're facing? (the universe spins all the way round) */facing:r=>{const d=PL[r];const x=((d.ang-yawT)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return Math.abs(x)<1.5;}};
 })();
 let _cd=0,_cdt=0;const consDone=()=>{const n=performance.now();if(n-_cdt>1000){_cdt=n;try{const c=JSON.parse(localStorage.getItem('cc-v1')||'{}');_cd=(c.done||[]).length>=279;}catch(e){_cd=false;}}return _cd;};
-const keepTotals=()=>{let n=0,o=0;WORLDS.forEach(w=>{n+=(KEEPS[w.id]||[]).length;o+=keepsOwned(w.id).length;});return{n,o};};
+const keepTotals=()=>{let n=0,o=0;const os_=(()=>{try{return OSM();}catch(_){return false;}})();WORLDS.forEach(w=>{if(!!WMAP_OS[w.id]!==os_)return;n+=(KEEPS[w.id]||[]).length;o+=keepsOwned(w.id).length;});return{n,o};};
 const allKeeps=()=>{const k=keepTotals();return k.n>0&&k.o>=k.n;};
 const MOON_NEED=()=>[1,2].reduce((n,r)=>n+regWorlds(r).reduce((m,w)=>m+(KEEPS[w.id]||[]).length,0),0)||120;
 const moonOpen=()=>keepTotals().o>=MOON_NEED();
@@ -11075,7 +11075,7 @@ const BK={at:0,h:''};function backupSave(force){try{if(!save.me||!save.me.secret
 setInterval(()=>{if(!document.hidden)backupSave(false);},60e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)backupSave(true);});setTimeout(()=>backupSave(true),20000);
 async function syncMarkers(push){if(MK.busy)return;MK.busy=true;MK.last=performance.now();
   try{if(push&&save.me){const a=activeWorld();
-      await fetch(SB_URL+'/rest/v1/rpc/upsert_player',{method:'POST',headers:sbH,body:JSON.stringify({p_id:save.me.id,p_secret:save.me.secret,p_name:save.me.name,p_icon:save.me.icon,p_island:a,p_stage:Math.min(20,save.builds[a].stage),p_keeps:Object.values(save.keeps||{}).reduce((n,k)=>n+k.length,0)+(save.crownDone?10000:0)})});
+      await fetch(SB_URL+'/rest/v1/rpc/upsert_player',{method:'POST',headers:sbH,body:JSON.stringify({p_id:save.me.id,p_secret:save.me.secret,p_name:save.me.name,p_icon:save.me.icon,p_island:a,p_stage:Math.min(20,save.builds[a].stage),p_keeps:Object.entries(save.keeps||{}).reduce((n,[id,k])=>WMAP_OS[id]?n:n+k.length,0)+(save.crownDone?10000:0)})});
       if((save.me.photo||'')!==(save.me.photoSent||'')){const ph=save.me.photo||'';const r2=await fetch(SB_URL+'/rest/v1/rpc/set_photo',{method:'POST',headers:sbH,body:JSON.stringify({p_id:save.me.id,p_secret:save.me.secret,p_photo:ph})});if(r2.ok){save.me.photoSent=ph;persist();}}}
     const since=new Date(Date.now()-60*864e5).toISOString();
     const r=await fetch(SB_URL+'/rest/v1/players?select=id,name,icon,island,stage,keeps,updated_at,photo_v&updated_at=gt.'+since+'&order=updated_at.desc&limit=30',{headers:sbH});
@@ -11244,7 +11244,7 @@ function updateLabels(){
 const effMult=()=>save.free>0?((save.freeM&&save.freeM.length)?save.freeM[save.freeM.length-1]:1):save.mult;
 function canSpin(){return save.stage<NSC()&&(save.free>0||save.pearls>=SPIN_COST*save.mult);}
 /* THE BLACK HOLE: opens only once a player has finished everything (every island, every keepsake, the whole dig game, all 108 ducks) */
-function everythingDone(){try{const q=save.quack||{},W=WORLDS.every(w=>isDone(w.id)),K=allKeeps(),C=!!save.crownDone&&ccLeft()===0,D=((q.order||[]).length>=108)||!!q.fullSet;return{W,K,C,D,all:W&&K&&C&&D};}catch(_){return{all:false};}}
+function everythingDone(){try{const q=save.quack||{},W=WORLDS.filter(w=>!WMAP_OS[w.id]).every(w=>isDone(w.id)),K=(()=>{let n=0,o=0;WORLDS.forEach(w=>{if(WMAP_OS[w.id])return;n+=(KEEPS[w.id]||[]).length;o+=keepsOwned(w.id).length;});return n>0&&o>=n;})(),C=!!save.crownDone&&ccLeft()===0,D=((q.order||[]).length>=108)||!!q.fullSet;return{W,K,C,D,all:W&&K&&C&&D};}catch(_){return{all:false};}}
 function holeLabel(){const e=document.querySelector('.holeL span');if(e){const t=everythingDone().all?'TAP TO ENTER':'FINISH EVERYTHING';if(e.textContent!==t)e.textContent=t;}}
 setInterval(holeLabel,4000);
 function openHole(){try{sfx.pick();}catch(_){}const E=everythingDone();
@@ -12362,7 +12362,7 @@ setTimeout(()=>{qgInbox.at=Date.now();qgInbox().catch(()=>{});},12000);
 
 /* ===== KEEPSAKE ROOM: once every keepsake is found, the Prize Drop pill opens a shelf of them all, a page per planet ===== */
 const KR={r:null,cache:new Map(),q:[],busy:false,pages:[]};
-const keepsComplete=()=>allKeeps()&&WORLDS.every(w=>isDone(w.id));
+const keepsComplete=()=>allKeeps()&&WORLDS.filter(w=>{try{return !!WMAP_OS[w.id]===OSM();}catch(_){return !WMAP_OS[w.id];}}).every(w=>isDone(w.id));
 function krRenderer(){if(KR.r)return KR.r;const cv=document.createElement('canvas');cv.width=cv.height=192;const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#c8b0d8',1.1));const k=new THREE.DirectionalLight('#ffffff',1.7);k.position.set(3,5,4);sc.add(k);const cam=new THREE.PerspectiveCamera(30,1,0.01,100);KR.r={r,sc,cam};return KR.r;}
 function krShot(id,k,size){const key=id+'|'+k+'|'+size;if(KR.cache.has(key))return KR.cache.get(key);const R=krRenderer();R.r.setSize(size,size,false);
@@ -12373,7 +12373,7 @@ function krPump(){if(KR.busy)return;KR.busy=true;const step=()=>{if(!$('kroom').
   while(KR.q.length&&performance.now()-t0<24){const it=KR.q.shift();if(!it.img.isConnected||it.img.src)continue;it.img.src=krShot(it.id,it.k,192);}
   if(KR.q.length)requestAnimationFrame(step);else KR.busy=false;};requestAnimationFrame(step);}
 function openKeepRoom(){if(trans)return;try{sfx.pick();}catch(_){}const box=$('krPages');box.innerHTML='';let total=0;const pages=[];
-  const byR={};WORLDS.forEach(w=>{const L=KEEPS[w.id];if(!L||!L.length)return;const r=REG(w)||1;(byR[r]=byR[r]||[]).push(w);});
+  const byR={};WORLDS.forEach(w=>{const L=KEEPS[w.id];if(!L||!L.length)return;try{if(!!WMAP_OS[w.id]!==OSM())return;}catch(_){if(WMAP_OS[w.id])return;}const r=REG(w)||1;(byR[r]=byR[r]||[]).push(w);});
   Object.keys(byR).map(Number).sort((a,b)=>a-b).forEach(r=>{const pg=document.createElement('div');pg.className='krPg';const nm=(REGIONS[r]&&REGIONS[r].name)||'Planet '+r;pg.innerHTML='<h4>'+nm+'</h4>';const gr=document.createElement('div');gr.className='krGrid';pg.appendChild(gr);
     byR[r].forEach(w=>KEEPS[w.id].forEach((d,k)=>{if(!keepsOwned(w.id).includes(k))return;total++;const it=document.createElement('div');it.className='krIt';it.innerHTML='<div class="kim"><img alt=""></div><b></b><i></i>';it.querySelector('b').textContent=d.name;it.querySelector('i').textContent=w.name;
       it.onclick=()=>{try{sfx.pick();}catch(_){}const B=$('krBig');B.querySelector('img').src=krShot(w.id,k,384);B.querySelector('h3').textContent=d.name;B.querySelector('p').textContent=w.name+' · '+nm;B.classList.add('on');};
@@ -12403,7 +12403,7 @@ $('krBigOk').addEventListener('click',()=>$('krBig').classList.remove('on'));$('
     bal.updateMatrixWorld(true);let tp=UNI.toScr(bal.localToWorld(new V3(0,9.1,0)));for(const yy of[6.2]){const q=UNI.toScr(bal.localToWorld(new V3(0,yy+2.7,0)));tp=q.y<tp.y?q:tp;}bub.style.transform=`translate(${(c0.x).toFixed(1)}px,${(tp.y-8).toFixed(1)}px) translate(-50%,-100%)`;
     if(t>nextSay){nextSay=t+14000;const nm=save.me&&save.me.name,L=nm?[`Well done ${nm}! Every keepsake found ✦`,`${nm}, you found them all!`,`What a collection, ${nm}!`]:['Well done! Every keepsake found ✦','You found them all!','What a collection!'];bub.textContent=L[(KR.say=(KR.say||0)+1)%L.length];bub.classList.add('show');clearTimeout(KR.bt);KR.bt=setTimeout(()=>bub.classList.remove('show'),3600);}};})();
 /* ===== WORLD BUILDER: every island on every planet built → the planets turn polished gold, a glowing golden path joins them in order, +50,000 coins once ===== */
-(function(){const allIsl=()=>WORLDS.every(w=>isDone(w.id));let built=false,path=null,pul=[],halos=[],ig=-1,curve=null;const sc=UNI.sc;
+(function(){const allIsl=()=>WORLDS.filter(w=>!WMAP_OS[w.id]).every(w=>isDone(w.id));let built=false,path=null,pul=[],halos=[],ig=-1,curve=null;const sc=UNI.sc;
   function build(){built=true;const pts=[];for(let r=1;r<=15;r++){const P=UNI.PL[r];if(P)pts.push(P.grp.position.clone());}if(pts.length<2)return;
     curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');path=new THREE.Mesh(new THREE.TubeGeometry(curve,420,0.6,8,false),new THREE.MeshBasicMaterial({color:'#ffc83a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));sc.add(path);
     for(let k=0;k<7;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#fff1b0',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(3.2,3.2,1);sc.add(sp);pul.push({sp,o:k/7});}
@@ -12414,7 +12414,7 @@ $('krBigOk').addEventListener('click',()=>$('krBig').classList.remove('on'));$('
   let gl=false;
   const _u=UNI.update;UNI.update=function(t){_u(t);const on=allIsl();if(on&&!built)build();if(!path)return;
     if(on!==gl){gl=on;gild(on);}
-    if(on&&!(save.gifts&&save.gifts.worldBuilder)&&mode==='world'&&!(typeof qgOpen!=='undefined'&&qgOpen)&&!(typeof trans!=='undefined'&&trans)&&!(typeof consOpen!=='undefined'&&consOpen)){save.gifts=save.gifts||{};save.gifts.worldBuilder=1;save.pearls=(save.pearls|0)+50000;persist();try{backupSave(true);}catch(_){}ig=t;try{sfx.whoosh&&sfx.whoosh();}catch(_){}
+    if(on&&!(save.gifts&&save.gifts.worldBuilder)&&mode==='world'&&!OSM()&&!(typeof qgOpen!=='undefined'&&qgOpen)&&!(typeof trans!=='undefined'&&trans)&&!(typeof consOpen!=='undefined'&&consOpen)){save.gifts=save.gifts||{};save.gifts.worldBuilder=1;save.pearls=(save.pearls|0)+50000;persist();try{backupSave(true);}catch(_){}ig=t;try{sfx.whoosh&&sfx.whoosh();}catch(_){}
       setTimeout(()=>{try{sfx.tada&&sfx.tada();}catch(_){}try{updateHud(true);}catch(_){}try{mayoBanner('WORLD BUILDER','Every island on every planet is built · +50,000 coins','All islands built','🌟',200,6500);}catch(_){toast('🌟 World Builder! +50,000 coins',4000);}},2400);}
     path.visible=on;pul.forEach(p=>p.sp.visible=on);halos.forEach(h=>h.visible=on);if(!on)return;
     const g0=ig<0?1:Math.min(1,(t-ig)/2400);path.material.opacity=(0.75+0.15*Math.sin(t*0.002))*g0;
@@ -12470,7 +12470,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797977259';
+const BUILD='1797979179';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}

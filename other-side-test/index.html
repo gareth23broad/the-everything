@@ -12415,7 +12415,7 @@ $('krBigOk').addEventListener('click',()=>$('krBig').classList.remove('on'));$('
   let gl=false;
   const _u=UNI.update;UNI.update=function(t){_u(t);const on=allIsl();if(on&&!built)build();if(!path)return;
     if(on!==gl){gl=on;gild(on);}
-    if(on&&!(save.gifts&&save.gifts.worldBuilder)&&mode==='world'&&!(typeof qgOpen!=='undefined'&&qgOpen)&&!(typeof trans!=='undefined'&&trans)&&!(typeof consOpen!=='undefined'&&consOpen)){save.gifts=save.gifts||{};save.gifts.worldBuilder=1;save.pearls=(save.pearls|0)+50000;persist();try{backupSave(true);}catch(_){}ig=t;try{sfx.whoosh&&sfx.whoosh();}catch(_){}
+    if(on&&!(save.gifts&&save.gifts.worldBuilder)&&mode==='world'&&!OSM()&&!(typeof qgOpen!=='undefined'&&qgOpen)&&!(typeof trans!=='undefined'&&trans)&&!(typeof consOpen!=='undefined'&&consOpen)){save.gifts=save.gifts||{};save.gifts.worldBuilder=1;save.pearls=(save.pearls|0)+50000;persist();try{backupSave(true);}catch(_){}ig=t;try{sfx.whoosh&&sfx.whoosh();}catch(_){}
       setTimeout(()=>{try{sfx.tada&&sfx.tada();}catch(_){}try{updateHud(true);}catch(_){}try{mayoBanner('WORLD BUILDER','Every island on every planet is built · +50,000 coins','All islands built','🌟',200,6500);}catch(_){toast('🌟 World Builder! +50,000 coins',4000);}},2400);}
     path.visible=on;pul.forEach(p=>p.sp.visible=on);halos.forEach(h=>h.visible=on);if(!on)return;
     const g0=ig<0?1:Math.min(1,(t-ig)/2400);path.material.opacity=(0.75+0.15*Math.sin(t*0.002))*g0;
