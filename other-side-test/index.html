@@ -12347,6 +12347,7 @@ body.bos-sbear #bossBg{background:radial-gradient(90% 60% at 30% 20%,#2a1a5a 0%,
 body.bos-bcat #bossBg{background:radial-gradient(80% 60% at 70% 15%,#3a2a5a 0%,#140c24 50%,#05030a 100%)}
 body.bos-warp #bossBg{background:radial-gradient(circle at 50% 40%,#2a1050 0%,#0a0420 45%,#020108 100%)}
 body.bos-quack #bossBg{background:radial-gradient(80% 55% at 50% 25%,#2a1a50 0%,#120a2a 55%,#05030c 100%)}
+#bossBg .osCatF{position:absolute;animation:osFloat 9s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(200,150,255,.45))}#bossFloor .osCatF{position:absolute;animation:osBob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
 #bossBg .osDuck{position:absolute;width:74px;filter:drop-shadow(0 0 12px rgba(255,220,120,.3));animation:osDuckF 8s ease-in-out infinite}#bossBg .osDuck svg,#bossFloor .osDuckB svg{width:100%;height:auto;filter:drop-shadow(0 0 10px rgba(255,220,120,.35))}
 @keyframes osDuckF{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-18px) rotate(12deg)}}
 #bossBg .osClaw{position:absolute;left:50%;top:-10px;width:4px;height:70px;background:linear-gradient(#9aa0c0,#5a6080);transform-origin:top;animation:osClaw 5s ease-in-out infinite}#bossBg .osClaw:after{content:'';position:absolute;left:-16px;bottom:-14px;width:36px;height:18px;border:4px solid #b8bed8;border-top:0;border-radius:0 0 18px 18px}
@@ -12397,17 +12398,21 @@ function osBossSync(force){const T=LG.boss;document.body.classList.add('boss');[
   let bg=document.getElementById('bossBg');if(!bg){bg=document.createElement('div');bg.id='bossBg';cv.before(bg);}
   let sk='<div class="ost"></div>';
   if(T==='sbear'){const im=osBearImg();sk+='<div class="osPlanet"></div>'+(im?`<img class="osBear" src="${im}" style="left:6%;top:70px"><img class="osBear b2" src="${im}" style="left:0;top:${Math.max(160,lY+lS*0.6)}px">`:'');}
-  else if(T==='bcat'){sk+='<div class="osMoon"></div>'+OS_CATSVG.replace('<svg','<svg class="osCatSil"');for(let q=0;q<9;q++)sk+=`<div class="osEyes" style="left:${(q*37+8)%88}%;top:${(q*61+12)%70+8}%;animation-delay:${(-q*0.7).toFixed(1)}s;transform:scale(${0.6+(q%3)*0.25})"></div>`;}
+  else if(T==='bcat'){sk+='<div class="osMoon"></div>';for(let q=0;q<6;q++){const z=[96,70,84,60,78,66][q];sk+=`<canvas class="osCatF" data-q="${q}" width="${z*2}" height="${z*2}" style="left:${[4,70,38,82,12,56][q]}%;top:${[80,60,40,210,250,300][q]}px;width:${z}px;height:${z}px;animation-delay:${(-q*1.3).toFixed(1)}s"></canvas>`;}}
   else if(T==='warp'){for(let q=0;q<5;q++)sk+=`<div class="osTunnel" style="animation-delay:${(-q*0.48).toFixed(2)}s"></div>`;for(let q=0;q<36;q++)sk+=`<div class="osWarp" style="--a:${q*10}deg;background:${['#7df3ff','#ff3df0','#ffffff'][q%3]};animation-delay:${(-(q*0.137)%1.1).toFixed(2)}s"></div>`;}
   else if(T==='meteor'){sk+='<div class="osGlowH"></div>';for(let q=0;q<12;q++)sk+=`<div class="osMet" style="left:${(q*29+10)%110}%;top:${(q*17)%30}%;animation-delay:${(-q*0.41).toFixed(2)}s;animation-duration:${(2+q%3*0.6).toFixed(1)}s"></div>`;}
   else if(T==='quack'){sk+='<div class="osClaw"></div>';for(let q=0;q<7;q++){sk+=`<img class="osDuck" src="${OS_QD[q]}" style="left:${(q*41+4)%86}%;top:${(q*67+30)%62+6}%;animation-delay:${(-q*1.1).toFixed(1)}s;width:${58+(q%3)*16}px">`;}}
   bg.innerHTML=sk+`<div class="fr" style="left:${lX-pad}px;top:${lY-pad}px;width:${lS+2*pad}px;height:${lS+2*pad}px"></div>`;
   let fl=document.getElementById('bossFloor');if(!fl){fl=document.createElement('div');fl.id='bossFloor';cv.after(fl);}fl.style.top=(lY+lS+pad+40)+'px';const room=(innerHeight-(lY+lS+pad+40))>125;
-  fl.innerHTML=!room?'':T==='bcat'?[0,1,2].map(q=>`<div class="osWalk" style="top:${30+q*18}px;animation-delay:${-q*4.6}s">${OS_CATSVG}</div>`).join(''):T==='quack'?[0,1,2,3,4].map(q=>`<img class="osDuckB" src="${OS_QD[6+q]}" style="left:${6+q*19}%;top:${18+(q%2)*14}px;animation-delay:${-q*0.5}s">`).join(''):T==='sbear'&&osBearImg()?`<img class="osBob" src="${osBearImg()}" style="left:20px;top:20px"><img class="osBob" src="${osBearImg()}" style="right:20px;top:34px;animation-delay:-3s;transform:scaleX(-1)">`:'';
+  fl.innerHTML=!room?'':T==='bcat'?[0,1,2,3].map(q=>`<canvas class="osCatF fl" data-q="${6+q}" width="120" height="120" style="left:${8+q*23}%;top:${16+(q%2)*14}px;width:60px;height:60px;animation-delay:${-q*0.6}s"></canvas>`).join(''):T==='quack'?[0,1,2,3,4].map(q=>`<img class="osDuckB" src="${OS_QD[6+q]}" style="left:${6+q*19}%;top:${18+(q%2)*14}px;animation-delay:${-q*0.5}s">`).join(''):T==='sbear'&&osBearImg()?`<img class="osBob" src="${osBearImg()}" style="left:20px;top:20px"><img class="osBob" src="${osBearImg()}" style="right:20px;top:34px;animation-delay:-3s;transform:scaleX(-1)">`:'';
   const ice=document.getElementById('bossIce');if(ice)ice.innerHTML='';
   let tag=document.getElementById('bossTag');if(!tag){tag=document.createElement('div');tag.id='bossTag';document.body.appendChild(tag);}tag.textContent=OS_BOSS[T].tag;tag.style.top=(lY-pad-46)+'px';try{tagFit();}catch(_){}}
 {const _sl=setLabels;setLabels=function(){_sl.apply(this,arguments);try{if(OSM()&&mode==='logic'&&LG&&LG.boss&&OS_BOSS[LG.boss]&&!LG.race)$('lvl').textContent=OS_BOSS[LG.boss].lvl;}catch(_){}};}
 {const _nb=newLogic;newLogic=function(){const r=_nb.apply(this,arguments);try{if(OSM()&&LG&&LG.boss&&OS_BOSS[LG.boss])setLabels();}catch(_){}return r;};}
+
+/* Black Cat boss: the same animated cat faces as the puzzle, blinking and looking around */
+setInterval(()=>{if(!document.body.classList.contains('bos-bcat'))return;const t=performance.now();document.querySelectorAll('canvas.osCatF').forEach(c=>{const q=+c.dataset.q,g=c.getContext('2d'),W2=c.width,r=W2*0.36;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W2,W2);
+  const ph=((t+q*977)%(3600+q*230))/(3600+q*230),bl=ph<0.05?Math.sin(ph/0.05*Math.PI):0;try{paintPiece(g,'catface',W2/2,W2*0.54,r,{smile:0.35+0.3*Math.sin(t*0.0007+q),blink:bl,lx:Math.sin(t*0.0009+q*1.7)*0.8,ly:Math.sin(t*0.0012+q)*0.4,tilt:Math.sin(t*0.0006+q*2)*0.12,yaw:Math.sin(t*0.0005+q*1.3)*0.3});}catch(_){}});},66);
 
 setTimeout(()=>{try{osUniBuild();osApply();}catch(e){console.error(e);}},0);
 
