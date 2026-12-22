@@ -2525,8 +2525,9 @@ const prevDone=id=>{const i=WORLDS.findIndex(w=>w.id===id);if(i===0)return true;
 const unlocked=id=>{const i=WORLDS.findIndex(w=>w.id===id);return i===0||(prevDone(id)&&!!save.gates[id]);};
 const gateOpen=id=>!unlocked(id)&&prevDone(id);
 const isDone=id=>save.builds[id].stage>=NS(id);
+const myUni=w=>{try{return !!WMAP_OS[w.id]===OSM();}catch(_){return true;}};
 if(window.__OST_TEST){WORLDS.forEach(w=>{if(WMAP_OS[w.id])return;const b=save.builds[w.id];if(b&&b.stage<w.stages.length)b.stage=w.stages.length;save.gates[w.id]=true;});}
-function activeWorld(){const w=WORLDS.find(w=>unlocked(w.id)&&!isDone(w.id));if(w)return w.id;const u=WORLDS.filter(w=>unlocked(w.id));return u[u.length-1].id;}
+function activeWorld(){const P=WORLDS.filter(myUni);const w=P.find(w=>unlocked(w.id)&&!isDone(w.id));if(w)return w.id;const u=P.filter(w=>unlocked(w.id));return (u[u.length-1]||P[0]).id;}
 save.current=activeWorld();
 let VR=REG(WMAP[save.current]);
 function hubFocus(){const a=activeWorld();if(REG(WMAP[a])===VR)return a;const ws=regWorlds(VR).filter(w=>unlocked(w.id));return(ws[ws.length-1]||regWorlds(VR)[0]).id;}
@@ -10922,7 +10923,7 @@ function setLabels(){
   $('lmap').textContent=LG&&LG.race?'‹ Race':'‹ Map';$('toBuild').textContent=LG&&LG.race?'Back to the race':isDone(save.current)?'Back to the map':'Build the '+w.short.toLowerCase();
   $('back').textContent=isDone(save.current)?'‹ Map':'‹ Puzzle';
   {const a=activeWorld(),aw=WMAP[a];document.body.classList.remove('allbuilt');if(!isDone(a)){$('contSub').textContent=`${aw.world} · Puzzle ${(save.solved||0)+1}`;$('cont').querySelector('.ct').textContent='Continue';}
-   else{const nx=WORLDS[WORLDS.findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)){$('cont').querySelector('.ct').textContent='Continue';$('contSub').textContent=(nx.mega?'Bottle Sort · ':(OSM()&&osIcDue(nx.id))?'Crash site · ':grabDue(nx.id)?'Coin Grab · ':'Next · ')+nx.world;}
+   else{const nx=WORLDS.filter(myUni)[WORLDS.filter(myUni).findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)){$('cont').querySelector('.ct').textContent='Continue';$('contSub').textContent=(nx.mega?'Bottle Sort · ':(OSM()&&osIcDue(nx.id))?'Crash site · ':grabDue(nx.id)?'Coin Grab · ':'Next · ')+nx.world;}
    else{const kc=keepsComplete();$('cont').querySelector('.ct').textContent=kc?'Keepsake Room':'Prize Drop';$('contSub').textContent=kc?'See your keepsakes':'All islands built';document.body.classList.add('allbuilt');}}}
 }
 function go(target,opts={}){
@@ -11502,7 +11503,7 @@ function updateSnap(){
 $('map').addEventListener('click',()=>{audio.wake();goHub();});
 function goContinue(){if(trans||mode!=='hub')return;const a=activeWorld();
   if(!isDone(a)){save.current=a;goLogic();return;}
-  const nx=WORLDS[WORLDS.findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)&&REG(nx)!==VR){openWorld();return;}if(nx&&gateOpen(nx.id)){hubZt=clampZ(nx.pos[1]-25);const q=!nx.mega&&!grabDue(nx.id);openGate(nx.id);/* no coin grab this time: the mist lifts and the next island's puzzle follows straight on */if(q)setTimeout(()=>{if(mode==='hub'&&!trans)goContinue();},2000);return;}if(keepsComplete())openKeepRoom();else goDrop();}
+  const nx=WORLDS.filter(myUni)[WORLDS.filter(myUni).findIndex(x=>x.id===a)+1];if(nx&&gateOpen(nx.id)&&REG(nx)!==VR){openWorld();return;}if(nx&&gateOpen(nx.id)){hubZt=clampZ(nx.pos[1]-25);const q=!nx.mega&&!grabDue(nx.id);openGate(nx.id);/* no coin grab this time: the mist lifts and the next island's puzzle follows straight on */if(q)setTimeout(()=>{if(mode==='hub'&&!trans)goContinue();},2000);return;}if(keepsComplete())openKeepRoom();else goDrop();}
 $('cont').addEventListener('click',()=>{audio.wake();goContinue();});
 function goPuzzle(){if(trans||spin)return;save.current=activeWorld();if(LG&&LG.done)LG=null;goLogic();}
 $('bonus').addEventListener('click',()=>{audio.wake();sfx.pick();goPuzzle();});
