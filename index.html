@@ -8787,8 +8787,7 @@ function bakeIsland(I){if(!I||I.baked)return;I.baked=true;try{islandParts(I);}ca
 function bakeGhost(grp){const byM=new Map();grp.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(grp.matrixWorld).invert();
   grp.traverse(o=>{if(!o.isMesh||o.children.length||!o.material||!o.material.userData.ghost||!o.geometry||!o.geometry.attributes.position)return;for(let p=o;p&&p!==grp;p=p.parent)if(!p.visible)return;let L=byM.get(o.material);if(!L)byM.set(o.material,L=[]);L.push([o,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)]);});
   byM.forEach((L,m)=>{const geo=bakeGeo(L,false);geo.deleteAttribute('color');const k=new THREE.Mesh(geo,m);k.castShadow=k.receiveShadow=false;L.forEach(([o])=>{if(o.parent)o.parent.remove(o);o.geometry.dispose();});grp.add(k);});return grp;}
-WORLDS.forEach(w=>{const I=islands[w.id],st=save.builds[w.id].stage;for(let i=0;i<st;i++)addStage(I,i,false);setGhost(I,st);if(st>=NS(w.id))finale(I,true);});
-WORLDS.forEach(w=>keepsOwned(w.id).forEach(k=>placeKeep(islands[w.id],k,false)));
+window.__lazyIs=!!(save.me&&save.me.id==='234696f3-e980-40f0-88b9-17d01b567a28');{const bI=w=>{const I=islands[w.id];if(!I||I.__b)return;I.__b=1;const st=save.builds[w.id].stage;for(let i=0;i<st;i++)addStage(I,i,false);setGhost(I,st);if(st>=NS(w.id))finale(I,true);keepsOwned(w.id).forEach(k=>placeKeep(I,k,false));};window.__bIsl=r=>{WORLDS.forEach(w=>{if(REG(w)===r)bI(w);});};window.__bIsW=id=>{const w=WMAP[id];if(w)bI(w);};if(window.__lazyIs){window.__bIsl(REG(WMAP[save.current]));}else{WORLDS.forEach(w=>{const I=islands[w.id],st=save.builds[w.id].stage;I.__b=1;for(let i=0;i<st;i++)addStage(I,i,false);setGhost(I,st);if(st>=NS(w.id))finale(I,true);});WORLDS.forEach(w=>keepsOwned(w.id).forEach(k=>placeKeep(islands[w.id],k,false)));}}
 
 function toScreen(x,y,z){const v=new V3(x,y,z).project(camera);return{x:(v.x+1)/2*W,y:(1-v.y)/2*H};}
 function update3D(t){
@@ -12508,7 +12507,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798007628';
+const BUILD='1798033299';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -13221,6 +13220,10 @@ setTimeout(()=>{try{if(OSM())osSpace(true);}catch(_){}},50);
   const INJ='<script>try{Object.defineProperty(window,"devicePixelRatio",{get:()=>1.2});}catch(e){}<\/script>';
   try{new MutationObserver(ms=>{if(!on())return;ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.id==='consFrame'&&!window.__osDig&&n.srcdoc&&!n.dataset.lm){n.dataset.lm=1;n.srcdoc=n.srcdoc.replace('<head>','<head>'+INJ);try{__gLog&&__gLog('lowmem-dig','');}catch(_){}}}));}).observe(document.body,{childList:true});}catch(_){}
 })();
+
+/* low-memory (Gareth): build a planet's islands the first time it's shown; current island always ready */
+(function(){const _sr=setRegion;setRegion=function(r){try{if(window.__lazyIs&&window.__bIsl)window.__bIsl((REGIONS[r]?r:1)|0);}catch(e){}return _sr.apply(this,arguments);};
+  const _g=go;go=function(m,o){try{if(window.__lazyIs&&window.__bIsW&&save.current)window.__bIsW(save.current);}catch(e){}return _g.apply(this,arguments);};})();
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
