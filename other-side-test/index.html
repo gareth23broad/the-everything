@@ -9487,6 +9487,25 @@ setTimeout(function gDg2(){try{if(!save.me||!save.me.id||typeof ccLeft!=='functi
   for(let p=0;p*20<N;p++){let full=true;for(let i=p*20;i<Math.min(N,(p+1)*20);i++)if(!D.has(i)){full=false;break;}if(full){if(!c.bear.includes(p))c.bear.push(p);if(!c.bearPay.includes(p))c.bearPay.push(p);}}
   let nx=0;while(nx<N&&D.has(nx))nx++;c.lv=Math.min(nx,N-1);c.dig=c.dig&&typeof c.dig==='object'?c.dig:{};
   localStorage.setItem('cc-v1',JSON.stringify(c));save.gifts.garethDigDec22b=1;persist();try{backupSave(true);}catch(_){}}catch(_){}},6000);
+/* one-off: Gareth gets every planet before Moto Bemo (seas 1-13) finished: builds, keepsakes and their dig pages (Space Bears seen & paid) */
+setTimeout(function gPl(){try{if(!save.me||!save.me.id||typeof ccLeft!=='function'||typeof OSM!=='function'){setTimeout(gPl,1500);return;}if(save.me.id!=='234696f3-e980-40f0-88b9-17d01b567a28'||OSM()||mode==='logic'||trans)return;save.gifts=save.gifts||{};if(save.gifts.garethPlanetDec22)return;
+  const UPTO=13;save.keeps=save.keeps||{};WORLDS.forEach((w,i)=>{if(WMAP_OS[w.id])return;const r=REG(w);if(r>UPTO)return;save.builds[w.id].stage=NS(w.id);save.builds[w.id].pts=0;if(i)save.gates[w.id]=true;save.keeps[w.id]=(KEEPS[w.id]||[]).map((_,q)=>q);});
+  ccLeft();const N=ccLeft.n||279,PR=[0,3,4,5,6,7,8,9,10,11,12,13,14,15];let c={};try{c=JSON.parse(localStorage.getItem('cc-v1')||'{}')||{};}catch(_){c={};}const D=new Set(Array.isArray(c.done)?c.done:[]);
+  c.bear=Array.isArray(c.bear)?c.bear:[];c.bearPay=Array.isArray(c.bearPay)?c.bearPay:c.bear.slice();c.dig=c.dig&&typeof c.dig==='object'?c.dig:{};
+  PR.forEach((r,p)=>{if(r>UPTO)return;for(let i=p*20;i<Math.min(N,(p+1)*20);i++){D.add(i);delete c.dig[i];}if(!c.bear.includes(p))c.bear.push(p);if(!c.bearPay.includes(p))c.bearPay.push(p);});
+  c.done=[...D].sort((a,b)=>a-b);let nx=0;while(nx<N&&D.has(nx))nx++;c.lv=Math.min(nx,N-1);localStorage.setItem('cc-v1',JSON.stringify(c));
+  save.current=activeWorld();save.gifts.garethPlanetDec22=1;persist();try{backupSave(true);}catch(_){}
+  toast('Planets up to Moto Bemo finished ✓ · reloading…',2200);setTimeout(()=>location.reload(),2400);}catch(e){console.warn(e);}},5000);
+/* one-off: Gareth's planets 1-14 (through Moto Bemo) fully built, their keepsakes owned and their dig pages done; he lands on England vs USA */
+setTimeout(function gR14(){try{if(!save.me||!save.me.id||typeof ccLeft!=='function'){setTimeout(gR14,1500);return;}if(save.me.id!=='234696f3-e980-40f0-88b9-17d01b567a28')return;save.gifts=save.gifts||{};if(save.gifts.garethR14Dec22)return;if(OSM())return;
+  try{localStorage.setItem(SAVE_KEY+'-bak-r14',localStorage.getItem(SAVE_KEY)||'');localStorage.setItem('cc-v1-bak-r14',localStorage.getItem('cc-v1')||'');}catch(_){}
+  save.keeps=save.keeps||{};WORLDS.forEach((w,i)=>{if(WMAP_OS[w.id]||REG(w)>14)return;save.builds[w.id].stage=NS(w.id);save.builds[w.id].pts=0;if(i)save.gates[w.id]=true;save.keeps[w.id]=(KEEPS[w.id]||[]).map((_,q)=>q);});
+  const f15=regWorlds(15).filter(w=>!WMAP_OS[w.id])[0];if(f15){save.gates[f15.id]=true;if(!WMAP[save.current]||REG(WMAP[save.current])<=14)save.current=f15.id;}
+  const PR=[0,3,4,5,6,7,8,9,10,11,12,13,14,15];ccLeft();const N=ccLeft.n||279;let c={};try{c=JSON.parse(localStorage.getItem('cc-v1')||'{}')||{};}catch(_){c={};}const D=new Set(Array.isArray(c.done)?c.done:[]);
+  PR.forEach((r,p)=>{if(r>14)return;for(let q=p*20;q<Math.min(N,(p+1)*20);q++)D.add(q);});c.done=[...D].sort((a,b)=>a-b);c.bear=Array.isArray(c.bear)?c.bear:[];c.bearPay=Array.isArray(c.bearPay)?c.bearPay:c.bear.slice();
+  for(let p=0;p*20<N;p++){let full=true;for(let q=p*20;q<Math.min(N,(p+1)*20);q++)if(!D.has(q)){full=false;break;}if(full){if(!c.bear.includes(p))c.bear.push(p);if(!c.bearPay.includes(p))c.bearPay.push(p);}}
+  let nx=0;while(nx<N&&D.has(nx))nx++;c.lv=Math.min(nx,N-1);c.dig=c.dig&&typeof c.dig==='object'?c.dig:{};localStorage.setItem('cc-v1',JSON.stringify(c));
+  save.gifts.garethR14Dec22=1;persist();try{backupSave(true);}catch(_){}toast('Planets up to Moto Bemo finished ✓ · reloading…',2200);setTimeout(()=>location.reload(),2400);}catch(e){console.warn(e);}},6500);
 try{const rn=sessionStorage.getItem('rstShow');if(rn!==null){sessionStorage.removeItem('rstShow');setTimeout(()=>{try{mayoBanner('Welcome back'+(rn?', '+rn:''),'Your profile and progress are restored','Profile restored','🎉',300,5200);}catch(_){toast('Welcome back! Profile restored',4000);}},2500);}}catch(_){}
 /* one-off move: Gareth to 3 islands behind Kez (clockcat), skipped islands completed */
 setTimeout(function mvG(){try{if(!save.me||!save.me.id){setTimeout(mvG,1500);return;}
