@@ -13157,19 +13157,18 @@ function osSpace(on){try{if(on===undefined)on=OSM();const r=VR;OSSP.on=on;sea.vi
 {const _sr=setRegion;setRegion=function(r){const x=_sr.apply(this,arguments);try{osSpace(OSM()&&r>=16);}catch(_){}return x;};}
 setTimeout(()=>{try{if(OSM())osSpace(true);}catch(_){}},50);
 
-/* one-off link for Gareth (#og-done-93329df8d2): finishes the whole old universe on his own profile (islands, keepsakes, dig, ducks) so the crown finale plays and the Black Hole opens. Backs up the save first, pays once. */
-(function(){if(location.hash!=='#og-done-93329df8d2')return;try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}
-  const go_=(n)=>{try{if(typeof save==='undefined'||!save.me){if((n|0)<20)setTimeout(()=>go_((n|0)+1),500);return;}
-    if(save.me.id!=='234696f3-e980-40f0-88b9-17d01b567a28'){toast('This link is just for Gareth',2600);return;}
-    save.gifts=save.gifts||{};if(save.gifts.garethOgDone){toast('Your old universe is already finished ✓',2600);return;}
+/* one-off test link (#og-done-93329df8d2): finishes the whole old universe on whatever device opens it, once (islands, keepsakes, dig, ducks) so the crown finale plays and the Black Hole opens. Backs up the save first, pays once. */
+(function(){const H='#og-done-93329df8d2',L0=location.hash===H;if(L0){try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}}addEventListener('hashchange',()=>{if(location.hash===H)location.reload();});
+  function go_(n,viaLink){try{if(!viaLink)return;if(typeof save==='undefined'||!save.builds||!WORLDS.length){if((n|0)<20)setTimeout(()=>go_((n|0)+1,viaLink),500);return;}
+    save.gifts=save.gifts||{};if(save.gifts.garethOgDone){if(viaLink)toast('Your old universe is already finished ✓',2600);return;}
     try{localStorage.setItem(SAVE_KEY+'-bak-ogdone',localStorage.getItem(SAVE_KEY)||'');}catch(_){}
     if(OSM())osExit();
     save.keeps=save.keeps||{};WORLDS.forEach(w=>{if(WMAP_OS[w.id])return;save.builds[w.id].stage=NS(w.id);if(w!==WORLDS[0])save.gates[w.id]=true;save.keeps[w.id]=(KEEPS[w.id]||[]).map((_,i)=>i);});
     save.quack=Object.assign(save.quack||{},{fullSet:true});
     try{ccLeft();const N=ccLeft.n||279,c=JSON.parse(localStorage.getItem('cc-v1')||'{}');c.done=[...Array(N).keys()];c.fin=1;localStorage.setItem('cc-v1',JSON.stringify(c));}catch(_){}
     save.gifts.garethOgDone=1;persist();try{backupSave(true);}catch(_){}
-    toast('Old universe finished ✓ · reloading…',2200);setTimeout(()=>location.reload(),2400);}catch(e){console.warn(e);}};
-  setTimeout(go_,2500);})();
+    toast('Old universe finished ✓ · reloading…',2200);setTimeout(()=>location.reload(),2400);}catch(e){console.warn(e);}}
+  setTimeout(()=>go_(0,L0),2500);})();
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
