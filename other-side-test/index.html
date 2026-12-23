@@ -9480,6 +9480,13 @@ setTimeout(function gDg(){try{if(!save.me||!save.me.id||typeof ccLeft!=='functio
   PR.forEach((r,p)=>{const ok=p===0?rd(3):rd(r);if(!ok)return;for(let i=p*20;i<Math.min(N,(p+1)*20);i++)D.add(i);});
   c.done=[...D].sort((a,b)=>a-b);localStorage.setItem('cc-v1',JSON.stringify(c));save.gifts.garethDigDec22=1;persist();try{backupSave(true);}catch(_){}
   if(D.size>n0)mayoBanner('Dig caught up','Your constellations now match your planets · '+D.size+' found','Fixed','✨',300,5200);}catch(_){}},5000);
+/* one-off fix 2: Gareth's caught-up dig pages count their Space Bears as seen and paid (no burst of repeat celebrations), and the dig opens on his next unfinished constellation */
+setTimeout(function gDg2(){try{if(!save.me||!save.me.id||typeof ccLeft!=='function'){setTimeout(gDg2,1500);return;}if(save.me.id!=='234696f3-e980-40f0-88b9-17d01b567a28')return;save.gifts=save.gifts||{};if(save.gifts.garethDigDec22b)return;
+  ccLeft();const N=ccLeft.n||279;let c={};try{c=JSON.parse(localStorage.getItem('cc-v1')||'{}')||{};}catch(_){c={};}const D=new Set(Array.isArray(c.done)?c.done:[]);
+  c.bear=Array.isArray(c.bear)?c.bear:[];c.bearPay=Array.isArray(c.bearPay)?c.bearPay:c.bear.slice();
+  for(let p=0;p*20<N;p++){let full=true;for(let i=p*20;i<Math.min(N,(p+1)*20);i++)if(!D.has(i)){full=false;break;}if(full){if(!c.bear.includes(p))c.bear.push(p);if(!c.bearPay.includes(p))c.bearPay.push(p);}}
+  let nx=0;while(nx<N&&D.has(nx))nx++;c.lv=Math.min(nx,N-1);c.dig=c.dig&&typeof c.dig==='object'?c.dig:{};
+  localStorage.setItem('cc-v1',JSON.stringify(c));save.gifts.garethDigDec22b=1;persist();try{backupSave(true);}catch(_){}}catch(_){}},6000);
 try{const rn=sessionStorage.getItem('rstShow');if(rn!==null){sessionStorage.removeItem('rstShow');setTimeout(()=>{try{mayoBanner('Welcome back'+(rn?', '+rn:''),'Your profile and progress are restored','Profile restored','🎉',300,5200);}catch(_){toast('Welcome back! Profile restored',4000);}},2500);}}catch(_){}
 /* one-off move: Gareth to 3 islands behind Kez (clockcat), skipped islands completed */
 setTimeout(function mvG(){try{if(!save.me||!save.me.id){setTimeout(mvG,1500);return;}
