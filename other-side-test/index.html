@@ -11113,7 +11113,7 @@ const BK={at:0,h:''};function backupSave(force){try{if(!save.me||!save.me.secret
 setInterval(()=>{if(!document.hidden)backupSave(false);},60e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)backupSave(true);});setTimeout(()=>backupSave(true),20000);
 async function syncMarkers(push){if(MK.busy)return;MK.busy=true;MK.last=performance.now();
   try{if(push&&save.me){const a=activeWorld();
-      await fetch(SB_URL+'/rest/v1/rpc/upsert_player',{method:'POST',headers:sbH,body:JSON.stringify({p_id:save.me.id,p_secret:save.me.secret,p_name:save.me.name,p_icon:save.me.icon,p_island:a,p_stage:Math.min(20,save.builds[a].stage),p_keeps:Object.entries(save.keeps||{}).reduce((n,[id,k])=>WMAP_OS[id]?n:n+k.length,0)+(save.crownDone?10000:0)})});
+      await fetch(SB_URL+'/rest/v1/rpc/upsert_player',{method:'POST',headers:sbH,body:JSON.stringify({p_id:save.me.id,p_secret:save.me.secret,p_name:save.me.name,p_icon:save.me.icon,p_island:a,p_stage:Math.min(20,save.builds[a].stage),p_keeps:Object.entries(save.keeps||{}).reduce((n,[id,k])=>!!WMAP_OS[id]!==!!OSM()?n:n+k.length,0)+(save.crownDone?10000:0)})});
       if((save.me.photo||'')!==(save.me.photoSent||'')){const ph=save.me.photo||'';const r2=await fetch(SB_URL+'/rest/v1/rpc/set_photo',{method:'POST',headers:sbH,body:JSON.stringify({p_id:save.me.id,p_secret:save.me.secret,p_photo:ph})});if(r2.ok){save.me.photoSent=ph;persist();}}}
     const since=new Date(Date.now()-60*864e5).toISOString();
     const r=await fetch(SB_URL+'/rest/v1/players?select=id,name,icon,island,stage,keeps,updated_at,photo_v&updated_at=gt.'+since+'&order=updated_at.desc&limit=30',{headers:sbH});
