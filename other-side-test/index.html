@@ -13198,6 +13198,24 @@ setTimeout(()=>{try{if(OSM())osSpace(true);}catch(_){}},50);
 
 
 
+/* TEMP debug: crash reporter for Gareth (planet map + dig) - remove after */
+(function(){const GID='234696f3-e980-40f0-88b9-17d01b567a28';const me=()=>{try{return save.me&&save.me.id;}catch(_){return null;}};
+  window.__gLog=(step,info)=>{try{if(me()!==GID)return;fetch(SB_URL+'/rest/v1/client_errors',{method:'POST',headers:Object.assign({},sbH,{Prefer:'return=minimal'}),body:JSON.stringify({pid:'gareth',step:String(step).slice(0,80),info:String(info==null?'':info).slice(0,1000)}),keepalive:true}).catch(()=>{});}catch(_){}};
+  const ri=()=>{try{const m=renderer.info;return ' geo='+m.memory.geometries+' tex='+m.memory.textures+' tri='+m.render.triangles+' calls='+m.render.calls+' dpr='+renderer.getPixelRatio()+' sz='+innerWidth+'x'+innerHeight;}catch(e){return ' ri?';}};
+  setTimeout(()=>{try{if(me()!==GID)return;let was='';try{was=sessionStorage.getItem('gStep')||'';sessionStorage.removeItem('gStep');}catch(_){}
+    __gLog(was?'boot-after:'+was:'boot','mode='+mode+' cur='+save.current+' VR='+VR+' build='+BUILD+ri()+' ua='+navigator.userAgent.slice(0,140));}catch(e){}},3000);
+  addEventListener('error',e=>{__gLog('err',(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||''));});
+  addEventListener('unhandledrejection',e=>{__gLog('rej',String(e.reason&&e.reason.message||e.reason));});
+  try{renderer.domElement.addEventListener('webglcontextlost',()=>__gLog('gl-lost','main'),false);}catch(_){}
+  const mark=s=>{try{sessionStorage.setItem('gStep',s);}catch(_){}};
+  const _go=go;go=function(m,o){if(me()===GID){__gLog('go','from='+mode+' to='+m+' trans='+trans+ri());mark('go-'+m);
+      if(m==='world'){const t0=performance.now();let n=0;const iv=setInterval(()=>{n++;__gLog('wtick'+n,'t='+Math.round(performance.now()-t0)+' mode='+mode+' trans='+trans+ri());if(n>=10||mode!=='world')clearInterval(iv);},1000);}}
+    const r=_go.apply(this,arguments);if(me()===GID)__gLog('go-ret','mode='+mode);return r;};
+  const _pm=pickMoon;pickMoon=function(){if(me()===GID){__gLog('pickMoon','mode='+mode+ri());mark('dig');}return _pm.apply(this,arguments);};
+  const _cc=closeCons;closeCons=function(){if(me()===GID){__gLog('closeCons','');mark('world');}return _cc.apply(this,arguments);};
+  addEventListener('message',e=>{try{const d=e.data;if(d&&d.cc)__gLog('msg-'+d.cc,JSON.stringify(d).slice(0,200));}catch(_){}});
+})();
+
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
   warp:{tag:'🚀 BOSS PUZZLE · WARP DRIVE',lvl:'Boss puzzle · Warp Drive',toast:'🚀 Boss puzzle! Warp Drive · +50 obsidian'},meteor:{tag:'☄️ BOSS PUZZLE · METEOR SHOWER',lvl:'Boss puzzle · Meteor Shower',toast:'☄️ Boss puzzle! Meteor Shower · +50 obsidian'},quack:{tag:'🦆 BOSS PUZZLE · QUACK GRAB',lvl:'Boss puzzle · Quack Grab',toast:'🦆 Boss puzzle! Quack Grab ducks · +50 obsidian'}};

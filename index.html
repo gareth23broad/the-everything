@@ -12508,7 +12508,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798002540';
+const BUILD='1798003470';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -13196,6 +13196,24 @@ setTimeout(()=>{try{if(OSM())osSpace(true);}catch(_){}},50);
 
 
 
+
+/* TEMP debug: crash reporter for Gareth (planet map + dig) - remove after */
+(function(){const GID='234696f3-e980-40f0-88b9-17d01b567a28';const me=()=>{try{return save.me&&save.me.id;}catch(_){return null;}};
+  window.__gLog=(step,info)=>{try{if(me()!==GID)return;fetch(SB_URL+'/rest/v1/client_errors',{method:'POST',headers:Object.assign({},sbH,{Prefer:'return=minimal'}),body:JSON.stringify({pid:'gareth',step:String(step).slice(0,80),info:String(info==null?'':info).slice(0,1000)}),keepalive:true}).catch(()=>{});}catch(_){}};
+  const ri=()=>{try{const m=renderer.info;return ' geo='+m.memory.geometries+' tex='+m.memory.textures+' tri='+m.render.triangles+' calls='+m.render.calls+' dpr='+renderer.getPixelRatio()+' sz='+innerWidth+'x'+innerHeight;}catch(e){return ' ri?';}};
+  setTimeout(()=>{try{if(me()!==GID)return;let was='';try{was=sessionStorage.getItem('gStep')||'';sessionStorage.removeItem('gStep');}catch(_){}
+    __gLog(was?'boot-after:'+was:'boot','mode='+mode+' cur='+save.current+' VR='+VR+' build='+BUILD+ri()+' ua='+navigator.userAgent.slice(0,140));}catch(e){}},3000);
+  addEventListener('error',e=>{__gLog('err',(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||''));});
+  addEventListener('unhandledrejection',e=>{__gLog('rej',String(e.reason&&e.reason.message||e.reason));});
+  try{renderer.domElement.addEventListener('webglcontextlost',()=>__gLog('gl-lost','main'),false);}catch(_){}
+  const mark=s=>{try{sessionStorage.setItem('gStep',s);}catch(_){}};
+  const _go=go;go=function(m,o){if(me()===GID){__gLog('go','from='+mode+' to='+m+' trans='+trans+ri());mark('go-'+m);
+      if(m==='world'){const t0=performance.now();let n=0;const iv=setInterval(()=>{n++;__gLog('wtick'+n,'t='+Math.round(performance.now()-t0)+' mode='+mode+' trans='+trans+ri());if(n>=10||mode!=='world')clearInterval(iv);},1000);}}
+    const r=_go.apply(this,arguments);if(me()===GID)__gLog('go-ret','mode='+mode);return r;};
+  const _pm=pickMoon;pickMoon=function(){if(me()===GID){__gLog('pickMoon','mode='+mode+ri());mark('dig');}return _pm.apply(this,arguments);};
+  const _cc=closeCons;closeCons=function(){if(me()===GID){__gLog('closeCons','');mark('world');}return _cc.apply(this,arguments);};
+  addEventListener('message',e=>{try{const d=e.data;if(d&&d.cc)__gLog('msg-'+d.cc,JSON.stringify(d).slice(0,200));}catch(_){}});
+})();
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
