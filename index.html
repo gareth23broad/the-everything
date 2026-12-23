@@ -12507,7 +12507,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798047132';
+const BUILD='1798049040';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -12977,7 +12977,7 @@ function osShipGem(r,rad){const c=document.createElement('canvas');c.width=512;c
   const sh=new THREE.Mesh(r.shG,r.shM);sh.scale.setScalar(rad*1.4);sh.position.set(rad*0.25,-rad*0.9,-rad*3);g.add(sh);g.userData={m,sh,rays,glow,ship:1,paint};r.sc.add(g);return g;}
 
 /* ---------- crash landing: about every 30 spins Bemo & Moto crash into the wheel right after it lands; 5 obsidian refuels them ---------- */
-const OSCR={img:null,lt:0};const OS_FIX=5;
+const OSCR={img:null,lt:0};const osFuelCost=id=>{try{const w=WMAP[id||save.current];return 30+4*Math.max(0,(REG(w)||16)-16);}catch(_){return 30;}};const OS_FIX=()=>osFuelCost();
 function osCrashOn(){const o=osSave();return !!(OSM()&&o.crash);}
 function osCrashGeo(){if(OSCR.geo)return OSCR.geo;let s0=7;const rnd=()=>(s0=(s0*16807)%2147483647)/2147483647;const cr=[];const ix=-0.12,iy=0.13;
   const line=(x,y,a,len,w,dp)=>{const pts=[[x,y]];const n=7+rnd()*5|0;for(let i=0;i<n;i++){a+=(rnd()-.5)*0.7;const st=len/n*(0.6+rnd()*0.8);x+=Math.cos(a)*st;y+=Math.sin(a)*st;pts.push([x,y]);}cr.push({pts,w,dp});if(dp<2)for(let i=2;i<pts.length-1;i+=2+(rnd()*2|0))if(rnd()<.6)line(pts[i][0],pts[i][1],a+(rnd()<.5?-1:1)*(0.5+rnd()*0.6),len*0.45,w*0.55,dp+1);};
@@ -13005,10 +13005,10 @@ function osCrashDraw(t,off){const o=osSave();if(!o.crash&&!OSCR.out)return;if(mo
   ctx.restore();}
 function osCrashCard(){let c=$('osCrash');if(!c){c=document.createElement('div');c.id='osCrash';document.body.appendChild(c);
     const st=document.createElement('style');st.textContent='#osCrash{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translate(-50%,-12px);z-index:640;width:min(330px,calc(100vw - 32px));padding:18px 18px 14px;border-radius:24px;background:rgba(22,14,40,.94);border:1px solid rgba(190,150,255,.45);box-shadow:0 0 30px rgba(140,90,255,.35);text-align:center;font-family:Quicksand,system-ui,sans-serif;color:#efe8ff;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}#osCrash.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#osCrash .k{font-weight:700;font-size:11px;letter-spacing:.22em;color:#7df3ff}#osCrash h3{font-weight:700;font-size:21px;margin:6px 0}#osCrash p{font-weight:600;font-size:14px;opacity:.82;line-height:1.35;margin:0}#osCrash .r{display:flex;gap:10px;justify-content:center;margin-top:14px}#osCrash button{border:0;border-radius:999px;padding:12px 20px;font:700 16px Quicksand,system-ui,sans-serif}#osCrash .go{color:#0a0616;background:linear-gradient(180deg,#c9fbff,#68e8f6);box-shadow:0 0 22px rgba(125,243,255,.6)}#osCrash .go.no{filter:grayscale(1) brightness(.7);box-shadow:none}#osCrash .x{color:#efe8ff;background:rgba(255,255,255,.08);border:1px solid rgba(190,150,255,.3)}#osCrash small{display:block;font-weight:600;font-size:12px;opacity:.65;margin-top:9px}';document.head.appendChild(st);}
-  delete c.dataset.ic;const have=(save.pearls|0)>=OS_FIX*OSU;c.innerHTML='<div class="k">CRASH LANDING!</div><h3>Bemo &amp; Moto hit the wheel</h3><p>Their ship is out of fuel. Top it up to send them off and get the wheel spinning again.</p><div class="r"><button class="x" id="osCrX">Later</button><button class="go'+(have?'':' no')+'" id="osCrGo">Refuel · '+OS_FIX+' obsidian</button></div>'+(have?'':'<small>You need '+OS_FIX+' obsidian · solve a puzzle to earn more</small>');
+  delete c.dataset.ic;const have=(save.pearls|0)>=OS_FIX()*OSU;c.innerHTML='<div class="k">CRASH LANDING!</div><h3>Bemo &amp; Moto hit the wheel</h3><p>Their ship is out of fuel. Top it up to send them off and get the wheel spinning again.</p><div class="r"><button class="x" id="osCrX">Later</button><button class="go'+(have?'':' no')+'" id="osCrGo">Refuel · '+OS_FIX()+' obsidian</button></div>'+(have?'':'<small>You need '+OS_FIX()+' obsidian · solve a puzzle to earn more</small>');
   c.classList.add('on');$('osCrX').onclick=()=>{try{sfx.pick();}catch(_){}c.classList.remove('on');};$('osCrGo').onclick=osRefuel;}
-function osRefuel(){const o=osSave();if(!o.crash)return;if((save.pearls|0)<OS_FIX*OSU){toast('You need '+OS_FIX+' obsidian · solve a puzzle to earn more',2600);return;}
-  save.pearls=(save.pearls|0)-OS_FIX*OSU;o.crash=0;persist();try{updateHud(true);}catch(_){}$('osCrash').classList.remove('on');OSCR.out=performance.now();try{audio.wake();osWarp(1.3,0.07,90,1100);}catch(_){}setTimeout(()=>{try{toast('Refuelled · the wheel is back online',2200);}catch(_){}},900);}
+function osRefuel(){const o=osSave();if(!o.crash)return;if((save.pearls|0)<OS_FIX()*OSU){toast('You need '+OS_FIX()+' obsidian · solve a puzzle to earn more',2600);return;}
+  save.pearls=(save.pearls|0)-OS_FIX()*OSU;o.crash=0;persist();try{updateHud(true);}catch(_){}$('osCrash').classList.remove('on');OSCR.out=performance.now();try{audio.wake();osWarp(1.3,0.07,90,1100);}catch(_){}setTimeout(()=>{try{toast('Refuelled · the wheel is back online',2200);}catch(_){}},900);}
 function osCrashLand(){const o=osSave();o.crash=1;persist();OSCR.t0=performance.now();OSCR.out=0;try{audio.wake();osWarp(0.7,0.06,900,120);setTimeout(()=>{audio.tone(70,0,0.5,0.12,'sine');audio.tone(110,0,0.3,0.08,'triangle');try{audio.swish(0.6,0.08,200,900);}catch(_){}try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},620);}catch(_){}
   setTimeout(()=>{try{if(osCrashOn()&&mode==='build')osCrashCard();}catch(_){}},1500);}
 {const _ma=mayoAfterSpin;mayoAfterSpin=function(s){const r=_ma.apply(this,arguments);try{if(!OSM())return r;const o=osSave();if(o.crash)return r;if(o.crashIn==null)o.crashIn=22+Math.floor(Math.random()*17);o.crashIn--;
@@ -13017,7 +13017,7 @@ function osCrashLand(){const o=osSave();o.crash=1;persist();OSCR.t0=performance.
 setInterval(()=>{try{const c=$('osCrash');if(c&&c.classList.contains('on')&&(c.dataset.ic?(!OSM()||mode!=='hub'||trans):(!OSM()||mode!=='build'||trans||!osSave().crash)))c.classList.remove('on');}catch(_){}},200);
 
 /* ---------- tractor beam: every 5th egg drifts towards a wormhole; Bemo & Moto hold it in their beam until the ship is refuelled (5 obsidian). Nothing can be smashed until then ---------- */
-const OS_BEAM=5;
+const OS_BEAM=()=>osFuelCost(OSE&&OSE.id);
 function osEggsHatched(){let n=0;for(const id in WMAP_OS){try{n+=keepsOwned(id).length;}catch(_){}}return n;}
 function osBeamDue(){const o=osSave(),n=osEggsHatched()+1;return n%5===0&&o.beamPaid!==n;}
 function osBeamStart(){const E=OSE,v=$('osEggV');if(!E||E.won||!v)return;E.beam={t0:performance.now(),n:osEggsHatched()+1};
@@ -13025,8 +13025,8 @@ function osBeamStart(){const E=OSE,v=$('osEggV');if(!E||E.won||!v)return;E.beam=
   v.querySelectorAll('.eslot').forEach(s=>{if(!s.contains(eg))s.classList.add('frozen');});v.classList.add('beaming');
   let c=v.querySelector('canvas.tb');if(!c){c=document.createElement('canvas');c.className='tb';v.insertBefore(c,v.firstChild);}const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;
   try{audio.wake();osWarp(1.8,0.05,200,90);}catch(_){}
-  $('oeK').textContent='TRACTOR BEAM!';$('oeH').textContent='Your egg is drifting into a wormhole';$('oeP').textContent='Bemo & Moto have it in their beam, but the ship needs '+OS_BEAM+' obsidian of fuel to pull it back.';
-  const have=(save.pearls|0)>=OS_BEAM*OSU;const b=$('oeS');b.textContent='Refuel · '+OS_BEAM+' obsidian';b.classList.toggle('no',!have);
+  $('oeK').textContent='TRACTOR BEAM!';$('oeH').textContent='Your egg is drifting into a wormhole';$('oeP').textContent='Bemo & Moto have it in their beam, but the ship needs '+OS_BEAM()+' obsidian of fuel to pull it back.';
+  const have=(save.pearls|0)>=OS_BEAM()*OSU;const b=$('oeS');b.textContent='Refuel · '+OS_BEAM()+' obsidian';b.classList.toggle('no',!have);
   const loop=()=>{if(!OSE||!OSE.beam&&!OSE.beamOut){c.getContext('2d').clearRect(0,0,c.width,c.height);return;}osBeamDraw(c,d);requestAnimationFrame(loop);};requestAnimationFrame(loop);}
 function osBeamDraw(c,d){const E=OSE,g=c.getContext('2d'),now=performance.now(),eg=$('oeE'+E.k);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,innerWidth,innerHeight);if(!eg)return;const r=eg.getBoundingClientRect(),ex=r.left+r.width/2,ey=r.top+r.height*0.55;
   const B=E.beam||E.beamOut,T=now-B.t0,out=!E.beam,ou=out?Math.min(1,T/1300):0;
@@ -13039,8 +13039,8 @@ function osBeamDraw(c,d){const E=OSE,g=c.getContext('2d'),now=performance.now(),
     for(let k=0;k<4;k++){const f=(now*0.0012+k*0.25)%1;g.save();g.translate(ax+dx*f,ay+dy*f);g.rotate(Math.atan2(dy,dx)+Math.PI/2);g.strokeStyle='rgba(200,255,255,.75)';g.lineWidth=1.5;g.beginPath();g.ellipse(0,0,8+wd*0.85*f,3+5*f,0,0,7);g.stroke();g.restore();}g.restore();}
   if(!OSCR.bimg||now-OSCR.blt>100){OSCR.blt=now;OSCR.bimg=shipCanvas(now);}if(sx<innerWidth+sw&&sx>-sw){g.drawImage(OSCR.bimg,sx-sw/2,sy-sw*0.35,sw,sw*0.703);}
   if(out&&ou>=1&&T>2000){E.beamOut=null;}}
-function osBeamFuel(){const E=OSE;if(!E||!E.beam)return;if((save.pearls|0)<OS_BEAM*OSU){toast('You need '+OS_BEAM+' obsidian · solve a puzzle to earn more',2600);return;}
-  save.pearls=(save.pearls|0)-OS_BEAM*OSU;const o=osSave();o.beamPaid=E.beam.n;persist();try{updateHud(true);}catch(_){}
+function osBeamFuel(){const E=OSE;if(!E||!E.beam)return;if((save.pearls|0)<OS_BEAM()*OSU){toast('You need '+OS_BEAM()+' obsidian · solve a puzzle to earn more',2600);return;}
+  save.pearls=(save.pearls|0)-OS_BEAM()*OSU;const o=osSave();o.beamPaid=E.beam.n;persist();try{updateHud(true);}catch(_){}
   E.beamOut={t0:performance.now()};E.beam=null;try{osWarp(1.3,0.06,90,900);}catch(_){}
   const eg=$('oeE'+E.k);if(eg){eg.style.transition='transform 1.3s cubic-bezier(.3,.1,.3,1)';eg.style.transform='';}
   const v=$('osEggV');v.querySelectorAll('.eslot').forEach(s=>s.classList.remove('frozen'));v.classList.remove('beaming');const K=E.K;
