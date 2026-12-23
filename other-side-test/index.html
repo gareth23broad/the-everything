@@ -11762,7 +11762,7 @@ function frame(t){
      (mode==='pour'&&PG&&!PG.anim&&idleT>3000&&!busyNow(t))||
      ((mode==='hub'||mode==='build'||mode==='world')&&idleT>20000&&!busyNow(t)));
    if(calm){if(frame.calm){frame.zt=setTimeout(()=>{frame.zt=0;requestAnimationFrame(frame);},200);return;}frame.calm=1;}else frame.calm=0;}
-  {const b=busyNow(t),deep=!b&&t-lastInput>8000,deeper=!b&&t-lastInput>30000,pz=mode==='logic'&&!trans,pidle=t-lastInput,gap=pz?(fx.length||pidle<2000?33:pidle<10000?66:125):((mode==='cv'||mode==='build')&&!trans)?(deeper?100:deep?48:33):b?(mode==='world'&&!trans?33:0):deeper?100:deep?48:30;if(gap&&t-(frame.rt||0)<gap){requestAnimationFrame(frame);return;}frame.rt=t;let mov=!!(trans||spin||(GR&&GR.on));if(!mov)for(const id in islands)if(islands[id].drops.length){mov=true;break;}if((mode==='build'&&!trans)?(islandBusy()&&t-(frame.sh||0)>66):(mode==='cv'&&!trans)?(CVX.sceneBusy()&&t-(frame.sh||0)>66):(mov||(!deeper&&t-(frame.sh||0)>(deep?1500:(t-lastInput<2500?120:500))))){renderer.shadowMap.needsUpdate=true;frame.sh=t;}frame.slow=!b;frame.deeper=deeper;if(document.body.classList.contains('zz')!==deep)document.body.classList.toggle('zz',deep);{const pr=(mode==='logic'&&!trans)?((LG&&LG.race)?1:Math.min(window.devicePixelRatio||1,1.5)):((mode==='cv'||mode==='build')&&!trans)?Math.min(window.devicePixelRatio||1,deeper?1.25:1.5):Math.min(window.devicePixelRatio||1,deeper?1.25:1.75);if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);frame.force=t;}}}
+  {const b=busyNow(t),deep=!b&&t-lastInput>8000,deeper=!b&&t-lastInput>30000,pz=mode==='logic'&&!trans,pidle=t-lastInput,gap=pz?(fx.length||pidle<2000?33:pidle<10000?66:125):((mode==='cv'||mode==='build')&&!trans)?(deeper?100:deep?48:33):b?(mode==='world'&&!trans?33:0):deeper?100:deep?48:30;if(gap&&t-(frame.rt||0)<gap){requestAnimationFrame(frame);return;}frame.rt=t;let mov=!!(trans||spin||(GR&&GR.on));if(!mov)for(const id in islands)if(islands[id].drops.length){mov=true;break;}if((mode==='build'&&!trans)?(islandBusy()&&t-(frame.sh||0)>66):(mode==='cv'&&!trans)?(CVX.sceneBusy()&&t-(frame.sh||0)>66):(mov||(!deeper&&t-(frame.sh||0)>(deep?1500:(t-lastInput<2500?120:500))))){renderer.shadowMap.needsUpdate=true;frame.sh=t;}frame.slow=!b;frame.deeper=deeper;if(document.body.classList.contains('zz')!==deep)document.body.classList.toggle('zz',deep);{let pr=(mode==='logic'&&!trans)?((LG&&LG.race)?1:Math.min(window.devicePixelRatio||1,1.5)):((mode==='cv'||mode==='build')&&!trans)?Math.min(window.devicePixelRatio||1,deeper?1.25:1.5):Math.min(window.devicePixelRatio||1,deeper?1.25:1.75);if(window.__lowMem)pr=Math.min(pr,mode==='world'?1.1:1.3);if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);frame.force=t;}}}
   now=t;
   if(trans){const e=ease(Math.min(1,(t-trans.t0)/trans.dur));for(const k in L)L[k]=trans.L0[k]+((k===trans.to?1:0)-trans.L0[k])*e;}
   CVX.tick(t);
@@ -13214,6 +13214,13 @@ setTimeout(()=>{try{if(OSM())osSpace(true);}catch(_){}},50);
   const _pm=pickMoon;pickMoon=function(){if(me()===GID){__gLog('pickMoon','mode='+mode+ri());mark('dig');}return _pm.apply(this,arguments);};
   const _cc=closeCons;closeCons=function(){if(me()===GID){__gLog('closeCons','');mark('world');}return _cc.apply(this,arguments);};
   addEventListener('message',e=>{try{const d=e.data;if(d&&d.cc)__gLog('msg-'+d.cc,JSON.stringify(d).slice(0,200));}catch(_){}});
+})();
+
+/* low-memory mode for Gareth's phone (test): lower resolution on the planet map and in the dig */
+(function(){const GID='234696f3-e980-40f0-88b9-17d01b567a28';const on=()=>{try{return save.me&&save.me.id===GID&&!OSM();}catch(_){return false;}};
+  setInterval(()=>{window.__lowMem=on();},1000);
+  const INJ='<script>try{Object.defineProperty(window,"devicePixelRatio",{get:()=>1.2});}catch(e){}<\/script>';
+  try{new MutationObserver(ms=>{if(!on())return;ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.id==='consFrame'&&!window.__osDig&&n.srcdoc&&!n.dataset.lm){n.dataset.lm=1;n.srcdoc=n.srcdoc.replace('<head>','<head>'+INJ);try{__gLog&&__gLog('lowmem-dig','');}catch(_){}}}));}).observe(document.body,{childList:true});}catch(_){}
 })();
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
