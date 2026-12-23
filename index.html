@@ -12507,7 +12507,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798049040';
+const BUILD='1798049333';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -13048,7 +13048,7 @@ function osBeamFuel(){const E=OSE;if(!E||!E.beam)return;if((save.pearls|0)<OS_BE
 {const st=document.createElement('style');st.textContent='#osEggV{text-align:center}#osEggV.beaming .eggs{margin-top:26vh}#osEggV.beaming{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 70px)}#osEggV h2,#osEggV p{max-width:min(340px,88vw)}#osEggV canvas.tb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}#osEggV .eslot.frozen{filter:saturate(.35) brightness(.7)}#osEggV .go.no{filter:grayscale(1) brightness(.7);box-shadow:none}';document.head.appendChild(st);}
 
 /* ---------- crash site: on every 6th icon Bemo & Moto crash into the next island; pay Space Bear 5 obsidian to pull them out ---------- */
-const OS_IC=5,OSIC={};
+const OS_IC=id=>osFuelCost(id),OSIC={};
 function osIcIdx(id){const L=WORLDS.filter(w=>WMAP_OS[w.id]);return L.findIndex(w=>w.id===id);}
 function osIcDue(id){if(!OSM()||!WMAP_OS[id])return false;const w=WMAP[id],j=osIcIdx(id);if(j<1||(j+1)%6!==0||w.mega)return false;const o=osSave();return !(o.icPaid&&o.icPaid[id])&&!unlocked(id);}
 function osIcGeo(){if(OSIC.geo)return OSIC.geo;let s0=11;const rnd=()=>(s0=(s0*16807)%2147483647)/2147483647;const cr=[];const line=(x,y,a,len,w,dp)=>{const pts=[[x,y]];const n=6+rnd()*4|0;for(let i=0;i<n;i++){a+=(rnd()-.5)*0.7;const st=len/n*(0.6+rnd()*0.8);x+=Math.cos(a)*st;y+=Math.sin(a)*st;if(Math.hypot(x,y)>0.97)break;pts.push([x,y]);}cr.push({pts,w});if(dp<2)for(let i=2;i<pts.length-1;i+=2)if(rnd()<.6)line(pts[i][0],pts[i][1],a+(rnd()<.5?-1:1)*(0.5+rnd()*0.6),len*0.45,w*0.55,dp+1);};
@@ -13079,11 +13079,11 @@ function osIcDraw(t){if(mode!=='hub'&&!(trans&&trans.from==='hub'))return;const 
       for(let k=0;k<14;k++){const tw=Math.sin(now*0.01+k*1.7);if(tw<0.25)continue;const a=-Math.PI*0.95+(k/14)*Math.PI*0.9,d=R*(0.3+(k%4)*0.15),x=c.x+Math.cos(a)*d,y=c.y+Math.sin(a)*d*0.6;ctx.globalAlpha=tw*fade;ctx.strokeStyle=k%2?'#ffd27a':'#ff8a3d';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*6,y+Math.sin(a)*6);ctx.stroke();}ctx.globalAlpha=1;}
     ctx.restore();
     if(O&&T>4400&&!O.done){O.done=1;setTimeout(()=>{OSIC.out=null;},50);}}}
-function osIcCard(id){let c=$('osCrash');if(!c){osCrashCard();c=$('osCrash');}const have=(save.pearls|0)>=OS_IC*OSU,w=WMAP[id];
-  c.innerHTML='<div class="k">CRASH SITE!</div><h3>Bemo &amp; Moto crashed into '+w.world+'</h3><p>Their ship is stuck in the island. Pay Space Bear to come and haul it out so you can build here.</p><div class="r"><button class="x" id="osCrX">Later</button><button class="go'+(have?'':' no')+'" id="osCrGo">Call Space Bear · '+OS_IC+' obsidian</button></div>'+(have?'':'<small>You need '+OS_IC+' obsidian · solve a puzzle to earn more</small>');
+function osIcCard(id){let c=$('osCrash');if(!c){osCrashCard();c=$('osCrash');}const have=(save.pearls|0)>=OS_IC(id)*OSU,w=WMAP[id];
+  c.innerHTML='<div class="k">CRASH SITE!</div><h3>Bemo &amp; Moto crashed into '+w.world+'</h3><p>Their ship is stuck in the island. Pay Space Bear to come and haul it out so you can build here.</p><div class="r"><button class="x" id="osCrX">Later</button><button class="go'+(have?'':' no')+'" id="osCrGo">Call Space Bear · '+OS_IC(id)+' obsidian</button></div>'+(have?'':'<small>You need '+OS_IC(id)+' obsidian · solve a puzzle to earn more</small>');
   c.classList.add('on');c.dataset.ic=id;$('osCrX').onclick=()=>{try{sfx.pick();}catch(_){}c.classList.remove('on');};$('osCrGo').onclick=()=>osIcPay(id);try{sfx.wrong&&sfx.wrong();}catch(_){}}
-function osIcPay(id){if(!osIcDue(id))return;if((save.pearls|0)<OS_IC*OSU){toast('You need '+OS_IC+' obsidian · solve a puzzle to earn more',2600);return;}
-  save.pearls=(save.pearls|0)-OS_IC*OSU;const o=osSave();o.icPaid=o.icPaid||{};o.icPaid[id]=1;persist();try{updateHud(true);}catch(_){}$('osCrash').classList.remove('on');OSIC.out={id,t0:performance.now()};lastInput=performance.now();
+function osIcPay(id){if(!osIcDue(id))return;if((save.pearls|0)<OS_IC(id)*OSU){toast('You need '+OS_IC(id)+' obsidian · solve a puzzle to earn more',2600);return;}
+  save.pearls=(save.pearls|0)-OS_IC(id)*OSU;const o=osSave();o.icPaid=o.icPaid||{};o.icPaid[id]=1;persist();try{updateHud(true);}catch(_){}$('osCrash').classList.remove('on');OSIC.out={id,t0:performance.now()};lastInput=performance.now();
   try{audio.wake();osWarp(1.2,0.05,120,700);setTimeout(()=>{try{audio.tone(196,0,0.4,0.06,'triangle');audio.tone(147,0.12,0.5,0.06,'triangle');}catch(_){}},1300);setTimeout(()=>{try{osWarp(1.0,0.06,200,1200);}catch(_){}},3300);}catch(_){}
   toast('Space Bear is on the way!',1800);setTimeout(()=>{try{liftMist(id,true);}catch(_){}},3900);}
 /* ---------- Debris Blast: the first time you go into a wormhole, junk clogs the way in. Bemo & Moto's rocket blasts it clear; clearing it all pays +100 obsidian ---------- */
