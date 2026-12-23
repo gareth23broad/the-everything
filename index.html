@@ -12507,7 +12507,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798054377';
+const BUILD='1798059870';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -12856,8 +12856,8 @@ function osMuffin(pm){const PM=Math.max(1,pm|0),v=10*PM;const cv=document.create
   const step=t=>{const e=(t-t0)/1000;g.clearRect(0,0,W2,H2);const fall=Math.min(1,e/0.55),y=-S+(land+S)*fall*fall,sq=e<0.55?1:1-0.16*Math.sin(Math.min(1,(e-0.55)/0.35)*Math.PI);
     /* melting: the muffin sinks a little as the chocolate runs */const melt=Math.max(0,Math.min(1,(e-1.2)/2));
     g.save();g.globalAlpha=1;g.translate(W2/2,y);g.scale(1/sq,sq*(1-melt*0.08));const im=osMuffinImg();if(im){g.shadowColor='rgba(255,140,220,.55)';g.shadowBlur=30;g.drawImage(im,-S/2,-S*0.72,S,S);}g.restore();
-    if(e>0.55)for(const q of drips){q.l=Math.max(0,Math.min(S*0.2,(t-t0-q.d)*q.sp*0.0016));osDrip(g,q.x,land-S*0.13,q.l,q.w);}
-    for(const q of top){if(t-t0>q.d)q.l=Math.min(H2*0.5,q.l+q.sp*0.016);osDrip(g,W2/2+q.x,0,q.l,q.w);}
+
+
     if(e<3.6)requestAnimationFrame(step);else{cv.style.transition='opacity .6s';cv.style.opacity=0;setTimeout(()=>cv.remove(),700);}};requestAnimationFrame(step);
   setTimeout(()=>{save.pearls=(save.pearls|0)+v*OSU;persist();try{updateHud(true);bump('jar');}catch(_){}try{sfx.tada&&sfx.tada();}catch(_){}
     mayoBanner('+'+v+' obsidian','The Drizzle Rubble Muffin melted all over the wheel','Drizzle Rubble Muffin!','🧁',0,3600);setTimeout(()=>{try{mayoPoop(innerWidth*0.5,innerHeight*0.36);osChoc();}catch(_){}},3500);},1300);}
