@@ -9467,6 +9467,11 @@ setInterval(()=>{try{if(!save.me||OSM())return;save.gifts=save.gifts||{};for(con
       if(!r.ok)throw new Error('bad');const j=await r.json();const o=j.save||{};o.me=Object.assign({},o.me||{},{id:j.id,name:j.name,icon:j.icon,secret:sec});delete o.me.photo;
       window.__rst=1;localStorage.setItem(SAVE_KEY,JSON.stringify(o));try{sessionStorage.setItem('rstShow',j.name||'');}catch(_){}location.reload();}
     catch(_){go.disabled=false;go.textContent='Restore my profile';$('rTitle').textContent='That link didn’t work';msg.textContent='This restore link has already been used or has expired. Ask for a new one.';go.style.display='none';no.textContent='OK';}};},1200);})();
+/* one-off gift: Gareth gets all but one of the Quack Grab ducks he's missing */
+setTimeout(function gDk(){try{if(!save.me||!save.me.id){setTimeout(gDk,1500);return;}if(save.me.id!=='234696f3-e980-40f0-88b9-17d01b567a28')return;save.gifts=save.gifts||{};if(save.gifts.garethDucksDec22)return;
+  const q=save.quack=save.quack||{};q.order=Array.isArray(q.order)?q.order:[];q.ducks=(q.ducks&&typeof q.ducks==='object')?q.ducks:{};const miss=[];for(let i=1;i<=108;i++)if(!q.order.includes(i))miss.push(i);
+  save.gifts.garethDucksDec22=1;if(miss.length<=1){persist();return;}const keep=miss[Math.floor(Math.random()*miss.length)];let n=0;miss.forEach(i=>{if(i===keep)return;q.order.push(i);q.ducks[i]=(q.ducks[i]|0)+1;n++;});persist();try{backupSave(true);}catch(_){}
+  mayoBanner('A duck delivery!','+'+n+' ducks for your Quack Grab collection · just one left to find','Gift','🦆',300,6000);}catch(_){}},4000);
 try{const rn=sessionStorage.getItem('rstShow');if(rn!==null){sessionStorage.removeItem('rstShow');setTimeout(()=>{try{mayoBanner('Welcome back'+(rn?', '+rn:''),'Your profile and progress are restored','Profile restored','🎉',300,5200);}catch(_){toast('Welcome back! Profile restored',4000);}},2500);}}catch(_){}
 /* one-off move: Gareth to 3 islands behind Kez (clockcat), skipped islands completed */
 setTimeout(function mvG(){try{if(!save.me||!save.me.id){setTimeout(mvG,1500);return;}
@@ -12470,7 +12475,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1797995764';
+const BUILD='1797996139';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
