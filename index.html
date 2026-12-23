@@ -2007,7 +2007,7 @@ null,
  h=>{const bk=h.s(0.34,'#ff8a2a',0,2.4,1.3);bk.scale.set(1.25,0.5,1);for(const s of[-1,1]){h.s(0.14,'#ffffff',s*0.32,2.78,1.17);h.s(0.075,'#1a1020',s*0.32,2.8,1.28);}},
  h=>{for(let k=0;k<8;k++)h.bub(0.14+(k%3)*0.08,Math.cos(k*0.8)*0.5,3.45+(k%2)*0.25,0.55+Math.sin(k*0.8)*0.5);}
 ])},
-{id:'os_duckpond',name:'The Duck Pond',short:'Duck Pond',stages:['Meadow plaza','Pond','Pebbles & pads','Duck family','Bulrushes','Lamp posts'],b:OS_STG([
+{id:'os_duckmeadow',name:'The Duck Pond',short:'Duck Pond',stages:['Meadow plaza','Pond','Pebbles & pads','Duck family','Bulrushes','Lamp posts'],b:OS_STG([
  h=>h.plaza('#3a9a7a','#8ae0b8','#ffd84a'),
  h=>{h.c(1.7,1.8,0.25,'#8a7a5a',0,0.36,0);h.c(1.55,1.55,0.08,'#4ab8e8',0,0.5,0);},
  h=>{for(let k=0;k<10;k++){const a=k/10*Math.PI*2;h.s(0.26,'#a09a8a',Math.cos(a)*1.72,0.52,Math.sin(a)*1.72);}h.c(0.4,0.4,0.03,'#3ac86a',0.7,0.56,0.5);h.c(0.3,0.3,0.03,'#3ac86a',-0.6,0.56,-0.7);h.k(0.08,0.12,'#ff7ce0',0.7,0.63,0.5);},
@@ -2015,7 +2015,7 @@ null,
  h=>{for(const[x,z]of[[1.5,1.2],[-1.6,1.0],[1.3,-1.4]])for(let k=0;k<3;k++){h.c(0.02,0.02,0.9,'#3a8a3a',x+k*0.1,0.9,z);h.p(0.05,0.18,'#7a4a2a',x+k*0.1,1.4,z);}},
  h=>{h.ring(5,2.5,(x,z)=>h.lampPost(x,z,'#ffd84a',1.2),0.4);}
 ])},
-{id:'os_bubblefount',name:'The Bubble Fountain',short:'Bubble Fountain',stages:['Tile plaza','Basin','Column','Duck topper','Water jets','Bubble cloud'],b:OS_STG([
+{id:'os_duckfountain',name:'The Bubble Fountain',short:'Bubble Fountain',stages:['Tile plaza','Basin','Column','Duck topper','Water jets','Bubble cloud'],b:OS_STG([
  h=>h.plaza('#6aa8e8','#cfe8ff','#7df3ff'),
  h=>{h.c(1.5,1.3,0.5,'#e8f4ff',0,0.5,0);h.c(1.35,1.35,0.06,'#7dd8ff',0,0.73,0);},
  h=>{h.c(0.25,0.35,1.4,'#e8f4ff',0,1.4,0);h.c(0.8,0.5,0.25,'#e8f4ff',0,2.2,0);h.c(0.7,0.7,0.04,'#7dd8ff',0,2.33,0);},
@@ -12507,7 +12507,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798050100';
+const BUILD='1798051228';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -12913,7 +12913,7 @@ function osEggDone(id){osEggPlaceAll(id);
   if(mode!=='build'||save.current!==id){save.current=id;persist();try{dStage=save.stage;dPts=save.pts;}catch(_){}if(mode==='hub')go('build',{done:()=>{}});}}
 /* the egg pill: goes live on every finished icon that hasn't hatched its critter yet */
 const OS_EGGS={};
-function osEggPills(){if(!OSM()||!(mode==='hub'||mode==='build')||L.logic>0.01||L.pour>0.01||L.drop>0.01||L.block>0.01||document.querySelector('.card.show')||trans||GR.on||document.body.classList.contains('grabbing')){for(const k in OS_EGGS)OS_EGGS[k].style.display='none';return;}
+function osEggPills(){if(!OSM()||mode!=='hub'||!(L.hub>0.98)||spin||document.querySelector('.mayoBan.show,#mayoBan.show,#osCrash.on,#osEggV.on')||L.logic>0.01||L.pour>0.01||L.drop>0.01||L.block>0.01||document.querySelector('.card.show')||trans||GR.on||document.body.classList.contains('grabbing')){for(const k in OS_EGGS)OS_EGGS[k].style.display='none';return;}
   const want=WORLDS.filter(w=>WMAP_OS[w.id]&&REG(w)===VR&&isDone(w.id)&&!osHasCrit(w.id)&&(mode==='hub'||w.id===save.current));
   const seen=new Set();want.forEach(w=>{seen.add(w.id);let e=OS_EGGS[w.id];if(!e){e=document.createElement('button');e.className='osEgg';e.innerHTML='<svg viewBox="0 0 20 26"><ellipse cx="10" cy="14" rx="8" ry="11" fill="#2a1a4a"/><path d="M3 15l3-2 2 2 2-2 2 2 2-2 3 2" stroke="#7df3ff" stroke-width="1.4" fill="none"/></svg><span>Crack the egg</span>';e.onclick=()=>{try{audio.wake();sfx.pick();}catch(_){}osOpenEgg(w.id);};document.body.appendChild(e);OS_EGGS[w.id]=e;}
     let x,y;{const I=islands[w.id];if(!I){e.style.display='none';return;}const p=toScreen(I.g.position.x,I.g.position.y+(TOP+5)*(w.scale||1),I.g.position.z);x=p.x;y=p.y;if(x<-40||x>W+40||y<0||y>H){e.style.display='none';return;}}
