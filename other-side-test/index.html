@@ -746,7 +746,6 @@ body.bbear[data-mode=logic] #lvl{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45
   <div id="pPhoto"><canvas id="pPrev"></canvas><div class="pbt"><button class="btn soft" id="pAdd">📷 Add a photo</button><button class="pRem" id="pRem">Remove photo</button></div><input type="file" id="pFile" accept="image/*" style="display:none"></div>
   <button class="btn" id="pSave">Save my marker</button>
   <button class="btn soft" id="pSkip">Not now</button>
-  <button class="pRem" id="pRestore" style="display:block;margin:10px auto 0">Have a restore code?</button>
 </div></div>
 <div class="card" id="plist"><div class="inner"><div class="kicker">On the map</div><h1 id="plTitle">Players</h1><div id="plRows"></div><button class="btn soft" id="plClose">Close</button></div></div>
 <div id="toast"></div>
@@ -763,7 +762,6 @@ body.bbear[data-mode=logic] #lvl{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45
     <div><canvas data-ic="pearl"></canvas>Spend coins to build your islands</div>
   </div>
   <button class="btn" id="go">Begin</button>
-  <button class="pRem" id="iRestore" style="display:block;margin:10px auto 0">Have a restore code?</button>
 </div></div>
 
 <div class="card" id="fail"><div class="inner">
@@ -9470,17 +9468,6 @@ setInterval(()=>{try{if(!save.me||OSM())return;save.gifts=save.gifts||{};for(con
       if(!r.ok)throw new Error('bad');const j=await r.json();const o=j.save||{};o.me=Object.assign({},o.me||{},{id:j.id,name:j.name,icon:j.icon,secret:sec});delete o.me.photo;
       window.__rst=1;localStorage.setItem(SAVE_KEY,JSON.stringify(o));try{sessionStorage.setItem('rstShow',j.name||'');}catch(_){}location.reload();}
     catch(_){go.disabled=false;go.textContent='Restore my profile';$('rTitle').textContent='That link didn’t work';msg.textContent='This restore link has already been used or has expired. Ask for a new one.';go.style.display='none';no.textContent='OK';}};},1200);})();
-/* restore by typing the code (for home-screen apps, which can't open a #restore link) */
-(function(){const B=[document.getElementById('pRestore'),document.getElementById('iRestore')].filter(Boolean);if(!B.length)return;const open_=()=>{try{$('pcard').classList.remove('show');$('intro').classList.remove('show');}catch(_){}const c=$('rcard');if(!c)return;
-  let inp=document.getElementById('rCodeIn');if(!inp){inp=document.createElement('input');inp.id='rCodeIn';inp.placeholder='Restore code';inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;inp.style.cssText='display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(0,0,0,.15);font:600 16px Quicksand,system-ui,sans-serif;text-align:center';$('rMsg').after(inp);}
-  inp.style.display='block';inp.value='';$('rTitle').textContent='Restore your profile';$('rMsg').textContent='Type the restore code you were given. It replaces whatever is on this device right now.';
-  const go=$('rGo'),no=$('rNo');go.style.display='';go.disabled=false;go.textContent='Restore my profile';no.textContent='Not now';c.style.zIndex=100000;c.classList.add('show');setTimeout(()=>{try{inp.focus();}catch(_){}},300);
-  no.onclick=()=>{c.classList.remove('show');inp.style.display='none';};
-  go.onclick=async()=>{let code=(inp.value||'').trim().replace(/^.*#restore=/,'');if(!/^[A-Za-z0-9-]{6,40}$/.test(code)){$('rMsg').textContent='That doesn’t look like a restore code. Check it and try again.';return;}
-    go.disabled=true;go.textContent='Restoring…';try{const sec=rid()+rid();const r=await fetch(SB_URL+'/rest/v1/rpc/restore_profile',{method:'POST',headers:sbH,body:JSON.stringify({p_code:code,p_secret:sec})});
-      if(!r.ok)throw new Error('bad');const j=await r.json();const o=j.save||{};o.me=Object.assign({},o.me||{},{id:j.id,name:j.name,icon:j.icon,secret:sec});delete o.me.photo;
-      window.__rst=1;localStorage.setItem(SAVE_KEY,JSON.stringify(o));try{sessionStorage.setItem('rstShow',j.name||'');}catch(_){}location.reload();}
-    catch(_){go.disabled=false;go.textContent='Restore my profile';$('rMsg').textContent='That code didn’t work. It may already have been used or expired. Ask for a new one.';}};};B.forEach(x=>x.onclick=open_);})();
 try{const rn=sessionStorage.getItem('rstShow');if(rn!==null){sessionStorage.removeItem('rstShow');setTimeout(()=>{try{mayoBanner('Welcome back'+(rn?', '+rn:''),'Your profile and progress are restored','Profile restored','🎉',300,5200);}catch(_){toast('Welcome back! Profile restored',4000);}},2500);}}catch(_){}
 /* one-off move: Gareth to 3 islands behind Kez (clockcat), skipped islands completed */
 setTimeout(function mvG(){try{if(!save.me||!save.me.id){setTimeout(mvG,1500);return;}
