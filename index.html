@@ -13186,7 +13186,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798083827';
+const BUILD='1798129931';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -13908,6 +13908,11 @@ function osHelmet(g,r,tilt,t){g.save();g.rotate(tilt||0);const R=r*1.28,cy=-r*0.
   g.restore();}
 function osSpacePengWin(px,py,csz){save.pearls=(save.pearls|0)+OS_PENG*OSU;persist();
   setTimeout(()=>{try{updateHud(true);bump('jar');}catch(_){}try{fx.push({type:'text',text:'+'+OS_PENG+' obsidian',x:Math.min(Math.max(px,lX+lS*0.3),lX+lS*0.7),y:py-csz*0.15,t0:performance.now(),dur:1900,size:Math.max(22,csz*0.4),layer:'logic'});burst(px,py,30,['#b06aff','#2ef2ff','#ff3df0','#ffffff']);}catch(_){}try{sfx.coin&&sfx.coin();}catch(_){}},1300);}
+
+/* crossing between universes moves your token straight away (the map only re-sends it now and then) */
+(function(){const k=()=>{try{MK.last=0;MK.inHub=false;setTimeout(()=>{try{if(!MK.busy)syncMarkers(true);else setTimeout(()=>syncMarkers(true),3000);}catch(_){}},400);}catch(_){}};
+  const _en=osEnter;osEnter=function(){const r=_en.apply(this,arguments);k();return r;};
+  const _ex=osExit;osExit=function(){const r=_ex.apply(this,arguments);k();return r;};})();
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},

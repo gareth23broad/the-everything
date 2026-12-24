@@ -13910,6 +13910,11 @@ function osHelmet(g,r,tilt,t){g.save();g.rotate(tilt||0);const R=r*1.28,cy=-r*0.
 function osSpacePengWin(px,py,csz){save.pearls=(save.pearls|0)+OS_PENG*OSU;persist();
   setTimeout(()=>{try{updateHud(true);bump('jar');}catch(_){}try{fx.push({type:'text',text:'+'+OS_PENG+' obsidian',x:Math.min(Math.max(px,lX+lS*0.3),lX+lS*0.7),y:py-csz*0.15,t0:performance.now(),dur:1900,size:Math.max(22,csz*0.4),layer:'logic'});burst(px,py,30,['#b06aff','#2ef2ff','#ff3df0','#ffffff']);}catch(_){}try{sfx.coin&&sfx.coin();}catch(_){}},1300);}
 
+/* crossing between universes moves your token straight away (the map only re-sends it now and then) */
+(function(){const k=()=>{try{MK.last=0;MK.inHub=false;setTimeout(()=>{try{if(!MK.busy)syncMarkers(true);else setTimeout(()=>syncMarkers(true),3000);}catch(_){}},400);}catch(_){}};
+  const _en=osEnter;osEnter=function(){const r=_en.apply(this,arguments);k();return r;};
+  const _ex=osExit;osExit=function(){const r=_ex.apply(this,arguments);k();return r;};})();
+
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
   warp:{tag:'🚀 BOSS PUZZLE · WARP DRIVE',lvl:'Boss puzzle · Warp Drive',toast:'🚀 Boss puzzle! Warp Drive · +50 obsidian'},meteor:{tag:'☄️ BOSS PUZZLE · METEOR SHOWER',lvl:'Boss puzzle · Meteor Shower',toast:'☄️ Boss puzzle! Meteor Shower · +50 obsidian'},quack:{tag:'🦆 BOSS PUZZLE · QUACK GRAB',lvl:'Boss puzzle · Quack Grab',toast:'🦆 Boss puzzle! Quack Grab ducks · +50 obsidian'}};
