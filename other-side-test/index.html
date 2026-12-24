@@ -2519,8 +2519,8 @@ const W_=()=>WMAP[save.current],B=()=>save.builds[save.current],NS=id=>WMAP[id].
 ['stage','pts','level'].forEach(k=>Object.defineProperty(save,k,{enumerable:false,get:()=>B()[k],set:v=>{B()[k]=v;}}));
 WORLDS.forEach((w,i)=>{if(i>0&&(save.builds[w.id].stage>0||save.builds[w.id].pts>0))save.gates[w.id]=true;});
 const KEEP_NEED=40,regionKeeps=r=>regWorlds(r).reduce((n,w)=>n+keepsOwned(w.id).length,0);
-const keepLock=id=>{const w=WMAP[id],r=REG(w);if(r<=1||r>=16||save.gates[id])return false;const f=regWorlds(r)[0];if(!f||f.id!==id)return false;return keepsHave()<keepNeed(r);};
-/* a running total: every sea after The Bay asks for 40 more keepsakes than the one before it */const keepNeed=r=>KEEP_NEED*(r-1),keepsHave=()=>WORLDS.reduce((n,w)=>WMAP_OS[w.id]?n:n+keepsOwned(w.id).length,0);
+const keepLock=id=>{const w=WMAP[id],r=REG(w);if(r<=1||(r>=16&&(r-16)%4!==3)||save.gates[id])return false;const f=regWorlds(r)[0];if(!f||f.id!==id)return false;return keepsHave(r)<keepNeed(r);};
+/* a running total: every sea after The Bay asks for 40 more keepsakes than the one before it */const keepNeed=r=>r>=16?30*(r-16):KEEP_NEED*(r-1),keepsHave=r=>WORLDS.reduce((n,w)=>(!!WMAP_OS[w.id])!==((r|0)>=16)?n:n+keepsOwned(w.id).length,0);
 const prevDone=id=>{const i=WORLDS.findIndex(w=>w.id===id);if(i===0)return true;if(save.builds[WORLDS[i-1].id].stage<NS(WORLDS[i-1].id))return false;return !keepLock(id);};
 const unlocked=id=>{const i=WORLDS.findIndex(w=>w.id===id);return i===0||(prevDone(id)&&!!save.gates[id]);};
 const gateOpen=id=>!unlocked(id)&&prevDone(id);
@@ -10236,7 +10236,7 @@ function updateWorldLabels(){{const b=$('sunBub');if(L.world<0.9)b.classList.rem
     let name,sub,cls='';const RG=REGIONS[r]&&regWorlds(r).length?REGIONS[r]:null;
     if(!RG){name='Coming soon';sub=r===15?'A tiny world is waiting':['A new world is forming','Still being dreamed up','Something purrfect is coming','Stardust is gathering','Hatching soon'][(r-5+5)%5];cls='lock';}
     else{const p=regionProgress(r),first=regWorlds(r)[0];
-      if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);name=RG.name;sub=(pd.done>=pd.n&&keepLock(first.id))?'🔒 '+Math.min(keepsHave(),keepNeed(r))+' / '+keepNeed(r)+' keepsakes':'Finish '+REGIONS[r-1].name;cls='lock';}
+      if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);name=RG.name;sub=(pd.done>=pd.n&&keepLock(first.id))?'🔒 '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r)+' keepsakes':'Finish '+REGIONS[r-1].name;cls='lock';}
       else if(gateOpen(first.id)){name='✦ '+RG.name;sub='New world · tap to visit';cls='new';}
       else{name=RG.name;sub=p.done>=p.n?'All '+p.n+' islands ✓':p.done+' of '+p.n+' islands';if(r>=16)sub=sub.replace('islands','icons');if(r===VR)cls='cur';}}
     const txt=name+'|'+sub+'|'+cls;if(e.dataset.t!==txt){e.dataset.t=txt;e.querySelector('b').textContent=name;e.querySelector('span').textContent=sub;e.className='wlabel pill '+cls;}}}
@@ -10272,7 +10272,7 @@ function placeCrownKeep(I,anim){if(I.crownKeep)return;const d={name:'Golden crow
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffe08a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0.8}));halo.scale.set(3,3,1);halo.position.y=0.5;g.add(halo);g.userData={keep:d,halo,base:g.position.clone(),t0:performance.now(),animate:anim};I.g.add(g);(I.keeps=I.keeps||[]).push(g);I.crownKeep=g;}
 function pickRegion(r){if(trans||mode!=='world')return;const RG=REGIONS[r]&&regWorlds(r).length?REGIONS[r]:null;
   if(!RG){sfx.pick();toast('More worlds are on their way',2000);return;}
-  const first=regWorlds(r)[0];if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);if(pd.done>=pd.n&&keepLock(first.id))toast('Collect '+keepNeed(r)+' keepsakes to reach this world · '+Math.min(keepsHave(),keepNeed(r))+' / '+keepNeed(r),3000);else toast('Finish '+REGIONS[r-1].name+' to reach this world',2200);return;}
+  const first=regWorlds(r)[0];if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);if(pd.done>=pd.n&&keepLock(first.id))toast('Collect '+keepNeed(r)+' keepsakes to reach this world · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);else toast('Finish '+REGIONS[r-1].name+' to reach this world',2200);return;}
   sfx.pick();UNI.st.r=r;goHubRegion(r);}
 function goHubRegion(r){if(trans)return;UNI.st.r=r;go('hub',{region:r,dur:2600,done:()=>{const f=regWorlds(r)[0];if(gateOpen(f.id))setTimeout(()=>toast('Tap the misty island to begin',2400),400);}});}
 function openWorld(){if(trans||(mode!=='hub'&&mode!=='build'))return;if(!worldOpen()){toast('Finish all 20 islands of the bay to open the universe',2400);return;}
@@ -11884,7 +11884,7 @@ function selectWorld(id){
   if(trans||mode!=='hub')return;
   if(!WMAP[id]){toast('More islands are coming soon',1800);return;}
   if(gateOpen(id)){sfx.pick();openGate(id);return;}
-  if(!unlocked(id)){const i=WORLDS.findIndex(w=>w.id===id);if(keepLock(id)){const r=REG(WMAP[id]);toast('Collect '+keepNeed(r)+' keepsakes to open this world · '+Math.min(keepsHave(),keepNeed(r))+' / '+keepNeed(r),3000);return;}toast('Finish '+WORLDS[i-1].name.toLowerCase()+' to open this island',2200);return;}
+  if(!unlocked(id)){const i=WORLDS.findIndex(w=>w.id===id);if(keepLock(id)){const r=REG(WMAP[id]);toast('Collect '+keepNeed(r)+' keepsakes to open this world · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);return;}toast('Finish '+WORLDS[i-1].name.toLowerCase()+' to open this island',2200);return;}
   if(save.current!==id){save.current=id;persist();dStage=save.stage;dPts=save.pts;}
   sfx.pick();zoomHint();go('build',{done:arriveBuild});
 }
@@ -12440,7 +12440,7 @@ function frame(t){
      (mode==='pour'&&PG&&!PG.anim&&idleT>3000&&!busyNow(t))||
      ((mode==='hub'||mode==='build'||mode==='world')&&idleT>20000&&!busyNow(t)));
    if(calm){if(frame.calm){frame.zt=setTimeout(()=>{frame.zt=0;requestAnimationFrame(frame);},200);return;}frame.calm=1;}else frame.calm=0;}
-  {const b=busyNow(t),deep=!b&&t-lastInput>8000,deeper=!b&&t-lastInput>30000,pz=mode==='logic'&&!trans,pidle=t-lastInput,gap=pz?(fx.length||pidle<2000?33:pidle<10000?66:125):((mode==='cv'||mode==='build')&&!trans)?(deeper?100:deep?48:33):b?(mode==='world'&&!trans?33:0):deeper?100:deep?48:30;if(gap&&t-(frame.rt||0)<gap){requestAnimationFrame(frame);return;}frame.rt=t;let mov=!!(trans||spin||(GR&&GR.on));if(!mov)for(const id in islands)if(islands[id].drops.length){mov=true;break;}if((mode==='build'&&!trans)?(islandBusy()&&t-(frame.sh||0)>66):(mode==='cv'&&!trans)?(CVX.sceneBusy()&&t-(frame.sh||0)>66):(mov||(!deeper&&t-(frame.sh||0)>(deep?1500:(t-lastInput<2500?120:500))))){renderer.shadowMap.needsUpdate=true;frame.sh=t;}frame.slow=!b;frame.deeper=deeper;if(document.body.classList.contains('zz')!==deep)document.body.classList.toggle('zz',deep);{const pr=(mode==='logic'&&!trans)?((LG&&LG.race)?1:Math.min(window.devicePixelRatio||1,1.5)):((mode==='cv'||mode==='build')&&!trans)?Math.min(window.devicePixelRatio||1,deeper?1.25:1.5):Math.min(window.devicePixelRatio||1,deeper?1.25:1.75);if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);frame.force=t;}}}
+  {const b=busyNow(t),deep=!b&&t-lastInput>8000,deeper=!b&&t-lastInput>30000,pz=mode==='logic'&&!trans,pidle=t-lastInput,gap=pz?(fx.length||pidle<2000?33:pidle<10000?66:125):((mode==='cv'||mode==='build')&&!trans)?(deeper?100:deep?48:33):b?(mode==='world'&&!trans?33:0):deeper?100:deep?48:30;if(gap&&t-(frame.rt||0)<gap){requestAnimationFrame(frame);return;}frame.rt=t;let mov=!!(trans||spin||(GR&&GR.on));if(!mov)for(const id in islands)if(islands[id].drops.length){mov=true;break;}if((mode==='build'&&!trans)?(islandBusy()&&t-(frame.sh||0)>66):(mode==='cv'&&!trans)?(CVX.sceneBusy()&&t-(frame.sh||0)>66):(mov||(!deeper&&t-(frame.sh||0)>(deep?1500:(t-lastInput<2500?120:500))))){renderer.shadowMap.needsUpdate=true;frame.sh=t;}frame.slow=!b;frame.deeper=deeper;if(document.body.classList.contains('zz')!==deep)document.body.classList.toggle('zz',deep);{let pr=(mode==='logic'&&!trans)?((LG&&LG.race)?1:Math.min(window.devicePixelRatio||1,1.5)):((mode==='cv'||mode==='build')&&!trans)?Math.min(window.devicePixelRatio||1,deeper?1.25:1.5):Math.min(window.devicePixelRatio||1,deeper?1.25:1.75);try{if(OSM()&&!(LG&&LG.race))pr=Math.min(pr,(mode==='logic'&&!trans)?1.25:deeper?1.15:1.4);}catch(_){}if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);frame.force=t;}}}
   now=t;
   if(trans){const e=ease(Math.min(1,(t-trans.t0)/trans.dur));for(const k in L)L[k]=trans.L0[k]+((k===trans.to?1:0)-trans.L0[k])*e;}
   CVX.tick(t);
@@ -13599,7 +13599,7 @@ function osEggPills(){if(!OSM()||mode!=='hub'||!(L.hub>0.98)||spin||document.que
     let x,y;{const I=islands[w.id];if(!I){e.style.display='none';return;}const p=toScreen(I.g.position.x,I.g.position.y+(TOP+5)*(w.scale||1),I.g.position.z);x=p.x;y=p.y;if(x<-40||x>W+40||y<0||y>H){e.style.display='none';return;}}
     e.style.display='flex';e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;});
   for(const k in OS_EGGS)if(!seen.has(k))OS_EGGS[k].style.display='none';}
-setInterval(()=>{try{osEggPills();osShipLabel();}catch(_){}},120);
+setInterval(()=>{try{if(document.hidden)return;if(!OSM()||(mode!=='hub'&&mode!=='build'&&mode!=='world'&&!trans)){if(!osEggPills.off){osEggPills();osShipLabel();osEggPills.off=1;}return;}osEggPills.off=0;osEggPills();osShipLabel();}catch(_){}},150);
 /* once an icon is finished, tell them there's an egg */
 {const _sc=showComplete;showComplete=function(I){const r=_sc.apply(this,arguments);try{if(WMAP_OS[I.w.id]&&!osHasCrit(I.w.id))setTimeout(()=>toast('🥚 An alien egg appeared · tap Crack the egg',3200),3600);}catch(_){}return r;};}
 {const _sl=setLabels;setLabels=function(){const r=_sl.apply(this,arguments);try{if(OSM())document.querySelectorAll('.hsub,.whS').forEach(e=>{const t=osTxt(e.textContent);if(t!==e.textContent)e.textContent=t;});}catch(_){}return r;};}
@@ -13914,6 +13914,9 @@ function osSpacePengWin(px,py,csz){save.pearls=(save.pearls|0)+OS_PENG*OSU;persi
 (function(){const k=()=>{try{MK.last=0;MK.inHub=false;setTimeout(()=>{try{if(!MK.busy)syncMarkers(true);else setTimeout(()=>syncMarkers(true),3000);}catch(_){}},400);}catch(_){}};
   const _en=osEnter;osEnter=function(){const r=_en.apply(this,arguments);k();return r;};
   const _ex=osExit;osExit=function(){const r=_ex.apply(this,arguments);k();return r;};})();
+
+/* battery: when the phone's been left alone, the Other Side's looping decorations rest too (they wake on the next touch) */
+(function(){const st=document.createElement('style');st.textContent='body.zz #bossBg *,body.zz #bossFloor *,body.zz .osEgg,body.zz .osPerchC,body.zz #osDb .tm.low{animation-play-state:paused!important}';document.head.appendChild(st);})();
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
