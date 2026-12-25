@@ -13967,7 +13967,8 @@ function osTearBuild(){if(OST.spr||!UNI.PL[19]||!UNI.PL[20])return;const T=THREE
   const d=document.createElement('button');d.className='wlabel pill lock';d.dataset.os='1';d.style.display='none';d.innerHTML='<b>A tear in reality</b><span>Rescue the crew</span>';d.addEventListener('click',()=>{try{audio.wake();}catch(_){}osTearOpen();});$('wlabels').appendChild(d);OST.lab=d;
   const _u=UNI.update;UNI.update=function(t){_u(t);try{osTearFrame(t);}catch(e){}};
   const _pk=UNI.pick;UNI.pick=function(x,y){if(OSM()&&OST.spr&&OST.spr.visible&&OST.sc){const {a,b}=OST.sc;if(a.z<1&&b.z<1){const vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((x-a.x)*vx+(y-a.y)*vy)/L));if(Math.hypot(a.x+vx*u-x,a.y+vy*u-y)<34){setTimeout(osTearOpen,0);return null;}}}return _pk(x,y);};}
-function osTearFrame(t){const on=OSM()&&mode==='world'&&osTearReady()&&(!osTearS().done||OST.close);if(!OST.spr)return;
+function osTearFrame(t){if(!OST.spr)return;const vis=OSM()&&mode==='world'&&osTearReady(),done=osTearS().done,on=vis&&(!done||OST.close);
+  osTearBear(t,vis&&done&&!OST.close);
   if(!on){OST.spr.visible=false;OST.lab.style.display='none';return;}
   /* the gap between the arms of wormholes 1-4 and 5-8: a long rift lying across the map, from the inner ring to the outer one */
   const V=THREE.Vector3,P=r=>UNI.PL[r].grp.getWorldPosition(new V()),ang=rs=>{let x=0,z=0;rs.forEach(r=>{const p=P(r);x+=p.x;z+=p.z;});return Math.atan2(z,x);};
@@ -14012,7 +14013,7 @@ function osTearUI(){if(OSTG.el)return;const v=document.createElement('div');v.id
 <div class="tc" data-c="intro"><div class="tk">New Orleans complete</div><h2>A tear in reality!</h2><p>It ripped open between New Orleans and Arcade Night and pulled in <b>Moto</b>, <b>Bemo</b> and <b>Space Bear</b>. Lower the hook, swing it around the rocks and hook them back out before you can reach Arcade Night.</p><p style="margin-top:-6px"><b style="color:#ffe94d">Avoid the rocks</b> \u2014 each hit knocks off a shield.</p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
 <div class="tc hide" data-c="between"><div class="tk">Rescued!</div><h2 class="bh"></h2><p class="bp"></p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
 <div class="tc hide" data-c="fail"><div class="tk">Pulled back out</div><h2 class="fh"></h2><p class="fp"></p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
-<div class="tc hide" data-c="win"><div class="tk">Crew rescued</div><h2>The tear seals shut</h2><p>Moto, Bemo and Space Bear are home. Arcade Night is open!</p><div class="crew"></div><p style="margin:0 0 14px">New critter: <b style="color:#ffe94d">The Rescued Crew</b>, now on the Parade Cat</p><button data-a="done">Back to the wormholes</button></div>`;
+<div class="tc hide" data-c="win"><div class="tk">Crew rescued</div><h2>The tear seals shut</h2><p>Moto, Bemo and Space Bear are home. Arcade Night is open!</p><div class="crew"></div><p style="margin:0 0 14px">Space Bear liked it in there — look for him floating where the tear was.</p><button data-a="done">Back to the wormholes</button></div>`;
   document.body.appendChild(v);OSTG.el=v;OSTG.cv=v.querySelector('canvas.tv');OSTG.g=OSTG.cv.getContext('2d');
   for(let i=0;i<90;i++)OSTG.stars.push({x:Math.random(),y:Math.random(),z:Math.random()});
   v.querySelectorAll('[data-a="go"]').forEach(b=>b.addEventListener('click',()=>osTearDive()));
@@ -14088,15 +14089,17 @@ function osTearLoop(now){if(!OSTG.on)return;const dt=Math.min(0.05,(now-(OSTG.la
 (function(){const _r=renderer.render.bind(renderer);renderer.render=function(){if(OSTG.on)return;return _r.apply(this,arguments);};})();
 setTimeout(()=>{try{osTearBuild();}catch(e){console.warn('tear',e);}},400);
 
-/* The Rescued Crew: Moto, Bemo and Space Bear stand together on the New Orleans finale icon once they're home */
-const OS_CREW_ICON='os_paradecat';
-function osCrewStatue(){try{if(!OSM()||!osTearS().done)return;const I=islands[OS_CREW_ICON];if(!I||(window.__lazyIs&&!I.__b)||I.g.children.some(c=>c.userData&&c.userData.crew))return;I.__crew=1;const T=THREE,g=new T.Group(),inner=new T.Group();
-  const ms=[osCat3D('#ffe94d','#e01e3a'),osCat3D('#7df3ff','#3d8bff'),(()=>{const b=UNI.sbear.clone(true);b.traverse(o=>o.visible=true);b.position.set(0,0,0);b.rotation.set(0,0,0);const bb=new T.Box3().setFromObject(b);const s=1.9/Math.max(0.01,bb.getSize(new T.Vector3()).y);b.scale.setScalar(s);const bb2=new T.Box3().setFromObject(b);b.position.y-=bb2.min.y;return b;})()];
-  ms.forEach((m,i)=>{m.position.x+=(i-1)*0.95;if(i<2){m.scale.setScalar(0.9);}inner.add(m);});
-  const base=new T.Mesh(new T.CylinderGeometry(1.6,1.75,0.18,28),new T.MeshStandardMaterial({color:'#2a1a4a',emissive:'#b06aff',emissiveIntensity:0.35,roughness:0.4}));base.position.y=0.09;inner.add(base);ms.forEach(m=>m.position.y+=0.18);
-  inner.scale.setScalar(1.05);g.add(inner);const fp=freeSpot(I,{_r:1.5,_h:1.9,pos:[2.3,0,2.3]});g.position.set(fp[0],TOP+fp[2],fp[1]);g.rotation.y=Math.atan2(fp[0],fp[1]);
-  const halo=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0.55}));halo.scale.set(2.6,2.6,1);halo.position.y=0.5;g.add(halo);g.userData.crew=1;I.g.add(g);try{if(I.baked!==undefined)I.dirty=true;}catch(_){}}catch(e){console.warn('crew statue',e);}}
-setInterval(()=>{try{osCrewStatue();}catch(_){}},1500);
+
+/* after the rescue, Space Bear floats about where the tear was, just for fun */
+function osTearSpot(){const V=THREE.Vector3,P=r=>UNI.PL[r].grp.getWorldPosition(new V()),ang=rs=>{let x=0,z=0;rs.forEach(r=>{const p=P(r);x+=p.x;z+=p.z;});return Math.atan2(z,x);};
+  const a1=ang([16,17,18,19]),a2=ang([20,21,22,23]);let d=a2-a1;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;const am=a1+d/2;
+  const rIn=Math.min(...[16,20].map(r=>Math.hypot(P(r).x,P(r).z)))*0.8,rOut=Math.max(...[19,23].map(r=>Math.hypot(P(r).x,P(r).z)))*1.04;return {am,rIn,rOut,rm:(rIn+rOut)/2};}
+function osTearBear(t,show){if(!show){if(OST.bear)OST.bear.visible=false;return;}
+  if(!OST.bear){try{const T=THREE,b=UNI.sbear.clone(true);b.traverse(o=>o.visible=true);b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.setScalar(1);const bb=new T.Box3().setFromObject(b),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());b.position.sub(c);const w=new T.Group();w.add(b);w.userData.h=Math.max(sz.x,sz.y,sz.z)||1;UNI.PL[19].grp.add(w);OST.bear=w;}catch(e){return;}}
+  const A=UNI.PL[19].grp,sp=osTearSpot(),ws=A.getWorldScale(new THREE.Vector3()).x||1,s=t*0.001;
+  const r=sp.rm+Math.sin(s*0.21)*(sp.rOut-sp.rIn)*0.22,pos=new THREE.Vector3(Math.cos(sp.am)*r,6+Math.sin(s*0.9)*1.6,Math.sin(sp.am)*r);
+  OST.bear.position.copy(A.worldToLocal(pos));const want=14/OST.bear.userData.h/ws;OST.bear.scale.setScalar(want);
+  OST.bear.rotation.set(Math.sin(s*0.7)*0.25,s*0.35,Math.sin(s*0.5)*0.3);OST.bear.visible=true;}
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
