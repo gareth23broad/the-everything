@@ -2519,7 +2519,7 @@ const W_=()=>WMAP[save.current],B=()=>save.builds[save.current],NS=id=>WMAP[id].
 ['stage','pts','level'].forEach(k=>Object.defineProperty(save,k,{enumerable:false,get:()=>B()[k],set:v=>{B()[k]=v;}}));
 WORLDS.forEach((w,i)=>{if(i>0&&(save.builds[w.id].stage>0||save.builds[w.id].pts>0))save.gates[w.id]=true;});
 const KEEP_NEED=40,regionKeeps=r=>regWorlds(r).reduce((n,w)=>n+keepsOwned(w.id).length,0);
-const keepLock=id=>{const w=WMAP[id],r=REG(w);if(r<=1||(r>=16&&(r-16)%4!==3)||save.gates[id])return false;const f=regWorlds(r)[0];if(!f||f.id!==id)return false;return keepsHave(r)<keepNeed(r);};
+const keepLock=id=>{const w=WMAP[id],r=REG(w);if(r<=1||save.gates[id])return false;if(r===20&&typeof osTearLock==='function'&&osTearLock())return true;if(r>=16&&(r-16)%4!==3)return false;const f=regWorlds(r)[0];if(!f||f.id!==id)return false;return keepsHave(r)<keepNeed(r);};
 /* a running total: every sea after The Bay asks for 40 more keepsakes than the one before it */const keepNeed=r=>r>=16?30*(r-16):KEEP_NEED*(r-1),keepsHave=r=>WORLDS.reduce((n,w)=>(!!WMAP_OS[w.id])!==((r|0)>=16)?n:n+keepsOwned(w.id).length,0);
 const prevDone=id=>{const i=WORLDS.findIndex(w=>w.id===id);if(i===0)return true;if(save.builds[WORLDS[i-1].id].stage<NS(WORLDS[i-1].id))return false;return !keepLock(id);};
 const unlocked=id=>{const i=WORLDS.findIndex(w=>w.id===id);return i===0||(prevDone(id)&&!!save.gates[id]);};
@@ -10235,7 +10235,7 @@ function updateWorldLabels(){{const b=$('sunBub');if(L.world<0.9)b.classList.rem
     let name,sub,cls='';const RG=REGIONS[r]&&regWorlds(r).length?REGIONS[r]:null;
     if(!RG){name='Coming soon';sub=r===15?'A tiny world is waiting':['A new world is forming','Still being dreamed up','Something purrfect is coming','Stardust is gathering','Hatching soon'][(r-5+5)%5];cls='lock';}
     else{const p=regionProgress(r),first=regWorlds(r)[0];
-      if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);name=RG.name;sub=(pd.done>=pd.n&&keepLock(first.id))?'🔒 '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r)+' keepsakes':'Finish '+REGIONS[r-1].name;cls='lock';}
+      if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);name=RG.name;sub=(pd.done>=pd.n&&r===20&&typeof osTearLock==='function'&&osTearLock())?'🔒 Rescue the crew from the tear':(pd.done>=pd.n&&keepLock(first.id))?'🔒 '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r)+' keepsakes':'Finish '+REGIONS[r-1].name;cls='lock';}
       else if(gateOpen(first.id)){name='✦ '+RG.name;sub='New world · tap to visit';cls='new';}
       else{name=RG.name;sub=p.done>=p.n?'All '+p.n+' islands ✓':p.done+' of '+p.n+' islands';if(r>=16)sub=sub.replace('islands','icons');if(r===VR)cls='cur';}}
     const txt=name+'|'+sub+'|'+cls;if(e.dataset.t!==txt){e.dataset.t=txt;e.querySelector('b').textContent=name;e.querySelector('span').textContent=sub;e.className='wlabel pill '+cls;}}}
@@ -10271,7 +10271,7 @@ function placeCrownKeep(I,anim){if(I.crownKeep)return;const d={name:'Golden crow
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffe08a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0.8}));halo.scale.set(3,3,1);halo.position.y=0.5;g.add(halo);g.userData={keep:d,halo,base:g.position.clone(),t0:performance.now(),animate:anim};I.g.add(g);(I.keeps=I.keeps||[]).push(g);I.crownKeep=g;}
 function pickRegion(r){if(trans||mode!=='world')return;const RG=REGIONS[r]&&regWorlds(r).length?REGIONS[r]:null;
   if(!RG){sfx.pick();toast('More worlds are on their way',2000);return;}
-  const first=regWorlds(r)[0];if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);if(pd.done>=pd.n&&keepLock(first.id))toast('Collect '+keepNeed(r)+' keepsakes to reach this world · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);else toast('Finish '+REGIONS[r-1].name+' to reach this world',2200);return;}
+  const first=regWorlds(r)[0];if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);if(pd.done>=pd.n&&r===20&&typeof osTearLock==='function'&&osTearLock()){toast('Rescue Moto, Bemo & Space Bear from the tear first',2600);}else if(pd.done>=pd.n&&keepLock(first.id))toast('Collect '+keepNeed(r)+' keepsakes to reach this world · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);else toast('Finish '+REGIONS[r-1].name+' to reach this world',2200);return;}
   sfx.pick();UNI.st.r=r;goHubRegion(r);}
 function goHubRegion(r){if(trans)return;UNI.st.r=r;go('hub',{region:r,dur:2600,done:()=>{const f=regWorlds(r)[0];if(gateOpen(f.id))setTimeout(()=>toast('Tap the misty island to begin',2400),400);}});}
 function openWorld(){if(trans||(mode!=='hub'&&mode!=='build'))return;if(!worldOpen()){toast('Finish all 20 islands of the bay to open the universe',2400);return;}
@@ -11883,7 +11883,7 @@ function selectWorld(id){
   if(trans||mode!=='hub')return;
   if(!WMAP[id]){toast('More islands are coming soon',1800);return;}
   if(gateOpen(id)){sfx.pick();openGate(id);return;}
-  if(!unlocked(id)){const i=WORLDS.findIndex(w=>w.id===id);if(keepLock(id)){const r=REG(WMAP[id]);toast('Collect '+keepNeed(r)+' keepsakes to open this world · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);return;}toast('Finish '+WORLDS[i-1].name.toLowerCase()+' to open this island',2200);return;}
+  if(!unlocked(id)){const i=WORLDS.findIndex(w=>w.id===id);if(keepLock(id)){const r=REG(WMAP[id]);if(r===20&&typeof osTearLock==='function'&&osTearLock()){toast('Rescue the crew from the tear first',2600);return;}toast('Collect '+keepNeed(r)+' keepsakes to open this world · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);return;}toast('Finish '+WORLDS[i-1].name.toLowerCase()+' to open this island',2200);return;}
   if(save.current!==id){save.current=id;persist();dStage=save.stage;dPts=save.pts;}
   sfx.pick();zoomHint();go('build',{done:arriveBuild});
 }
@@ -13186,7 +13186,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798133253';
+const BUILD='1798204933';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -13916,6 +13916,174 @@ function osSpacePengWin(px,py,csz){save.pearls=(save.pearls|0)+OS_PENG*OSU;persi
 
 /* battery: when the phone's been left alone, the Other Side's looping decorations rest too (they wake on the next touch) */
 (function(){const st=document.createElement('style');st.textContent='body.zz #bossBg *,body.zz #bossFloor *,body.zz .osEgg,body.zz .osPerchC,body.zz #osDb .tm.low{animation-play-state:paused!important}';document.head.appendChild(st);})();
+
+/* ===================== THE OTHER SIDE · the tear =====================
+   Finishing New Orleans rips a thin tear in reality between New Orleans and Arcade Night. It pulls in Moto, Bemo
+   and Space Bear; Arcade Night stays shut until the player lowers a hook into the tear and pulls all three out. */
+const OS_TEAR_COST=40,OS_TEAR_WIN=150,OS_TEAR_BIT=2;
+const OS_CREW=[{name:'Moto',depth:4200,speed:190,hazard:0.55,narrow:0.0},{name:'Bemo',depth:4600,speed:210,hazard:0.7,narrow:0.05},{name:'Space Bear',depth:5000,speed:230,hazard:0.85,narrow:0.1}];
+function osTearS(){const o=osSave();o.tear=o.tear||{seen:false,saved:[0,0,0],done:false};return o.tear;}
+function osTearReady(){try{return regWorlds(19).every(w=>save.builds[w.id]&&save.builds[w.id].stage>=NS(w.id));}catch(_){return false;}}
+function osTearLock(){try{return OSM()&&osTearReady()&&!osTearS().done;}catch(_){return false;}}
+
+/* ---------- Moto, Bemo and Space Bear as real 3D models, rendered to little sprites ---------- */
+function osCat3D(eye,collar){const T=THREE,g=new T.Group(),fur=new T.MeshStandardMaterial({color:'#1c1626',roughness:0.55,metalness:0.05}),
+    E=c=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.9,roughness:0.3}),P=c=>new T.MeshStandardMaterial({color:c,roughness:0.5});
+  const add=(geo,m,x,y,z,sx,sy,sz,rx,ry,rz)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);o.rotation.set(rx||0,ry||0,rz||0);g.add(o);return o;};
+  add(new T.SphereGeometry(0.62,24,18),fur,0,0.55,0,1,0.95,0.85);
+  for(const s of[-1,1]){add(new T.SphereGeometry(0.17,14,10),fur,s*0.26,0.12,0.36,1,0.7,1.2);}
+  add(new T.SphereGeometry(0.5,26,20),fur,0,1.28,0.08);
+  for(const s of[-1,1]){add(new T.ConeGeometry(0.17,0.34,4),fur,s*0.28,1.7,0.04,0,Math.PI/4,-s*0.28);add(new T.ConeGeometry(0.09,0.2,4),P('#ff9ac8'),s*0.28,1.67,0.1,0,Math.PI/4,-s*0.28);
+    add(new T.SphereGeometry(0.115,16,12),E(eye),s*0.19,1.33,0.48,1,1.25,0.6);add(new T.SphereGeometry(0.05,10,8),P('#08060c'),s*0.19,1.33,0.545,0.55,1.6,0.4);
+    add(new T.SphereGeometry(0.025,8,6),new T.MeshBasicMaterial({color:'#ffffff'}),s*0.19-0.03,1.38,0.56);
+    for(let k=0;k<2;k++){const w=add(new T.CylinderGeometry(0.006,0.006,0.42,4),new T.MeshBasicMaterial({color:'#d8d8e8'}),s*0.3,1.16-k*0.05,0.42,0,0,Math.PI/2+s*(0.12-k*0.16));}}
+  add(new T.SphereGeometry(0.045,10,8),P('#ff7ca8'),0,1.2,0.56);
+  add(new T.TorusGeometry(0.36,0.05,8,24),P(collar),0,0.93,0.05,Math.PI/2,0,0);add(new T.SphereGeometry(0.07,10,8),new T.MeshStandardMaterial({color:'#ffd84a',metalness:0.5,roughness:0.3,emissive:'#ffd84a',emissiveIntensity:0.2}),0,0.84,0.38);
+  add(new T.TorusGeometry(0.42,0.07,8,20,Math.PI*1.1),fur,-0.05,0.75,-0.55,0,Math.PI/2,0.6);
+  return g;}
+let OS_CREWIMG=null;
+function osCrewSprites(){if(OS_CREWIMG)return OS_CREWIMG;OS_CREWIMG=[[],[],[]];try{const T=THREE,S=192,cv=document.createElement('canvas');cv.width=cv.height=S;
+  const rd=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});rd.setPixelRatio(1);rd.setSize(S,S,false);rd.outputColorSpace=T.SRGBColorSpace;
+  const sc=new T.Scene();sc.add(new T.HemisphereLight('#ffffff','#4a3a6a',1.5));const k=new T.DirectionalLight('#ffffff',1.6);k.position.set(2,3,4);sc.add(k);
+  const r1=new T.DirectionalLight('#2ef2ff',1.4);r1.position.set(-4,2,-2);sc.add(r1);const r2=new T.DirectionalLight('#ff3df0',1.2);r2.position.set(4,1,-3);sc.add(r2);
+  const cam=new T.PerspectiveCamera(30,1,0.1,100);
+  const models=[osCat3D('#ffe94d','#e01e3a'),osCat3D('#7df3ff','#3d8bff'),(()=>{const g=UNI.sbear.clone(true);g.traverse(o=>o.visible=true);g.position.set(0,0,0);g.rotation.set(0,0,0);g.scale.setScalar(1);return g;})()];
+  models.forEach((m,i)=>{const wrap=new T.Group();wrap.add(m);const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3());m.position.sub(c);sc.add(wrap);
+    const d=Math.max(sz.x,sz.y)*2.15;cam.position.set(0,sz.y*0.12,d);cam.lookAt(0,0,0);
+    for(let f=0;f<8;f++){const a=f/8*Math.PI*2;wrap.rotation.set(Math.sin(a)*0.08,Math.sin(a)*0.45,Math.sin(a*2)*0.05);rd.render(sc,cam);const o=document.createElement('canvas');o.width=o.height=S;o.getContext('2d').drawImage(cv,0,0);OS_CREWIMG[i].push(o);}
+    sc.remove(wrap);});
+  rd.dispose();try{rd.forceContextLoss();}catch(_){}}catch(e){console.warn('crew sprites',e);}return OS_CREWIMG;}
+
+/* ---------- the tear on the wormhole map ---------- */
+const OST={spr:null,lab:null,tex:null,cv:null,lt:0,close:null};
+function osTearPaint(t){const c=OST.cv,g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);const gl=g.createLinearGradient(0,0,W,0);gl.addColorStop(0,'rgba(255,61,240,0)');gl.addColorStop(0.5,'rgba(176,106,255,.35)');gl.addColorStop(1,'rgba(46,242,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  const pts=[];for(let y=0;y<=H;y+=10){const k=Math.sin(y/H*Math.PI);pts.push([W/2+(Math.sin(y*0.07+t*0.004)*5+(Math.random()-0.5)*5)*k,y,k]);}
+  g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0]-p[2]*9,p[1]):g.moveTo(p[0],p[1]));for(let i=pts.length-1;i>=0;i--)g.lineTo(pts[i][0]+pts[i][2]*9,pts[i][1]);g.closePath();g.fillStyle='#0a0218';g.fill();
+  for(const [dx,col] of[[-1,'#ff3df0'],[1,'#2ef2ff']]){g.save();g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=14;g.lineWidth=3;g.beginPath();pts.forEach((p,i)=>{const x=p[0]+dx*p[2]*9;i?g.lineTo(x,p[1]):g.moveTo(x,p[1]);});g.stroke();g.lineWidth=1;g.strokeStyle='#fff';g.stroke();g.restore();}
+  OST.tex.needsUpdate=true;}
+function osTearBuild(){if(OST.spr||!UNI.PL[19]||!UNI.PL[20])return;const T=THREE;OST.cv=document.createElement('canvas');OST.cv.width=96;OST.cv.height=512;OST.tex=new T.CanvasTexture(OST.cv);OST.tex.colorSpace=T.SRGBColorSpace;
+  OST.spr=new T.Sprite(new T.SpriteMaterial({map:OST.tex,transparent:true,depthWrite:false}));OST.spr.visible=false;UNI.PL[19].grp.add(OST.spr);osTearPaint(0);
+  const d=document.createElement('button');d.className='wlabel pill lock';d.dataset.os='1';d.style.display='none';d.innerHTML='<b>A tear in reality</b><span>Rescue the crew</span>';d.addEventListener('click',()=>{try{audio.wake();}catch(_){}osTearOpen();});$('wlabels').appendChild(d);OST.lab=d;
+  const _u=UNI.update;UNI.update=function(t){_u(t);try{osTearFrame(t);}catch(e){}};
+  const _pk=UNI.pick;UNI.pick=function(x,y){if(OSM()&&OST.spr&&OST.spr.visible&&OST.sc){const c=OST.sc;if(c.z<1&&Math.abs(c.x-x)<44&&Math.abs(c.y-y)<c.h*0.5+10){setTimeout(osTearOpen,0);return null;}}return _pk(x,y);};}
+function osTearFrame(t){const on=OSM()&&mode==='world'&&osTearReady()&&(!osTearS().done||OST.close);if(!OST.spr)return;
+  if(!on){OST.spr.visible=false;OST.lab.style.display='none';return;}
+  const A=UNI.PL[19].grp,B=UNI.PL[20].grp,pa=A.getWorldPosition(new THREE.Vector3()),pb=B.getWorldPosition(new THREE.Vector3()),mid=pa.clone().lerp(pb,0.5),dist=pa.distanceTo(pb);
+  OST.spr.position.copy(A.worldToLocal(mid.clone()));const ws=A.getWorldScale(new THREE.Vector3()).x||1;let k=1;
+  if(OST.close){k=Math.max(0,1-(t-OST.close)/1600);if(k<=0){OST.close=null;}}
+  OST.spr.scale.set(dist*0.2/ws*k,dist*0.72/ws*(0.6+0.4*k),1);OST.spr.visible=k>0;
+  if(!OST.lt||t-OST.lt>90){OST.lt=t;osTearPaint(t);}
+  const c0=UNI.toScr(mid),top=UNI.toScr(mid.clone().add(new THREE.Vector3(0,dist*0.36,0)));OST.sc={x:c0.x,y:c0.y,z:c0.z,h:Math.abs(c0.y-top.y)*2};
+  const off=c0.z>1||!!OST.close;OST.lab.style.display=off?'none':'';if(!off)OST.lab.style.transform=`translate(${c0.x.toFixed(1)}px,${(c0.y+OST.sc.h*0.5+8).toFixed(1)}px) translate(-50%,0)`;
+  if(!osTearS().seen&&!OSTG.on&&!trans){osTearS().seen=true;persist();setTimeout(()=>{if(mode==='world'&&OSM())osTearOpen(true);else osTearS().seen=false;},2200);}}
+
+/* ---------- the dive game (full screen, its own 2D canvas) ---------- */
+const OSTG={on:false,el:null,cv:null,g:null,S:null,stage:0,raf:0,last:0,shake:0,stars:[]};
+function osTearUI(){if(OSTG.el)return;const v=document.createElement('div');v.id='osTear';v.innerHTML=`<style>
+#osTear{position:fixed;inset:0;z-index:120;display:none;background:#07030f;font-family:Quicksand,system-ui,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+#osTear canvas.tv{position:absolute;inset:0;width:100%;height:100%}
+#osTear .th{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;padding:0 14px;pointer-events:none;z-index:3}
+#osTear .tp{background:rgba(26,12,52,.82);border:1.5px solid rgba(176,106,255,.45);border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+#osTear .sh{display:flex;gap:4px}#osTear .sh i{width:13px;height:13px;border-radius:50%;background:#2ef2ff;box-shadow:0 0 8px #2ef2ff;display:block}#osTear .sh i.off{background:#3a2a5a;box-shadow:none}
+#osTear .tc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:28px 28px calc(56px + env(safe-area-inset-bottom));z-index:5;background:linear-gradient(180deg,rgba(7,3,15,.1),rgba(7,3,15,.72) 40%,rgba(7,3,15,.85));transition:opacity .35s}
+#osTear .tc.hide{opacity:0;pointer-events:none}
+#osTear .tk{letter-spacing:.2em;font-size:12px;font-weight:700;color:#ff9af0;text-transform:uppercase}
+#osTear h2{font-size:32px;margin:8px 0 6px;line-height:1.05;text-shadow:0 0 22px rgba(255,61,240,.55)}
+#osTear p{font-size:16px;line-height:1.4;opacity:.92;max-width:330px;margin:6px 0 14px}
+#osTear button{font:700 18px Quicksand,system-ui;border:0;border-radius:999px;padding:14px 28px;color:#1a0628;background:linear-gradient(90deg,#7df3ff,#ff7ce0);box-shadow:0 0 24px rgba(255,124,224,.5);cursor:pointer}
+#osTear button small{display:block;font-size:12px;opacity:.75;letter-spacing:.06em;margin-top:2px}
+#osTear button.no{filter:grayscale(.8);opacity:.6}
+#osTear button.gh{background:rgba(255,255,255,.08);color:#fff;box-shadow:none;border:1.5px solid rgba(255,255,255,.25);font-size:15px;padding:10px 22px;margin-top:10px}
+#osTear .crew{display:flex;gap:12px;margin:4px 0 16px}#osTear .crew canvas{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15)}
+#osTear .crew canvas.got{border-color:#2ef2ff;box-shadow:0 0 16px #2ef2ff}#osTear .crew canvas.lost{opacity:.4;filter:grayscale(1)}
+#osTear .dp{position:absolute;right:10px;top:22%;bottom:18%;width:8px;border-radius:6px;background:rgba(255,255,255,.08);z-index:3;pointer-events:none}
+#osTear .dp b{position:absolute;left:-3px;width:14px;height:14px;border-radius:50%;background:#ffe94d;box-shadow:0 0 10px #ffe94d;transform:translateY(-50%)}
+#osTear .tt{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-weight:700;font-size:22px;text-shadow:0 0 16px #ff3df0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#osTear .tt.on{opacity:1}
+#osTear .hn{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;font-size:14px;opacity:.8;z-index:3;pointer-events:none;transition:opacity .6s}
+</style><canvas class="tv"></canvas>
+<div class="th" style="display:none"><div class="tp">◆ <span class="ob">0</span></div><div class="tp who"></div><div class="tp sh"></div></div>
+<div class="dp" style="display:none"><b style="top:0%"></b></div><div class="tt"></div><div class="hn" style="display:none">Drag left and right to swing the hook</div>
+<div class="tc" data-c="intro"><div class="tk">New Orleans complete</div><h2>A tear in reality!</h2><p>It ripped open between New Orleans and Arcade Night and pulled in <b>Moto</b>, <b>Bemo</b> and <b>Space Bear</b>. Lower the hook, swing it around the rocks and hook them back out before you can reach Arcade Night.</p><p style="margin-top:-6px"><b style="color:#ffe94d">Avoid the rocks</b> \u2014 each hit knocks off a shield.</p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
+<div class="tc hide" data-c="between"><div class="tk">Rescued!</div><h2 class="bh"></h2><p class="bp"></p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
+<div class="tc hide" data-c="fail"><div class="tk">Pulled back out</div><h2 class="fh"></h2><p class="fp"></p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
+<div class="tc hide" data-c="win"><div class="tk">Crew rescued</div><h2>The tear seals shut</h2><p>Moto, Bemo and Space Bear are home. Arcade Night is open!</p><div class="crew"></div><p style="margin:0 0 14px"><b style="color:#ffe94d">+${OS_TEAR_WIN} obsidian</b></p><button data-a="done">Back to the wormholes</button></div>`;
+  document.body.appendChild(v);OSTG.el=v;OSTG.cv=v.querySelector('canvas.tv');OSTG.g=OSTG.cv.getContext('2d');
+  for(let i=0;i<90;i++)OSTG.stars.push({x:Math.random(),y:Math.random(),z:Math.random()});
+  v.querySelectorAll('[data-a="go"]').forEach(b=>b.addEventListener('click',()=>osTearDive()));
+  v.querySelectorAll('[data-a="later"]').forEach(b=>b.addEventListener('click',()=>osTearClose()));
+  v.querySelector('[data-a="done"]').addEventListener('click',()=>osTearClose(true));
+  let drag=false,x0=0,t0=0;OSTG.cv.addEventListener('pointerdown',e=>{if(!OSTG.S)return;drag=true;x0=e.clientX;t0=OSTG.S.tx;});
+  addEventListener('pointermove',e=>{if(!OSTG.S||!drag)return;OSTG.S.tx=Math.max(0.05,Math.min(0.95,t0+(e.clientX-x0)/innerWidth*1.25));});addEventListener('pointerup',()=>drag=false);}
+const ostQ=s=>OSTG.el.querySelector(s);
+function osTearCard(c){OSTG.el.querySelectorAll('.tc').forEach(e=>e.classList.toggle('hide',e.dataset.c!==c));const card=OSTG.el.querySelector(`.tc[data-c="${c}"]`);if(!card)return;
+  const st=osTearS(),row=card.querySelector('.crew');if(row){row.innerHTML='';const im=osCrewSprites();[0,1,2].forEach(i=>{const k=document.createElement('canvas');k.width=k.height=152;const q=k.getContext('2d');q.drawImage(im[i][0],-20,-20,192,192);row.appendChild(k);if(c!=='intro')k.className=st.saved[i]?'got':'lost';});}
+  const b=card.querySelector('[data-a="go"]');if(b){const who=OS_CREW[OSTG.stage].name;b.innerHTML=(c==='intro'?'Lower the hook':c==='fail'?'Try again':'Hook '+who)+`<small>${OS_TEAR_COST} OBSIDIAN</small>`;b.classList.toggle('no',(save.pearls|0)<OS_TEAR_COST*OSU);}}
+function osTearOpen(auto){if(!OSM())return;osTearUI();const st=osTearS();if(st.done&&!OST.close)return;OSTG.stage=Math.max(0,st.saved.indexOf(0));if(OSTG.stage<0)OSTG.stage=0;
+  OSTG.on=true;OSTG.S=null;OSTG.el.style.display='block';document.body.classList.add('tearOn');osTearFit();osTearHud(false);osTearCard(st.saved.some(Boolean)?'between':'intro');
+  if(st.saved.some(Boolean)){const i=OSTG.stage;ostQ('.bh').textContent=OS_CREW[i].name+' is still in the tear';ostQ('.bp').textContent='Lower the hook again to bring '+OS_CREW[i].name+' home.';ostQ('.tc[data-c="between"] .tk').textContent='Keep going';}
+  cancelAnimationFrame(OSTG.raf);OSTG.last=0;OSTG.raf=requestAnimationFrame(osTearLoop);try{sfx.pick&&sfx.pick();}catch(_){}}
+function osTearClose(won){OSTG.on=false;OSTG.S=null;cancelAnimationFrame(OSTG.raf);if(OSTG.el)OSTG.el.style.display='none';document.body.classList.remove('tearOn');try{frame.force=performance.now();}catch(_){}
+  if(won){OST.close=performance.now();try{toast&&toast('Arcade Night is open!',2400);}catch(_){}}try{updateHud(true);}catch(_){}}
+function osTearFit(){const c=OSTG.cv,D=Math.min(devicePixelRatio||1,2);c.width=innerWidth*D;c.height=innerHeight*D;OSTG.g.setTransform(D,0,0,D,0,0);}
+addEventListener('resize',()=>{if(OSTG.on)osTearFit();});
+function osTearHud(on){ostQ('.th').style.display=on?'flex':'none';ostQ('.dp').style.display=on?'block':'none';ostQ('.hn').style.display=on?'block':'none';if(on){ostQ('.ob').textContent=osN(save.pearls).toLocaleString();ostQ('.who').textContent=OS_CREW[OSTG.stage].name;osTearShields();}}
+function osTearShields(){const e=ostQ('.sh');e.innerHTML='';for(let i=0;i<4;i++){const d=document.createElement('i');if(i>=OSTG.S.shields)d.className='off';e.appendChild(d);}}
+function osTearToast(t){const e=ostQ('.tt');e.textContent=t;e.classList.add('on');clearTimeout(osTearToast.t);osTearToast.t=setTimeout(()=>e.classList.remove('on'),1100);}
+function osTearDive(){if((save.pearls|0)<OS_TEAR_COST*OSU){osTearToast('Not enough obsidian');return;}save.pearls-=OS_TEAR_COST*OSU;persist();try{updateHud(true);}catch(_){}
+  const c=OS_CREW[OSTG.stage];OSTG.S={i:OSTG.stage,c,t:0,y:0,x:0.5,tx:0.5,vx:0,shields:4,inv:0,obs:[],bits:[],nextObs:300,nextBit:160,caught:false,reel:0,done:false,trail:[],sparks:[]};
+  OSTG.el.querySelectorAll('.tc').forEach(e=>e.classList.add('hide'));osTearHud(true);const h=ostQ('.hn');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,2600);osTearToast('Find '+c.name+'!');}
+const ostMid=y=>0.5+Math.sin(y*0.0021)*0.12+Math.sin(y*0.0067+2)*0.05;
+function ostHalf(y,s){const n=s.c.narrow,p=s.y/s.c.depth;return 0.41-n*p*0.9+Math.sin(y*0.004+1)*0.03+Math.sin(y*0.011)*0.02-0.02*p;}
+function osTearHit(s){if(s.inv>0||s.caught||s.done)return;s.shields--;s.inv=1.2;OSTG.shake=0.35;osTearShields();try{navigator.vibrate&&navigator.vibrate(60);}catch(_){}
+  for(let i=0;i<14;i++)s.sparks.push({x:s.x*innerWidth,y:innerHeight*0.3,vx:(Math.random()-0.5)*300,vy:(Math.random()-0.5)*300,l:0.5,c:'#c8a8ff'});
+  if(s.shields<=0){s.done='fail';setTimeout(()=>{if(!OSTG.on)return;OSTG.S=null;osTearHud(false);const n=OS_CREW[OSTG.stage].name;ostQ('.fh').textContent=n+' slipped deeper';ostQ('.fp').textContent='The rocks knocked the hook loose. '+n+' is still in there, waiting.';osTearCard('fail');},700);}else osTearToast('Rock!');}
+function osTearUpdate(dt){const s=OSTG.S,W=innerWidth,H=innerHeight;if(!s)return;s.t+=dt;s.inv=Math.max(0,s.inv-dt);
+  if(!s.caught&&!s.done){s.y+=s.c.speed*(1+0.2*s.y/s.c.depth)*dt;
+    if(s.y>=s.nextObs){const yy=s.y+H+40;s.obs.push({y:yy,x:ostMid(yy)+(Math.random()*2-1)*ostHalf(yy,s)*0.85,r:18+Math.random()*14,rot:Math.random()*6,vr:(Math.random()-0.5)*3,vx:(Math.random()-0.5)*0.12*s.c.hazard,pts:[0,1,2,3,4,5,6,7].map(()=>0.75+Math.random()*0.35)});s.nextObs=s.y+(300-60*(s.y/s.c.depth))/s.c.hazard+Math.random()*120;}
+    if(s.y>=s.nextBit){const yy=s.y+H+40;s.bits.push({y:yy,x:ostMid(yy)+(Math.random()*2-1)*ostHalf(yy,s)*0.7});s.nextBit=s.y+130+Math.random()*160;}}
+  else if(s.caught){s.reel+=dt;if(s.reel>2.1&&!s.done){s.done='win';osTearSaved();}}
+  s.vx+=(s.tx-s.x)*28*dt;s.vx*=Math.pow(0.0009,dt);s.x+=s.vx*dt;
+  const py=s.y+H*0.3,mid=ostMid(py),hw=ostHalf(py,s);
+  if(!s.caught&&!s.done){if(s.x<mid-hw+0.03||s.x>mid+hw-0.03){s.x=Math.max(mid-hw+0.03,Math.min(mid+hw-0.03,s.x));s.vx=(mid-s.x)*2;s.tx=Math.max(mid-hw+0.06,Math.min(mid+hw-0.06,s.tx));}
+    for(const o of s.obs){const oy=o.y-s.y;if(Math.abs(oy-H*0.3)<60&&Math.hypot((o.x-s.x)*W,oy-H*0.3)<o.r*0.55+8)osTearHit(s);}
+    for(const b of s.bits){if(b.got)continue;const by=b.y-s.y;if(Math.abs(by-H*0.3)<24&&Math.abs((b.x-s.x)*W)<24){b.got=true;save.pearls=(save.pearls|0)+OS_TEAR_BIT*OSU;ostQ('.ob').textContent=osN(save.pearls).toLocaleString();for(let i=0;i<6;i++)s.sparks.push({x:b.x*W,y:by,vx:(Math.random()-0.5)*160,vy:(Math.random()-0.5)*160,l:0.4,c:'#ffe94d'});}}
+    const left=s.c.depth-s.y;if(left<700&&left>-200)s.tx+=(ostMid(s.c.depth+H*0.3)-s.tx)*Math.min(1,dt*1.6);
+    const cy=s.c.depth+H*0.3-s.y;if(cy<H*0.3+40&&Math.abs((ostMid(s.c.depth+H*0.3)-s.x)*W)<120){s.caught=true;osTearToast('Hooked '+s.c.name+'! Reeling in\u2026');try{sfx.coin&&sfx.coin();}catch(_){}for(let i=0;i<30;i++)s.sparks.push({x:s.x*W,y:H*0.3,vx:(Math.random()-0.5)*420,vy:(Math.random()-0.5)*420,l:0.8,c:['#ff7ce0','#7df3ff','#ffe94d'][i%3]});}
+    if(s.y>s.c.depth+H*0.6&&!s.caught){s.y=s.c.depth-200;osTearToast('Missed! Swing back\u2026');}}
+  for(const o of s.obs){o.rot+=o.vr*dt;o.x+=o.vx*dt;const m=ostMid(o.y),h=ostHalf(o.y,s);if(o.x<m-h+0.03||o.x>m+h-0.03)o.vx*=-1;}
+  s.obs=s.obs.filter(o=>o.y-s.y>-80&&!(o.y>s.c.depth-250&&o.y<s.c.depth+H));s.bits=s.bits.filter(b=>!b.got&&b.y-s.y>-60);
+  for(const p of s.sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;}s.sparks=s.sparks.filter(p=>p.l>0);s.trail.push(s.x);if(s.trail.length>14)s.trail.shift();
+  ostQ('.dp b').style.top=Math.min(100,s.y/s.c.depth*100)+'%';}
+function osTearSaved(){const st=osTearS();st.saved[OSTG.stage]=1;persist();
+  setTimeout(()=>{if(!OSTG.on)return;OSTG.S=null;osTearHud(false);const next=st.saved.indexOf(0);
+    if(next<0){st.done=true;save.pearls=(save.pearls|0)+OS_TEAR_WIN*OSU;persist();try{updateHud(true);}catch(_){}osTearCard('win');try{sfx.levelUp&&sfx.levelUp();}catch(_){}return;}
+    const was=OS_CREW[OSTG.stage].name;OSTG.stage=next;ostQ('.tc[data-c="between"] .tk').textContent='Rescued!';ostQ('.bh').textContent=was+' is safe';ostQ('.bp').textContent='Next, '+OS_CREW[next].name+' is deeper in the tear. It\u2019s a little narrower down there, with more rocks.';osTearCard('between');},900);}
+function osTearCrew(g,i,x,y,sz,t){const im=osCrewSprites()[i];if(!im||!im.length)return;const f=im[((t*8)|0)%im.length];g.drawImage(f,x-sz/2,y-sz/2,sz,sz);}
+function osTearDraw(t){const g=OSTG.g,s=OSTG.S,W=innerWidth,H=innerHeight;g.save();if(OSTG.shake>0)g.translate((Math.random()-0.5)*14*OSTG.shake,(Math.random()-0.5)*14*OSTG.shake);
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#12061f');bg.addColorStop(1,'#05020b');g.fillStyle=bg;g.fillRect(-20,-20,W+40,H+40);
+  const Y=s?s.y:t*60;for(const st of OSTG.stars){const y=((st.y*H-Y*(0.15+st.z*0.25))%H+H)%H;g.fillStyle=`rgba(255,255,255,${0.25+st.z*0.5})`;g.fillRect(st.x*W,y,1+st.z*1.5,1+st.z*1.5);}
+  const fk=s||{y:Y,c:{narrow:0,depth:1e9}},L=[],R=[];for(let sy=-20;sy<=H+20;sy+=14){const wy=Y+sy,m=ostMid(wy),h=ostHalf(wy,fk),j=Math.sin(wy*0.09+t*7)*0.006+(Math.random()-0.5)*0.004;L.push([(m-h+j)*W,sy]);R.push([(m+h-j)*W,sy]);}
+  g.save();g.beginPath();L.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));for(let i=R.length-1;i>=0;i--)g.lineTo(R[i][0],R[i][1]);g.closePath();const ig=g.createLinearGradient(0,0,W,0);ig.addColorStop(0,'#2a0640');ig.addColorStop(0.5,'#0a0218');ig.addColorStop(1,'#04203a');g.fillStyle=ig;g.fill();g.clip();
+  for(let i=0;i<14;i++){const yy=((i*97-Y*1.4)%(H+60)+H+60)%(H+60)-30;g.strokeStyle='rgba(255,255,255,.035)';g.lineWidth=2;g.beginPath();g.moveTo(0,yy);g.bezierCurveTo(W*0.3,yy+Math.sin(t+i)*30,W*0.7,yy-Math.sin(t*1.3+i)*30,W,yy);g.stroke();}g.restore();
+  for(const [pts,col] of[[L,'#ff3df0'],[R,'#2ef2ff']]){g.save();g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=18;g.lineWidth=3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.lineWidth=1;g.strokeStyle='#fff';g.stroke();g.restore();}
+  if(!s){const u=(t%5)/5;for(let i=0;i<3;i++){const k=Math.max(0,Math.min(1,u*1.6-i*0.18)),a=i*2.1+k*9,rad=(1-k)*W*0.42,x=W/2+Math.cos(a)*rad,y=H*0.2+Math.sin(a)*rad*0.5+k*H*0.05;if(k<1){g.save();g.globalAlpha=1-k*0.6;osTearCrew(g,i,x,y,78*(1-k*0.85),t);g.restore();}}g.restore();return;}
+  const meY=H*0.3;
+  for(const b of s.bits){const by=b.y-s.y;g.save();g.translate(b.x*W,by);g.rotate(t*2);g.fillStyle='#c8a8ff';g.shadowColor='#b06aff';g.shadowBlur=12;g.beginPath();g.moveTo(0,-8);g.lineTo(7,0);g.lineTo(0,8);g.lineTo(-7,0);g.closePath();g.fill();g.restore();}
+  for(const o of s.obs){const oy=o.y-s.y;if(oy<-60||oy>H+60)continue;g.save();g.translate(o.x*W,oy);g.rotate(o.rot);g.shadowColor='rgba(176,106,255,.6)';g.shadowBlur=12;const rg=g.createRadialGradient(-o.r*0.3,-o.r*0.3,o.r*0.1,0,0,o.r);rg.addColorStop(0,'#8a7a9a');rg.addColorStop(1,'#3a2e4a');g.fillStyle=rg;
+    g.beginPath();o.pts.forEach((m,k)=>{const a=k/8*Math.PI*2;k?g.lineTo(Math.cos(a)*o.r*m,Math.sin(a)*o.r*m):g.moveTo(Math.cos(a)*o.r*m,Math.sin(a)*o.r*m);});g.closePath();g.fill();g.shadowBlur=0;g.fillStyle='rgba(20,12,30,.45)';g.beginPath();g.arc(o.r*0.25,o.r*0.15,o.r*0.22,0,7);g.fill();g.beginPath();g.arc(-o.r*0.3,o.r*0.3,o.r*0.13,0,7);g.fill();g.restore();}
+  const cy=s.c.depth+meY-s.y;if(!s.caught&&cy<H+80){const cx=ostMid(s.c.depth+meY)*W,p=0.5+0.5*Math.sin(t*4);g.save();g.strokeStyle='#ffe94d';g.globalAlpha=0.5+0.4*p;g.lineWidth=2;g.shadowColor='#ffe94d';g.shadowBlur=14;g.beginPath();g.arc(cx,cy,50,0,7);g.stroke();g.restore();osTearCrew(g,s.i,cx,cy,92,t);g.fillStyle='#fff';g.font='700 13px Quicksand,system-ui';g.textAlign='center';g.fillText('HELP!',cx,cy-62);}
+  const px=s.x*W,hy=meY+(s.caught?-s.reel*H*0.18:0);g.save();g.strokeStyle='rgba(232,216,168,.9)';g.lineWidth=3;g.beginPath();g.moveTo(W/2,-10);g.quadraticCurveTo(W/2,hy*0.5,px,hy-26);g.stroke();g.restore();
+  s.trail.forEach((x,i)=>{g.fillStyle=`rgba(255,233,77,${i/s.trail.length*0.22})`;g.beginPath();g.arc(x*W,hy-(s.trail.length-i)*3,7*(i/s.trail.length),0,7);g.fill();});
+  g.save();g.translate(px,hy);g.rotate(s.vx*0.8);if(s.inv>0&&((s.t*20)|0)%2)g.globalAlpha=0.35;g.shadowColor='#ffe94d';g.shadowBlur=14;const mg=g.createLinearGradient(-10,0,10,0);mg.addColorStop(0,'#9aa0b8');mg.addColorStop(0.5,'#ffffff');mg.addColorStop(1,'#8a90a8');
+  g.strokeStyle=mg;g.lineCap='round';g.lineWidth=6;g.beginPath();g.arc(0,-24,5,0,7);g.stroke();g.beginPath();g.moveTo(0,-19);g.lineTo(0,4);g.arc(-10,4,10,0,Math.PI*0.95);g.stroke();g.fillStyle='#ffffff';g.beginPath();g.moveTo(-20,6);g.lineTo(-24,-4);g.lineTo(-15,0);g.closePath();g.fill();g.shadowBlur=0;
+  if(s.caught)osTearCrew(g,s.i,-10,40,64,t);g.restore();
+  for(const p of s.sparks){g.fillStyle=p.c;g.globalAlpha=Math.max(0,p.l*2);g.fillRect(p.x-2,p.y-2,4,4);}g.globalAlpha=1;if(s.inv>0.9){g.fillStyle='rgba(176,106,255,.16)';g.fillRect(0,0,W,H);}
+  g.restore();}
+function osTearLoop(now){if(!OSTG.on)return;const dt=Math.min(0.05,(now-(OSTG.last||now))/1000);OSTG.last=now;OSTG.shake=Math.max(0,OSTG.shake-dt);osTearUpdate(dt);osTearDraw(now/1000);OSTG.raf=requestAnimationFrame(osTearLoop);}
+/* battery: the 3D world behind the tear game doesn't need drawing while it's covered */
+(function(){const _r=renderer.render.bind(renderer);renderer.render=function(){if(OSTG.on)return;return _r.apply(this,arguments);};})();
+setTimeout(()=>{try{osTearBuild();}catch(e){console.warn('tear',e);}},400);
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
