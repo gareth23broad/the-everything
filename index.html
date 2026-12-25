@@ -13186,7 +13186,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798209023';
+const BUILD='1798210374';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -13673,7 +13673,7 @@ function osCrashDraw(t,off){const o=osSave();if(!o.crash&&!OSCR.out)return;if(mo
   /* the ship: flies in from the top right, then sits wedged in at an angle */
   if(!OSCR.img||now-OSCR.lt>100){OSCR.lt=now;OSCR.img=shipCanvas(now);}
   let sx=ix+Rr*0.02,sy=iy-Rr*0.08,rot=-0.49,sw=Rr*2.05;if(!hit){const e=inT*inT;sx=W+sw*0.4+(sx-W-sw*0.4)*e;sy=-sw*0.5+(sy+sw*0.5)*e;rot=-0.9+0.41*e;}
-  if(OSCR.out){const u=Math.max(0,Math.min(1,(now-OSCR.out)/(OSCR.tow?2200:900))),e=OSCR.tow?u*u*(3-2*u)*u:u*u;sx+=(-W*0.25-sx)*e;sy+=(-sw-sy)*e;rot=-0.49-(OSCR.tow?0.25*Math.sin(u*9)*(1-u):0.5*e);if(u>=1){OSCR.out=0;OSCR.tow=null;}}
+  if(OSCR.out){const u=Math.max(0,Math.min(1,(now-OSCR.out)/(OSCR.tow?2200:900))),e=OSCR.tow?u*u*(3-2*u)*u:u*u;sx+=(-W*0.25-sx)*e;sy+=(-sw-sy)*e;rot=-0.49-(OSCR.tow?0.25*Math.sin(u*9)*(1-u):0.5*e);if(OSCR.tow)try{frame.force=performance.now();}catch(_){}if(u>=1){OSCR.out=0;OSCR.tow=null;}}
   else if(hit)sy+=Math.sin(now*0.004)*1.2;
   ctx.save();ctx.translate(sx,sy);ctx.rotate(rot);ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=20;ctx.shadowOffsetY=10;ctx.drawImage(OSCR.img,-sw/2,-sw*0.35,sw,sw*0.703);ctx.restore();
   if(OSCR.tow)try{osTowDraw(now,sx,sy,sw,Rr);}catch(_){}
@@ -13721,7 +13721,7 @@ function osAlienSprites(){if(OS_ALIENIMG)return OS_ALIENIMG;OS_ALIENIMG=[];try{c
 function osTowStart(){if(OSCR.tow&&performance.now()-OSCR.tow.t0<6000)return;osAlienSprites();OSCR.tow={t0:performance.now(),hooked:0};const c=$('osCrash');if(c)c.classList.remove('on');
   try{audio.wake();audio.tone(660,0,0.12,0.06,'sine');audio.tone(880,0.12,0.12,0.06,'sine');audio.tone(1175,0.24,0.18,0.06,'sine');}catch(_){}
   setTimeout(()=>{try{toast('A friendly alien is here to tow them!',2000);}catch(_){}},300);}
-function osTowDraw(now,sx,sy,sw,Rr){const T=OSCR.tow,u=now-T.t0,im=OS_ALIENIMG&&OS_ALIENIMG.length?OS_ALIENIMG[Math.floor(now/110)%OS_ALIENIMG.length]:null,as=Rr*0.95;
+function osTowDraw(now,sx,sy,sw,Rr){try{frame.force=performance.now();}catch(_){}const T=OSCR.tow,u=now-T.t0,im=OS_ALIENIMG&&OS_ALIENIMG.length?OS_ALIENIMG[Math.floor(now/110)%OS_ALIENIMG.length]:null,as=Rr*0.95;
   // hover spot above the ship
   const hx=sx-sw*0.05,hy=sy-Rr*0.95;let ax,ay;
   if(u<1300){const e=1-Math.pow(1-u/1300,3);ax=-as+(hx+as)*e;ay=-as*0.6+(hy+as*0.6)*e+Math.sin(u*0.006)*10*(1-e);}else{ax=hx+Math.sin(now*0.003)*5;ay=hy+Math.sin(now*0.005)*6;}
