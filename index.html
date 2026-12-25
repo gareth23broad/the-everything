@@ -13186,7 +13186,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798204933';
+const BUILD='1798206086';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -13962,19 +13962,23 @@ function osTearPaint(t){const c=OST.cv,g=c.getContext('2d'),W=c.width,H=c.height
   for(const [dx,col] of[[-1,'#ff3df0'],[1,'#2ef2ff']]){g.save();g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=14;g.lineWidth=3;g.beginPath();pts.forEach((p,i)=>{const x=p[0]+dx*p[2]*9;i?g.lineTo(x,p[1]):g.moveTo(x,p[1]);});g.stroke();g.lineWidth=1;g.strokeStyle='#fff';g.stroke();g.restore();}
   OST.tex.needsUpdate=true;}
 function osTearBuild(){if(OST.spr||!UNI.PL[19]||!UNI.PL[20])return;const T=THREE;OST.cv=document.createElement('canvas');OST.cv.width=96;OST.cv.height=512;OST.tex=new T.CanvasTexture(OST.cv);OST.tex.colorSpace=T.SRGBColorSpace;
-  OST.spr=new T.Sprite(new T.SpriteMaterial({map:OST.tex,transparent:true,depthWrite:false}));OST.spr.visible=false;UNI.PL[19].grp.add(OST.spr);osTearPaint(0);
+  OST.spr=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:OST.tex,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));OST.spr.visible=false;OST.spr.renderOrder=5;UNI.PL[19].grp.add(OST.spr);osTearPaint(0);
   const d=document.createElement('button');d.className='wlabel pill lock';d.dataset.os='1';d.style.display='none';d.innerHTML='<b>A tear in reality</b><span>Rescue the crew</span>';d.addEventListener('click',()=>{try{audio.wake();}catch(_){}osTearOpen();});$('wlabels').appendChild(d);OST.lab=d;
   const _u=UNI.update;UNI.update=function(t){_u(t);try{osTearFrame(t);}catch(e){}};
-  const _pk=UNI.pick;UNI.pick=function(x,y){if(OSM()&&OST.spr&&OST.spr.visible&&OST.sc){const c=OST.sc;if(c.z<1&&Math.abs(c.x-x)<44&&Math.abs(c.y-y)<c.h*0.5+10){setTimeout(osTearOpen,0);return null;}}return _pk(x,y);};}
+  const _pk=UNI.pick;UNI.pick=function(x,y){if(OSM()&&OST.spr&&OST.spr.visible&&OST.sc){const {a,b}=OST.sc;if(a.z<1&&b.z<1){const vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((x-a.x)*vx+(y-a.y)*vy)/L));if(Math.hypot(a.x+vx*u-x,a.y+vy*u-y)<34){setTimeout(osTearOpen,0);return null;}}}return _pk(x,y);};}
 function osTearFrame(t){const on=OSM()&&mode==='world'&&osTearReady()&&(!osTearS().done||OST.close);if(!OST.spr)return;
   if(!on){OST.spr.visible=false;OST.lab.style.display='none';return;}
-  const A=UNI.PL[19].grp,B=UNI.PL[20].grp,pa=A.getWorldPosition(new THREE.Vector3()),pb=B.getWorldPosition(new THREE.Vector3()),mid=pa.clone().lerp(pb,0.5),dist=pa.distanceTo(pb);
-  OST.spr.position.copy(A.worldToLocal(mid.clone()));const ws=A.getWorldScale(new THREE.Vector3()).x||1;let k=1;
-  if(OST.close){k=Math.max(0,1-(t-OST.close)/1600);if(k<=0){OST.close=null;}}
-  OST.spr.scale.set(dist*0.2/ws*k,dist*0.72/ws*(0.6+0.4*k),1);OST.spr.visible=k>0;
+  /* the gap between the arms of wormholes 1-4 and 5-8: a long rift lying across the map, from the inner ring to the outer one */
+  const V=THREE.Vector3,P=r=>UNI.PL[r].grp.getWorldPosition(new V()),ang=rs=>{let x=0,z=0;rs.forEach(r=>{const p=P(r);x+=p.x;z+=p.z;});return Math.atan2(z,x);};
+  let a1=ang([16,17,18,19]),a2=ang([20,21,22,23]);let d=a2-a1;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;const am=a1+d/2;
+  const rIn=Math.min(...[16,20].map(r=>Math.hypot(P(r).x,P(r).z)))*0.8,rOut=Math.max(...[19,23].map(r=>Math.hypot(P(r).x,P(r).z)))*1.04,len=rOut-rIn,rm=(rIn+rOut)/2;
+  const mid=new V(Math.cos(am)*rm,0.5,Math.sin(am)*rm);let k=1;if(OST.close){k=Math.max(0,1-(t-OST.close)/1600);if(k<=0)OST.close=null;}
+  const A=UNI.PL[19].grp,ws=A.getWorldScale(new V()).x||1;OST.spr.position.copy(A.worldToLocal(mid.clone()));
+  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,-am+Math.PI/2,'XYZ')),pq=A.getWorldQuaternion(new THREE.Quaternion()).invert();OST.spr.quaternion.copy(pq.multiply(q));
+  OST.spr.scale.set(len*0.075/ws*k,len/ws*(0.5+0.5*k),1);OST.spr.visible=k>0;
   if(!OST.lt||t-OST.lt>90){OST.lt=t;osTearPaint(t);}
-  const c0=UNI.toScr(mid),top=UNI.toScr(mid.clone().add(new THREE.Vector3(0,dist*0.36,0)));OST.sc={x:c0.x,y:c0.y,z:c0.z,h:Math.abs(c0.y-top.y)*2};
-  const off=c0.z>1||!!OST.close;OST.lab.style.display=off?'none':'';if(!off)OST.lab.style.transform=`translate(${c0.x.toFixed(1)}px,${(c0.y+OST.sc.h*0.5+8).toFixed(1)}px) translate(-50%,0)`;
+  const pa=UNI.toScr(new V(Math.cos(am)*rIn,0.5,Math.sin(am)*rIn)),pb=UNI.toScr(new V(Math.cos(am)*rOut,0.5,Math.sin(am)*rOut)),c0=UNI.toScr(mid);OST.sc={a:pa,b:pb};
+  const off=c0.z>1||!!OST.close;OST.lab.style.display=off?'none':'';if(!off)OST.lab.style.transform=`translate(${c0.x.toFixed(1)}px,${(c0.y+14).toFixed(1)}px) translate(-50%,0)`;
   if(!osTearS().seen&&!OSTG.on&&!trans){osTearS().seen=true;persist();setTimeout(()=>{if(mode==='world'&&OSM())osTearOpen(true);else osTearS().seen=false;},2200);}}
 
 /* ---------- the dive game (full screen, its own 2D canvas) ---------- */
@@ -14007,7 +14011,7 @@ function osTearUI(){if(OSTG.el)return;const v=document.createElement('div');v.id
 <div class="tc" data-c="intro"><div class="tk">New Orleans complete</div><h2>A tear in reality!</h2><p>It ripped open between New Orleans and Arcade Night and pulled in <b>Moto</b>, <b>Bemo</b> and <b>Space Bear</b>. Lower the hook, swing it around the rocks and hook them back out before you can reach Arcade Night.</p><p style="margin-top:-6px"><b style="color:#ffe94d">Avoid the rocks</b> \u2014 each hit knocks off a shield.</p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
 <div class="tc hide" data-c="between"><div class="tk">Rescued!</div><h2 class="bh"></h2><p class="bp"></p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
 <div class="tc hide" data-c="fail"><div class="tk">Pulled back out</div><h2 class="fh"></h2><p class="fp"></p><div class="crew"></div><button data-a="go"></button><button class="gh" data-a="later">Later</button></div>
-<div class="tc hide" data-c="win"><div class="tk">Crew rescued</div><h2>The tear seals shut</h2><p>Moto, Bemo and Space Bear are home. Arcade Night is open!</p><div class="crew"></div><p style="margin:0 0 14px"><b style="color:#ffe94d">+${OS_TEAR_WIN} obsidian</b></p><button data-a="done">Back to the wormholes</button></div>`;
+<div class="tc hide" data-c="win"><div class="tk">Crew rescued</div><h2>The tear seals shut</h2><p>Moto, Bemo and Space Bear are home. Arcade Night is open!</p><div class="crew"></div><p style="margin:0 0 14px">New critter: <b style="color:#ffe94d">The Rescued Crew</b>, now on the Parade Cat</p><button data-a="done">Back to the wormholes</button></div>`;
   document.body.appendChild(v);OSTG.el=v;OSTG.cv=v.querySelector('canvas.tv');OSTG.g=OSTG.cv.getContext('2d');
   for(let i=0;i<90;i++)OSTG.stars.push({x:Math.random(),y:Math.random(),z:Math.random()});
   v.querySelectorAll('[data-a="go"]').forEach(b=>b.addEventListener('click',()=>osTearDive()));
@@ -14041,13 +14045,12 @@ function osTearHit(s){if(s.inv>0||s.caught||s.done)return;s.shields--;s.inv=1.2;
 function osTearUpdate(dt){const s=OSTG.S,W=innerWidth,H=innerHeight;if(!s)return;s.t+=dt;s.inv=Math.max(0,s.inv-dt);
   if(!s.caught&&!s.done){s.y+=s.c.speed*(1+0.2*s.y/s.c.depth)*dt;
     if(s.y>=s.nextObs){const yy=s.y+H+40;s.obs.push({y:yy,x:ostMid(yy)+(Math.random()*2-1)*ostHalf(yy,s)*0.85,r:18+Math.random()*14,rot:Math.random()*6,vr:(Math.random()-0.5)*3,vx:(Math.random()-0.5)*0.12*s.c.hazard,pts:[0,1,2,3,4,5,6,7].map(()=>0.75+Math.random()*0.35)});s.nextObs=s.y+(300-60*(s.y/s.c.depth))/s.c.hazard+Math.random()*120;}
-    if(s.y>=s.nextBit){const yy=s.y+H+40;s.bits.push({y:yy,x:ostMid(yy)+(Math.random()*2-1)*ostHalf(yy,s)*0.7});s.nextBit=s.y+130+Math.random()*160;}}
+}
   else if(s.caught){s.reel+=dt;if(s.reel>2.1&&!s.done){s.done='win';osTearSaved();}}
   s.vx+=(s.tx-s.x)*28*dt;s.vx*=Math.pow(0.0009,dt);s.x+=s.vx*dt;
   const py=s.y+H*0.3,mid=ostMid(py),hw=ostHalf(py,s);
   if(!s.caught&&!s.done){if(s.x<mid-hw+0.03||s.x>mid+hw-0.03){s.x=Math.max(mid-hw+0.03,Math.min(mid+hw-0.03,s.x));s.vx=(mid-s.x)*2;s.tx=Math.max(mid-hw+0.06,Math.min(mid+hw-0.06,s.tx));}
     for(const o of s.obs){const oy=o.y-s.y;if(Math.abs(oy-H*0.3)<60&&Math.hypot((o.x-s.x)*W,oy-H*0.3)<o.r*0.55+8)osTearHit(s);}
-    for(const b of s.bits){if(b.got)continue;const by=b.y-s.y;if(Math.abs(by-H*0.3)<24&&Math.abs((b.x-s.x)*W)<24){b.got=true;save.pearls=(save.pearls|0)+OS_TEAR_BIT*OSU;ostQ('.ob').textContent=osN(save.pearls).toLocaleString();for(let i=0;i<6;i++)s.sparks.push({x:b.x*W,y:by,vx:(Math.random()-0.5)*160,vy:(Math.random()-0.5)*160,l:0.4,c:'#ffe94d'});}}
     const left=s.c.depth-s.y;if(left<700&&left>-200)s.tx+=(ostMid(s.c.depth+H*0.3)-s.tx)*Math.min(1,dt*1.6);
     const cy=s.c.depth+H*0.3-s.y;if(cy<H*0.3+40&&Math.abs((ostMid(s.c.depth+H*0.3)-s.x)*W)<120){s.caught=true;osTearToast('Hooked '+s.c.name+'! Reeling in\u2026');try{sfx.coin&&sfx.coin();}catch(_){}for(let i=0;i<30;i++)s.sparks.push({x:s.x*W,y:H*0.3,vx:(Math.random()-0.5)*420,vy:(Math.random()-0.5)*420,l:0.8,c:['#ff7ce0','#7df3ff','#ffe94d'][i%3]});}
     if(s.y>s.c.depth+H*0.6&&!s.caught){s.y=s.c.depth-200;osTearToast('Missed! Swing back\u2026');}}
@@ -14057,7 +14060,7 @@ function osTearUpdate(dt){const s=OSTG.S,W=innerWidth,H=innerHeight;if(!s)return
   ostQ('.dp b').style.top=Math.min(100,s.y/s.c.depth*100)+'%';}
 function osTearSaved(){const st=osTearS();st.saved[OSTG.stage]=1;persist();
   setTimeout(()=>{if(!OSTG.on)return;OSTG.S=null;osTearHud(false);const next=st.saved.indexOf(0);
-    if(next<0){st.done=true;save.pearls=(save.pearls|0)+OS_TEAR_WIN*OSU;persist();try{updateHud(true);}catch(_){}osTearCard('win');try{sfx.levelUp&&sfx.levelUp();}catch(_){}return;}
+    if(next<0){st.done=true;persist();try{updateHud(true);}catch(_){}osTearCard('win');try{sfx.levelUp&&sfx.levelUp();}catch(_){}return;}
     const was=OS_CREW[OSTG.stage].name;OSTG.stage=next;ostQ('.tc[data-c="between"] .tk').textContent='Rescued!';ostQ('.bh').textContent=was+' is safe';ostQ('.bp').textContent='Next, '+OS_CREW[next].name+' is deeper in the tear. It\u2019s a little narrower down there, with more rocks.';osTearCard('between');},900);}
 function osTearCrew(g,i,x,y,sz,t){const im=osCrewSprites()[i];if(!im||!im.length)return;const f=im[((t*8)|0)%im.length];g.drawImage(f,x-sz/2,y-sz/2,sz,sz);}
 function osTearDraw(t){const g=OSTG.g,s=OSTG.S,W=innerWidth,H=innerHeight;g.save();if(OSTG.shake>0)g.translate((Math.random()-0.5)*14*OSTG.shake,(Math.random()-0.5)*14*OSTG.shake);
@@ -14069,7 +14072,6 @@ function osTearDraw(t){const g=OSTG.g,s=OSTG.S,W=innerWidth,H=innerHeight;g.save
   for(const [pts,col] of[[L,'#ff3df0'],[R,'#2ef2ff']]){g.save();g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=18;g.lineWidth=3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.lineWidth=1;g.strokeStyle='#fff';g.stroke();g.restore();}
   if(!s){const u=(t%5)/5;for(let i=0;i<3;i++){const k=Math.max(0,Math.min(1,u*1.6-i*0.18)),a=i*2.1+k*9,rad=(1-k)*W*0.42,x=W/2+Math.cos(a)*rad,y=H*0.2+Math.sin(a)*rad*0.5+k*H*0.05;if(k<1){g.save();g.globalAlpha=1-k*0.6;osTearCrew(g,i,x,y,78*(1-k*0.85),t);g.restore();}}g.restore();return;}
   const meY=H*0.3;
-  for(const b of s.bits){const by=b.y-s.y;g.save();g.translate(b.x*W,by);g.rotate(t*2);g.fillStyle='#c8a8ff';g.shadowColor='#b06aff';g.shadowBlur=12;g.beginPath();g.moveTo(0,-8);g.lineTo(7,0);g.lineTo(0,8);g.lineTo(-7,0);g.closePath();g.fill();g.restore();}
   for(const o of s.obs){const oy=o.y-s.y;if(oy<-60||oy>H+60)continue;g.save();g.translate(o.x*W,oy);g.rotate(o.rot);g.shadowColor='rgba(176,106,255,.6)';g.shadowBlur=12;const rg=g.createRadialGradient(-o.r*0.3,-o.r*0.3,o.r*0.1,0,0,o.r);rg.addColorStop(0,'#8a7a9a');rg.addColorStop(1,'#3a2e4a');g.fillStyle=rg;
     g.beginPath();o.pts.forEach((m,k)=>{const a=k/8*Math.PI*2;k?g.lineTo(Math.cos(a)*o.r*m,Math.sin(a)*o.r*m):g.moveTo(Math.cos(a)*o.r*m,Math.sin(a)*o.r*m);});g.closePath();g.fill();g.shadowBlur=0;g.fillStyle='rgba(20,12,30,.45)';g.beginPath();g.arc(o.r*0.25,o.r*0.15,o.r*0.22,0,7);g.fill();g.beginPath();g.arc(-o.r*0.3,o.r*0.3,o.r*0.13,0,7);g.fill();g.restore();}
   const cy=s.c.depth+meY-s.y;if(!s.caught&&cy<H+80){const cx=ostMid(s.c.depth+meY)*W,p=0.5+0.5*Math.sin(t*4);g.save();g.strokeStyle='#ffe94d';g.globalAlpha=0.5+0.4*p;g.lineWidth=2;g.shadowColor='#ffe94d';g.shadowBlur=14;g.beginPath();g.arc(cx,cy,50,0,7);g.stroke();g.restore();osTearCrew(g,s.i,cx,cy,92,t);g.fillStyle='#fff';g.font='700 13px Quicksand,system-ui';g.textAlign='center';g.fillText('HELP!',cx,cy-62);}
@@ -14084,6 +14086,16 @@ function osTearLoop(now){if(!OSTG.on)return;const dt=Math.min(0.05,(now-(OSTG.la
 /* battery: the 3D world behind the tear game doesn't need drawing while it's covered */
 (function(){const _r=renderer.render.bind(renderer);renderer.render=function(){if(OSTG.on)return;return _r.apply(this,arguments);};})();
 setTimeout(()=>{try{osTearBuild();}catch(e){console.warn('tear',e);}},400);
+
+/* The Rescued Crew: Moto, Bemo and Space Bear stand together on the New Orleans finale icon once they're home */
+const OS_CREW_ICON='os_paradecat';
+function osCrewStatue(){try{if(!OSM()||!osTearS().done)return;const I=islands[OS_CREW_ICON];if(!I||(window.__lazyIs&&!I.__b)||I.g.children.some(c=>c.userData&&c.userData.crew))return;I.__crew=1;const T=THREE,g=new T.Group(),inner=new T.Group();
+  const ms=[osCat3D('#ffe94d','#e01e3a'),osCat3D('#7df3ff','#3d8bff'),(()=>{const b=UNI.sbear.clone(true);b.traverse(o=>o.visible=true);b.position.set(0,0,0);b.rotation.set(0,0,0);const bb=new T.Box3().setFromObject(b);const s=1.9/Math.max(0.01,bb.getSize(new T.Vector3()).y);b.scale.setScalar(s);const bb2=new T.Box3().setFromObject(b);b.position.y-=bb2.min.y;return b;})()];
+  ms.forEach((m,i)=>{m.position.x+=(i-1)*0.95;if(i<2){m.scale.setScalar(0.9);}inner.add(m);});
+  const base=new T.Mesh(new T.CylinderGeometry(1.6,1.75,0.18,28),new T.MeshStandardMaterial({color:'#2a1a4a',emissive:'#b06aff',emissiveIntensity:0.35,roughness:0.4}));base.position.y=0.09;inner.add(base);ms.forEach(m=>m.position.y+=0.18);
+  inner.scale.setScalar(1.05);g.add(inner);const fp=freeSpot(I,{_r:1.5,_h:1.9,pos:[2.3,0,2.3]});g.position.set(fp[0],TOP+fp[2],fp[1]);g.rotation.y=Math.atan2(fp[0],fp[1]);
+  const halo=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0.55}));halo.scale.set(2.6,2.6,1);halo.position.y=0.5;g.add(halo);g.userData.crew=1;I.g.add(g);try{if(I.baked!==undefined)I.dirty=true;}catch(_){}}catch(e){console.warn('crew statue',e);}}
+setInterval(()=>{try{osCrewStatue();}catch(_){}},1500);
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
