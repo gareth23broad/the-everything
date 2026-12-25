@@ -13665,7 +13665,7 @@ function osCrashGeo(){if(OSCR.geo)return OSCR.geo;let s0=7;const rnd=()=>(s0=(s0
   const sp=[];for(let k=0;k<26;k++)sp.push({a:-Math.PI*0.95+rnd()*Math.PI*0.9,d:0.18+rnd()*0.55,ph:rnd()*6});
   return OSCR.geo={cr,ring,sp,ix,iy};}
 function osCrashDraw(t,off){const o=osSave();if(!o.crash&&!OSCR.out)return;if(mode!=='build'&&!(trans&&(trans.to==='build'||trans.from==='build')))return;const G=osCrashGeo(),cx=wcx,cy=wcy+off,Rr=R,ix=cx+G.ix*Rr,iy=cy+G.iy*Rr,now=performance.now();
-  const T0=OSCR.t0||0,inT=Math.min(1,(now-T0)/650),hit=inT>=1,crk=OSCR.out?Math.max(0,1-(now-OSCR.out)/700):Math.min(1,Math.max(0,(now-T0-650)/260));
+  const T0=OSCR.t0||0,inT=Math.min(1,(now-T0)/650),hit=inT>=1,crk=OSCR.out?Math.max(0,Math.min(1,1-(now-OSCR.out)/700)):Math.min(1,Math.max(0,(now-T0-650)/260));
   ctx.save();
   if(crk>0){ctx.save();ctx.beginPath();ctx.arc(cx,cy,Rr*1.02,0,7);ctx.clip();const sc=ctx.createRadialGradient(ix,iy,4,ix,iy,Rr*0.56);sc.addColorStop(0,'rgba(20,8,4,'+(.85*crk)+')');sc.addColorStop(.5,'rgba(40,18,10,'+(.45*crk)+')');sc.addColorStop(1,'rgba(40,18,10,0)');ctx.fillStyle=sc;ctx.fillRect(cx-Rr*1.2,cy-Rr*1.2,Rr*2.4,Rr*2.4);
     ctx.lineJoin='round';ctx.lineCap='round';for(const c of G.cr){const n=Math.max(2,Math.ceil(c.pts.length*crk));const P=c.pts.slice(0,n).map(p=>[cx+p[0]*Rr,cy+p[1]*Rr]);const w=c.w*Rr;
@@ -13674,26 +13674,70 @@ function osCrashDraw(t,off){const o=osSave();if(!o.crash&&!OSCR.out)return;if(mo
   /* the ship: flies in from the top right, then sits wedged in at an angle */
   if(!OSCR.img||now-OSCR.lt>100){OSCR.lt=now;OSCR.img=shipCanvas(now);}
   let sx=ix+Rr*0.02,sy=iy-Rr*0.08,rot=-0.49,sw=Rr*2.05;if(!hit){const e=inT*inT;sx=W+sw*0.4+(sx-W-sw*0.4)*e;sy=-sw*0.5+(sy+sw*0.5)*e;rot=-0.9+0.41*e;}
-  if(OSCR.out){const u=Math.min(1,(now-OSCR.out)/900),e=u*u;sx+=(-W*0.2-sx)*e;sy+=(-sw-sy)*e;rot=-0.49-0.5*e;if(u>=1){OSCR.out=0;}}
+  if(OSCR.out){const u=Math.max(0,Math.min(1,(now-OSCR.out)/(OSCR.tow?2200:900))),e=OSCR.tow?u*u*(3-2*u)*u:u*u;sx+=(-W*0.25-sx)*e;sy+=(-sw-sy)*e;rot=-0.49-(OSCR.tow?0.25*Math.sin(u*9)*(1-u):0.5*e);if(u>=1){OSCR.out=0;OSCR.tow=null;}}
   else if(hit)sy+=Math.sin(now*0.004)*1.2;
   ctx.save();ctx.translate(sx,sy);ctx.rotate(rot);ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=20;ctx.shadowOffsetY=10;ctx.drawImage(OSCR.img,-sw/2,-sw*0.35,sw,sw*0.703);ctx.restore();
+  if(OSCR.tow)try{osTowDraw(now,sx,sy,sw,Rr);}catch(_){}
   /* smoke and sparks */if(crk>0&&!OSCR.out){const pf=(x,y,r,al,c)=>{const p=ctx.createRadialGradient(x,y,0,x,y,r);p.addColorStop(0,'rgba('+c+','+al+')');p.addColorStop(.6,'rgba('+c+','+(al*0.55)+')');p.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=p;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();};
     for(let k=0;k<22;k++){const t2=((now*0.00018+k/22)%1),x=ix-10+Math.sin(t2*7+k)*26*t2+t2*50,y=iy-10-t2*Rr*1.6,r=Rr*(0.17+t2*0.3);pf(x,y,r,(0.85-t2*0.8)*crk,k%3?'52,46,62':'96,90,110');}
     for(let k=0;k<9;k++){const t2=((now*0.00014+k/9)%1),x=ix-Rr*0.45-t2*30,y=iy-t2*Rr*1.1,r=Rr*(0.12+t2*0.2);pf(x,y,r,(0.7-t2*0.65)*crk,'74,68,88');}
     const fl=0.6+0.4*Math.sin(now*0.013);pf(ix,iy,Rr*0.36,0.5*fl*crk,'255,150,60');pf(ix,iy,Rr*0.17,0.65*fl*crk,'255,220,140');
     for(const q of G.sp){const tw=Math.sin(now*0.01+q.ph);if(tw<0.2)continue;const x=ix+Math.cos(q.a)*q.d*Rr,y=iy+Math.sin(q.a)*q.d*Rr;ctx.globalAlpha=tw;ctx.strokeStyle=q.ph>3?'#ffd27a':'#ff8a3d';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(q.a)*7,y+Math.sin(q.a)*7);ctx.stroke();}ctx.globalAlpha=1;}
   ctx.restore();}
-function osCrashCard(){let c=$('osCrash');if(!c){c=document.createElement('div');c.id='osCrash';document.body.appendChild(c);
+function osCrashCard(){if(osSave().crashFree&&osCrashOn()){osTowStart();return;}let c=$('osCrash');if(!c){c=document.createElement('div');c.id='osCrash';document.body.appendChild(c);
     const st=document.createElement('style');st.textContent='#osCrash{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translate(-50%,-12px);z-index:640;width:min(330px,calc(100vw - 32px));padding:18px 18px 14px;border-radius:24px;background:rgba(22,14,40,.94);border:1px solid rgba(190,150,255,.45);box-shadow:0 0 30px rgba(140,90,255,.35);text-align:center;font-family:Quicksand,system-ui,sans-serif;color:#efe8ff;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}#osCrash.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#osCrash .k{font-weight:700;font-size:11px;letter-spacing:.22em;color:#7df3ff}#osCrash h3{font-weight:700;font-size:21px;margin:6px 0}#osCrash p{font-weight:600;font-size:14px;opacity:.82;line-height:1.35;margin:0}#osCrash .r{display:flex;gap:10px;justify-content:center;margin-top:14px}#osCrash button{border:0;border-radius:999px;padding:12px 20px;font:700 16px Quicksand,system-ui,sans-serif}#osCrash .go{color:#0a0616;background:linear-gradient(180deg,#c9fbff,#68e8f6);box-shadow:0 0 22px rgba(125,243,255,.6)}#osCrash .go.no{filter:grayscale(1) brightness(.7);box-shadow:none}#osCrash .x{color:#efe8ff;background:rgba(255,255,255,.08);border:1px solid rgba(190,150,255,.3)}#osCrash small{display:block;font-weight:600;font-size:12px;opacity:.65;margin-top:9px}';document.head.appendChild(st);}
   delete c.dataset.ic;const have=(save.pearls|0)>=OS_FIX()*OSU;c.innerHTML='<div class="k">CRASH LANDING!</div><h3>Bemo &amp; Moto hit the wheel</h3><p>Their ship is out of fuel. Top it up to send them off and get the wheel spinning again.</p><div class="r"><button class="x" id="osCrX">Later</button><button class="go'+(have?'':' no')+'" id="osCrGo">Refuel · '+OS_FIX()+' obsidian</button></div>'+(have?'':'<small>You need '+OS_FIX()+' obsidian · solve a puzzle to earn more</small>');
   c.classList.add('on');$('osCrX').onclick=()=>{try{sfx.pick();}catch(_){}c.classList.remove('on');};$('osCrGo').onclick=osRefuel;}
 function osRefuel(){const o=osSave();if(!o.crash)return;if((save.pearls|0)<OS_FIX()*OSU){toast('You need '+OS_FIX()+' obsidian · solve a puzzle to earn more',2600);return;}
   save.pearls=(save.pearls|0)-OS_FIX()*OSU;o.crash=0;persist();try{updateHud(true);}catch(_){}$('osCrash').classList.remove('on');OSCR.out=performance.now();try{audio.wake();osWarp(1.3,0.07,90,1100);}catch(_){}setTimeout(()=>{try{toast('Refuelled · the wheel is back online',2200);}catch(_){}},900);}
-function osCrashLand(){const o=osSave();o.crash=1;persist();OSCR.t0=performance.now();OSCR.out=0;try{audio.wake();osWarp(0.7,0.06,900,120);setTimeout(()=>{audio.tone(70,0,0.5,0.12,'sine');audio.tone(110,0,0.3,0.08,'triangle');try{audio.swish(0.6,0.08,200,900);}catch(_){}try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},620);}catch(_){}
-  setTimeout(()=>{try{if(osCrashOn()&&mode==='build')osCrashCard();}catch(_){}},1500);}
+function osCrashLand(){const o=osSave();o.crash=1;o.crashN=(o.crashN|0)+1;o.crashFree=o.crashN%3===0?1:0;persist();OSCR.tow=null;OSCR.t0=performance.now();OSCR.out=0;try{audio.wake();osWarp(0.7,0.06,900,120);setTimeout(()=>{audio.tone(70,0,0.5,0.12,'sine');audio.tone(110,0,0.3,0.08,'triangle');try{audio.swish(0.6,0.08,200,900);}catch(_){}try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},620);}catch(_){}
+  setTimeout(()=>{try{if(osCrashOn()&&mode==='build'){if(osSave().crashFree)osTowStart();else osCrashCard();}}catch(_){}},1500);}
+/* ---------- every 3rd crash: a friendly alien tows the ship off the wheel for free ---------- */
+let OS_ALIENIMG=null;
+function osAlien3D(){const T=THREE,g=new T.Group(),M=(c,e)=>new T.MeshStandardMaterial({color:c,roughness:.45,metalness:.1,emissive:e||'#000',emissiveIntensity:e?.5:0});
+  const skin=M('#7cf06a','#1d5a12'),dark=M('#101018'),wh=M('#ffffff'),pink=M('#ff8fc8','#5a1a3a'),metal=new T.MeshStandardMaterial({color:'#c8d2ff',roughness:.25,metalness:.7}),glow=M('#7df3ff','#2ef2ff'),gl=new T.MeshStandardMaterial({color:'#bff6ff',transparent:true,opacity:.28,roughness:.05,metalness:.2});
+  const add=(geo,m,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);g.add(o);return o;};
+  // little tow saucer
+  add(new T.SphereGeometry(1,40,20),metal,0,0,0,1.9,.42,1.9);add(new T.TorusGeometry(1.75,.09,10,48),glow,0,0,0).rotation.x=Math.PI/2;
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;add(new T.SphereGeometry(.13,12,8),i%2?pink:glow,Math.cos(a)*1.55,-.08,Math.sin(a)*1.55);}
+  add(new T.CylinderGeometry(.5,.8,.35,24),dark,0,-.42,0);
+  // the alien in the cockpit
+  add(new T.CylinderGeometry(.42,.55,.9,20),skin,0,.55,0);
+  const hd=add(new T.SphereGeometry(.72,32,20),skin,0,1.45,0,1.12,1,1);
+  for(const sx of[-1,1]){add(new T.SphereGeometry(.24,20,14),wh,sx*.3,1.52,.6,1,1.15,.6);add(new T.SphereGeometry(.13,14,10),dark,sx*.31,1.5,.72);add(new T.SphereGeometry(.045,8,6),wh,sx*.27,1.57,.79);
+    add(new T.SphereGeometry(.11,10,8),pink,sx*.5,1.22,.55,1,.6,.5);
+    const an=add(new T.CylinderGeometry(.035,.035,.6,8),skin,sx*.3,2.25,0);an.rotation.z=-sx*.35;add(new T.SphereGeometry(.12,12,8),glow,sx*.43,2.52,0);}
+  const sm=new T.Mesh(new T.TorusGeometry(.17,.035,8,20,Math.PI),dark);sm.position.set(0,1.18,.66);sm.rotation.z=Math.PI;g.add(sm);
+  const arm=add(new T.CylinderGeometry(.09,.09,.7,10),skin,.62,.95,.1);arm.rotation.z=-1.0;g.userData.arm=arm;add(new T.SphereGeometry(.15,12,8),skin,.92,1.18,.1).name='hand';
+  add(new T.SphereGeometry(1.15,32,18,0,Math.PI*2,0,Math.PI/2),gl,0,.15,0,1,1.35,1);
+  return g;}
+function osAlienSprites(){if(OS_ALIENIMG)return OS_ALIENIMG;OS_ALIENIMG=[];try{const T=THREE,S=200,cv=document.createElement('canvas');cv.width=cv.height=S;
+  const rd=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});rd.setPixelRatio(1);rd.setSize(S,S,false);rd.outputColorSpace=T.SRGBColorSpace;
+  const sc=new T.Scene();sc.add(new T.HemisphereLight('#ffffff','#4a3a6a',1.6));const k=new T.DirectionalLight('#ffffff',1.7);k.position.set(2,3,4);sc.add(k);const r1=new T.DirectionalLight('#ff3df0',1.1);r1.position.set(-4,1,-3);sc.add(r1);
+  const cam=new T.PerspectiveCamera(30,1,0.1,100),m=osAlien3D(),w=new T.Group();w.add(m);const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3());m.position.sub(c);sc.add(w);
+  cam.position.set(0,sz.y*0.55,Math.max(sz.x,sz.y)*2.3);cam.lookAt(0,0,0);const arm=m.userData.arm,hand=m.getObjectByName('hand');
+  for(let f=0;f<8;f++){const a=f/8*Math.PI*2;w.rotation.set(0.12,Math.sin(a)*0.35,Math.sin(a)*0.06);arm.rotation.z=-1.0-Math.sin(a*2)*0.55;hand.position.set(.62+Math.sin(-arm.rotation.z)*.42,.95+Math.cos(arm.rotation.z)*.42,.1);
+    rd.render(sc,cam);const o=document.createElement('canvas');o.width=o.height=S;o.getContext('2d').drawImage(cv,0,0);OS_ALIENIMG.push(o);}
+  rd.dispose();try{rd.forceContextLoss();}catch(_){}}catch(e){console.warn('alien',e);}return OS_ALIENIMG;}
+function osTowStart(){if(OSCR.tow&&performance.now()-OSCR.tow.t0<6000)return;osAlienSprites();OSCR.tow={t0:performance.now(),hooked:0};const c=$('osCrash');if(c)c.classList.remove('on');
+  try{audio.wake();audio.tone(660,0,0.12,0.06,'sine');audio.tone(880,0.12,0.12,0.06,'sine');audio.tone(1175,0.24,0.18,0.06,'sine');}catch(_){}
+  setTimeout(()=>{try{toast('A friendly alien is here to tow them!',2000);}catch(_){}},300);}
+function osTowDraw(now,sx,sy,sw,Rr){const T=OSCR.tow,u=now-T.t0,im=OS_ALIENIMG&&OS_ALIENIMG.length?OS_ALIENIMG[Math.floor(now/110)%OS_ALIENIMG.length]:null,as=Rr*0.95;
+  // hover spot above the ship
+  const hx=sx-sw*0.05,hy=sy-Rr*0.95;let ax,ay;
+  if(u<1300){const e=1-Math.pow(1-u/1300,3);ax=-as+(hx+as)*e;ay=-as*0.6+(hy+as*0.6)*e+Math.sin(u*0.006)*10*(1-e);}else{ax=hx+Math.sin(now*0.003)*5;ay=hy+Math.sin(now*0.005)*6;}
+  // tow beam/rope drops down to the ship, then hooks
+  const drop=Math.max(0,Math.min(1,(u-1300)/500));
+  if(drop>0){const tx=sx,ty=sy-sw*0.12,ex=ax+(tx-ax)*drop,ey=ay+as*0.25+(ty-ay-as*0.25)*drop;
+    const gr=ctx.createLinearGradient(ax,ay,ex,ey);gr.addColorStop(0,'rgba(125,243,255,.0)');gr.addColorStop(1,'rgba(125,243,255,.35)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(ax-as*0.12,ay+as*0.2);ctx.lineTo(ax+as*0.12,ay+as*0.2);ctx.lineTo(ex+sw*0.14,ey);ctx.lineTo(ex-sw*0.14,ey);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#ffe94d';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.lineDashOffset=-now*0.05;ctx.beginPath();ctx.moveTo(ax,ay+as*0.22);ctx.quadraticCurveTo((ax+ex)/2+10,(ay+ey)/2+14,ex,ey);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#c8d2ff';ctx.beginPath();ctx.arc(ex,ey,5,0,7);ctx.fill();}
+  if(drop>=1&&!T.hooked){T.hooked=1;const o=osSave();o.crash=0;o.crashFree=0;persist();OSCR.out=now+350;try{audio.tone(520,0,0.1,0.07,'square');audio.swish&&audio.swish(1.2,0.07,300,1400);}catch(_){}
+    setTimeout(()=>{try{toast('Towed away for free · the wheel is back online',2400);}catch(_){}},1400);}
+  if(im){ctx.save();ctx.shadowColor='rgba(125,243,255,.55)';ctx.shadowBlur=18;ctx.drawImage(im,ax-as/2,ay-as/2,as,as);ctx.restore();}}
 {const _ma=mayoAfterSpin;mayoAfterSpin=function(s){const r=_ma.apply(this,arguments);try{if(!OSM())return r;const o=osSave();if(o.crash)return r;if(o.crashIn==null)o.crashIn=22+Math.floor(Math.random()*17);o.crashIn--;
   if(o.crashIn<=0){if(mayoOn()||save.stage>=NSC()){o.crashIn=1;}else{o.crashIn=null;setTimeout(()=>{try{if(OSM()&&mode==='build'&&!osSave().crash)osCrashLand();else if(OSM())osSave().crashIn=1;}catch(_){}},1100);}}persist();}catch(_){}return r;};}
-{const _ts=trySpin;trySpin=function(){if(osCrashOn()){if(mode==='build'&&!spin){try{sfx.wrong&&sfx.wrong();}catch(_){}osCrashCard();}return;}return _ts.apply(this,arguments);};}
+{const _ts=trySpin;trySpin=function(){if(OSCR.tow&&performance.now()-OSCR.tow.t0<6000)return;if(OSCR.tow&&!OSCR.out)OSCR.tow=null;if(osCrashOn()){if(mode==='build'&&!spin){try{sfx.wrong&&sfx.wrong();}catch(_){}osCrashCard();}return;}return _ts.apply(this,arguments);};}
 setInterval(()=>{try{const c=$('osCrash');if(c&&c.classList.contains('on')&&(c.dataset.ic?(!OSM()||mode!=='hub'||trans):(!OSM()||mode!=='build'||trans||!osSave().crash)))c.classList.remove('on');}catch(_){}},200);
 
 /* ---------- tractor beam: every 5th egg drifts towards a wormhole; Bemo & Moto hold it in their beam until the ship is refuelled (5 obsidian). Nothing can be smashed until then ---------- */
