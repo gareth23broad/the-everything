@@ -2519,8 +2519,8 @@ const W_=()=>WMAP[save.current],B=()=>save.builds[save.current],NS=id=>WMAP[id].
 ['stage','pts','level'].forEach(k=>Object.defineProperty(save,k,{enumerable:false,get:()=>B()[k],set:v=>{B()[k]=v;}}));
 WORLDS.forEach((w,i)=>{if(i>0&&(save.builds[w.id].stage>0||save.builds[w.id].pts>0))save.gates[w.id]=true;});
 const KEEP_NEED=40,regionKeeps=r=>regWorlds(r).reduce((n,w)=>n+keepsOwned(w.id).length,0);
-const keepLock=id=>{const w=WMAP[id],r=REG(w);if(r<=1||save.gates[id])return false;if(r===20&&typeof osTearLock==='function'&&osTearLock())return true;if(r>=16&&(r-16)%4!==3)return false;const f=regWorlds(r)[0];if(!f||f.id!==id)return false;return keepsHave(r)<keepNeed(r);};
-/* a running total: every sea after The Bay asks for 40 more keepsakes than the one before it */const keepNeed=r=>r>=16?30*(r-16):KEEP_NEED*(r-1),keepsHave=r=>WORLDS.reduce((n,w)=>(!!WMAP_OS[w.id])!==((r|0)>=16)?n:n+keepsOwned(w.id).length,0);
+const keepLock=id=>{const w=WMAP[id],r=REG(w);if(r<=1||save.gates[id])return false;if(r===20&&typeof osTearLock==='function'&&osTearLock())return true;if(r===16)return false;const f=regWorlds(r)[0];if(!f||f.id!==id)return false;return keepsHave(r)<keepNeed(r);};
+/* a running total: every sea after The Bay asks for 40 more keepsakes than the one before it */const keepNeed=r=>r>=16?3*WORLDS.filter(w=>WMAP_OS[w.id]&&REG(w)>=16&&REG(w)<r).length:KEEP_NEED*(r-1),keepsHave=r=>WORLDS.reduce((n,w)=>(!!WMAP_OS[w.id])!==((r|0)>=16)?n:n+keepsOwned(w.id).length,0);
 const prevDone=id=>{const i=WORLDS.findIndex(w=>w.id===id);if(i===0)return true;if(save.builds[WORLDS[i-1].id].stage<NS(WORLDS[i-1].id))return false;return !keepLock(id);};
 const unlocked=id=>{const i=WORLDS.findIndex(w=>w.id===id);return i===0||(prevDone(id)&&!!save.gates[id]);};
 const gateOpen=id=>!unlocked(id)&&prevDone(id);
@@ -10272,7 +10272,7 @@ function placeCrownKeep(I,anim){if(I.crownKeep)return;const d={name:'Golden crow
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffe08a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0.8}));halo.scale.set(3,3,1);halo.position.y=0.5;g.add(halo);g.userData={keep:d,halo,base:g.position.clone(),t0:performance.now(),animate:anim};I.g.add(g);(I.keeps=I.keeps||[]).push(g);I.crownKeep=g;}
 function pickRegion(r){if(trans||mode!=='world')return;const RG=REGIONS[r]&&regWorlds(r).length?REGIONS[r]:null;
   if(!RG){sfx.pick();toast('More worlds are on their way',2000);return;}
-  const first=regWorlds(r)[0];if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);if(pd.done>=pd.n&&r===20&&typeof osTearLock==='function'&&osTearLock()){toast('Rescue Moto, Bemo & Space Bear from the tear first',2600);}else if(pd.done>=pd.n&&keepLock(first.id))toast('Collect '+keepNeed(r)+' keepsakes to reach this world · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);else toast('Finish '+REGIONS[r-1].name+' to reach this world',2200);return;}
+  const first=regWorlds(r)[0];if(!unlocked(first.id)&&!gateOpen(first.id)){const pd=regionProgress(r-1);if(pd.done>=pd.n&&r===20&&typeof osTearLock==='function'&&osTearLock()){toast('Rescue Moto, Bemo & Space Bear from the tear first',2600);}else if(pd.done>=pd.n&&keepLock(first.id))toast('Collect '+keepNeed(r)+(r>=16?' critters (every egg so far) to reach this wormhole':' keepsakes to reach this world')+' · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);else toast('Finish '+REGIONS[r-1].name+' to reach this world',2200);return;}
   sfx.pick();UNI.st.r=r;goHubRegion(r);}
 function goHubRegion(r){if(trans)return;UNI.st.r=r;go('hub',{region:r,dur:2600,done:()=>{const f=regWorlds(r)[0];if(gateOpen(f.id))setTimeout(()=>toast('Tap the misty island to begin',2400),400);}});}
 function openWorld(){if(trans||(mode!=='hub'&&mode!=='build'))return;if(!worldOpen()){toast('Finish all 20 islands of the bay to open the universe',2400);return;}
@@ -11884,7 +11884,7 @@ function selectWorld(id){
   if(trans||mode!=='hub')return;
   if(!WMAP[id]){toast('More islands are coming soon',1800);return;}
   if(gateOpen(id)){sfx.pick();openGate(id);return;}
-  if(!unlocked(id)){const i=WORLDS.findIndex(w=>w.id===id);if(keepLock(id)){const r=REG(WMAP[id]);if(r===20&&typeof osTearLock==='function'&&osTearLock()){toast('Rescue the crew from the tear first',2600);return;}toast('Collect '+keepNeed(r)+' keepsakes to open this world · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);return;}toast('Finish '+WORLDS[i-1].name.toLowerCase()+' to open this island',2200);return;}
+  if(!unlocked(id)){const i=WORLDS.findIndex(w=>w.id===id);if(keepLock(id)){const r=REG(WMAP[id]);if(r===20&&typeof osTearLock==='function'&&osTearLock()){toast('Rescue the crew from the tear first',2600);return;}toast('Collect '+keepNeed(r)+(r>=16?' critters (every egg so far) to open this wormhole':' keepsakes to open this world')+' · '+Math.min(keepsHave(r),keepNeed(r))+' / '+keepNeed(r),3000);return;}toast('Finish '+WORLDS[i-1].name.toLowerCase()+' to open this island',2200);return;}
   if(save.current!==id){save.current=id;persist();dStage=save.stage;dPts=save.pts;}
   sfx.pick();zoomHint();go('build',{done:arriveBuild});
 }
@@ -13740,10 +13740,10 @@ function osTowDraw(now,sx,sy,sw,Rr){try{frame.force=performance.now();}catch(_){
 {const _ts=trySpin;trySpin=function(){if(OSCR.tow&&performance.now()-OSCR.tow.t0<6000)return;if(OSCR.tow&&!OSCR.out)OSCR.tow=null;if(osCrashOn()){if(mode==='build'&&!spin){try{sfx.wrong&&sfx.wrong();}catch(_){}osCrashCard();}return;}return _ts.apply(this,arguments);};}
 setInterval(()=>{try{const c=$('osCrash');if(c&&c.classList.contains('on')&&(c.dataset.ic?(!OSM()||mode!=='hub'||trans):(!OSM()||mode!=='build'||trans||!osSave().crash)))c.classList.remove('on');}catch(_){}},200);
 
-/* ---------- tractor beam: every 5th egg drifts towards a wormhole; Bemo & Moto hold it in their beam until the ship is refuelled (5 obsidian). Nothing can be smashed until then ---------- */
+/* ---------- tractor beam: every 15th egg drifts towards a wormhole; Bemo & Moto hold it in their beam until the ship is refuelled (5 obsidian). Nothing can be smashed until then ---------- */
 const OS_BEAM=()=>osFuelCost(OSE&&OSE.id);
 function osEggsHatched(){let n=0;for(const id in WMAP_OS){try{n+=keepsOwned(id).length;}catch(_){}}return n;}
-function osBeamDue(){const o=osSave(),n=osEggsHatched()+1;return n%5===0&&o.beamPaid!==n;}
+function osBeamDue(){const o=osSave(),n=osEggsHatched()+1;return n%15===0&&o.beamPaid!==n;}
 function osBeamStart(){const E=OSE,v=$('osEggV');if(!E||E.won||!v)return;E.beam={t0:performance.now(),n:osEggsHatched()+1};
   const eg=$('oeE'+E.k);if(eg){eg.style.transition='transform 1.8s cubic-bezier(.4,.1,.3,1)';eg.style.transform='translateY(-15vh) rotate(-8deg)';}
   v.querySelectorAll('.eslot').forEach(s=>{if(!s.contains(eg))s.classList.add('frozen');});v.classList.add('beaming');
