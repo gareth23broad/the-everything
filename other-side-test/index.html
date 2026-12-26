@@ -2034,7 +2034,7 @@ null,
  h=>{const bk=h.s(0.34,'#ff8a2a',0,2.4,1.3);bk.scale.set(1.25,0.5,1);for(const s of[-1,1]){h.s(0.14,'#ffffff',s*0.32,2.78,1.17);h.s(0.075,'#1a1020',s*0.32,2.8,1.28);}},
  h=>{for(let k=0;k<8;k++)h.bub(0.14+(k%3)*0.08,Math.cos(k*0.8)*0.5,3.45+(k%2)*0.25,0.55+Math.sin(k*0.8)*0.5);}
 ])},
-{id:'os_duckmeadow',name:'The Duck Pond',short:'Duck Pond',stages:['Meadow plaza','Pond','Pebbles & pads','Duck family','Bulrushes','Lamp posts'],b:OS_STG([
+{id:'os_duckmeadow',name:'The Duck Meadow',short:'Duck Meadow',stages:['Meadow plaza','Pond','Pebbles & pads','Duck family','Bulrushes','Lamp posts'],b:OS_STG([
  h=>h.plaza('#3a9a7a','#8ae0b8','#ffd84a'),
  h=>{h.c(1.7,1.8,0.25,'#8a7a5a',0,0.36,0);h.c(1.55,1.55,0.08,'#4ab8e8',0,0.5,0);},
  h=>{for(let k=0;k<10;k++){const a=k/10*Math.PI*2;h.s(0.26,'#a09a8a',Math.cos(a)*1.72,0.52,Math.sin(a)*1.72);}h.c(0.4,0.4,0.03,'#3ac86a',0.7,0.56,0.5);h.c(0.3,0.3,0.03,'#3ac86a',-0.6,0.56,-0.7);h.k(0.08,0.12,'#ff7ce0',0.7,0.63,0.5);},
@@ -2042,7 +2042,7 @@ null,
  h=>{for(const[x,z]of[[1.5,1.2],[-1.6,1.0],[1.3,-1.4]])for(let k=0;k<3;k++){h.c(0.02,0.02,0.9,'#3a8a3a',x+k*0.1,0.9,z);h.p(0.05,0.18,'#7a4a2a',x+k*0.1,1.4,z);}},
  h=>{h.ring(5,2.5,(x,z)=>h.lampPost(x,z,'#ffd84a',1.2),0.4);}
 ])},
-{id:'os_duckfountain',name:'The Bubble Fountain',short:'Bubble Fountain',stages:['Tile plaza','Basin','Column','Duck topper','Water jets','Bubble cloud'],b:OS_STG([
+{id:'os_duckfountain',name:'The Duck Fountain',short:'Duck Fountain',stages:['Tile plaza','Basin','Column','Duck topper','Water jets','Bubble cloud'],b:OS_STG([
  h=>h.plaza('#6aa8e8','#cfe8ff','#7df3ff'),
  h=>{h.c(1.5,1.3,0.5,'#e8f4ff',0,0.5,0);h.c(1.35,1.35,0.06,'#7dd8ff',0,0.73,0);},
  h=>{h.c(0.25,0.35,1.4,'#e8f4ff',0,1.4,0);h.c(0.8,0.5,0.25,'#e8f4ff',0,2.2,0);h.c(0.7,0.7,0.04,'#7dd8ff',0,2.33,0);},
@@ -2466,7 +2466,7 @@ null,
  h=>{for(let k=0;k<3;k++){h.gl(0.16,0.16,0.4,'#e8fbff',-0.8+k*0.8,1.34,0.1,0.4);for(let q=0;q<4;q++)h.s(0.05,['#c8843a','#ff9ad8','#9dff8a'][k],-0.8+k*0.8+Math.cos(q)*0.06,1.2+q*0.05,0.1);}},
  h=>{for(const x of[-1.4,1.4]){h.c(0.02,0.02,0.6,'#2a2238',x,0.5,1.0);h.b(0.4,0.3,0.03,'#fff6c0',x,0.85,1.0);}}
 ])},
-{id:'os_scratchtower',name:'The Great Scratch Tower',short:'Scratch Tower',stages:['Grassy plaza','Carpet base','Sisal posts','Perches','Dangling toys','Napping cat'],b:OS_STG([
+{id:'os_scratchtower',name:'The Great Scratch Tower',short:'Great Scratcher',stages:['Grassy plaza','Carpet base','Sisal posts','Perches','Dangling toys','Napping cat'],b:OS_STG([
  h=>h.plaza('#2a2238','#3a3050','#ff7ce0'),
  h=>{h.b(2.0,0.3,2.0,'#c69cff',0,0.37,0);},
  h=>{for(const [x,z,ht] of[[-0.6,-0.5,2.4],[0.6,-0.5,1.6],[0,0.6,3.2]]){h.c(0.14,0.14,ht,'#e8c860',x,0.52+ht/2,z);for(let k=0;k<6;k++)h.t(0.14,0.015,'#a87830',x,0.6+k*ht/6,z);}},
@@ -2482,7 +2482,7 @@ null,
  h=>{for(const x of[0.8,1.8])h.c(0.03,0.03,1.0,'#e8e4ff',x,0.75,0.9);h.b(1.0,0.05,0.02,'#e8301a',1.3,1.1,0.9);},
  h=>{osDog(h,0.7,1.3,0.24,0.2,'#f0e0c0',-0.4);h.s(0.09,'#d8f040',1.6,0.62,0.0);}
 ])},
-{id:'os_yarnmill',name:'The Yarn Mill',short:'Yarn Mill',stages:['Grassy plaza','Mill house','Water wheel','Spinning wheels','Yarn balls','Tangled kittens'],b:OS_STG([
+{id:'os_dvyarnmill',name:'The Woolly Yarn Mill',short:'Woolly Mill',stages:['Grassy plaza','Mill house','Water wheel','Spinning wheels','Yarn balls','Tangled kittens'],b:OS_STG([
  h=>h.plaza('#2a2238','#3a3050','#ff9ad8'),
  h=>{h.b(1.8,1.4,1.3,'#e8d0b0',-0.3,0.94,-0.5);const r=h.k(1.4,0.7,'#a8483a',-0.3,1.99,-0.5,4);r.rotation.y=Math.PI/4;},
  h=>{h.t(0.7,0.06,'#7a4a2a',0.85,0.95,-0.5,0);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;h.b(0.08,0.28,0.3,'#a87830',0.85+Math.cos(a)*0.7,0.95+Math.sin(a)*0.7,-0.5).rotation.z=a;}},
@@ -2674,7 +2674,7 @@ null,
  h=>{for(const s of[-1,1])for(let k=0;k<3;k++){const p=h.c(0.45-k*0.08,0.45-k*0.08,0.1,['#ff4d6d','#3a6ae8','#ffd84a'][k],s*(0.95+k*0.11),1.45,-0.5);p.rotation.z=Math.PI/2;}},
  h=>{osCatFig(h,0.5,0,0.28,-1.3,'#2a2238',0);}
 ])},
-{id:'os_sauna',name:'The Steamy Sauna',short:'Sauna',stages:['Wood deck','Cedar cabin','Bench tiers','Hot stones','Steam clouds','Robe hooks'],b:OS_STG([
+{id:'os_gymsauna',name:'The Gym Sauna',short:'Gym Sauna',stages:['Wood deck','Cedar cabin','Bench tiers','Hot stones','Steam clouds','Robe hooks'],b:OS_STG([
  h=>h.plaza('#2a1e14','#7a4a2a','#ffb040'),
  h=>{h.b(2.6,1.8,1.6,'#c8843a',0,1.14,-0.4);for(let k=0;k<7;k++)h.b(2.62,0.02,1.62,'#a8643a',0,0.4+k*0.25,-0.4);h.b(0.6,1.1,0.05,'#7a4a2a',0.6,0.8,0.41);h.gb(0.3,0.3,0.02,'#fff0a0',0.6,1.0,0.44,0.8);},
  h=>{for(let k=0;k<2;k++)h.b(2.4,0.1,0.4,'#e8b070',0,0.6+k*0.35,1.0-k*0.3);},
@@ -10018,7 +10018,7 @@ Object.assign(OS_ITEMS,{
  os_bonebazaar:[['Treat jar','treatjar',['#ff9ad8']],['Price tag','pricetag',['#fff6c0']],['Market basket','basket',['#c8935a','#ffd0e0']]],
  os_scratchtower:[['Sisal post','sisal',['#ffe94d','#ff9ad8']],['Cat tree','cattree',['#ff9ad8','#c8a8ff']],['Yarn ball','yarn',['#ff9ad8']]],
  os_fetchrun:[['Flying frisbee','frisbee',['#2ef2ff']],['Running shoe','sneaker',['#9dff2e']],['Finish trophy','trophy',['#ffd84a']]],
- os_yarnmill:[['Knitting needles','needles',['#ff9ad8']],['Spool of thread','spool',['#7df3ff']],['Catnip pouch','catnipbag',['#3ac86a']]],
+ os_dvyarnmill:[['Knitting needles','needles',['#ff9ad8']],['Spool of thread','spool',['#7df3ff']],['Catnip pouch','catnipbag',['#3ac86a']]],
  os_pupsalon:[['Grooming comb','comb',['#ff7ce0']],['Blow dryer','hairdryer',['#7df3ff']],['Bubble bath','bubbles',['#bff6ff']]],
  os_frisbeecat:[['Golden frisbee','fan',['#ffd84a','#ff4d6d']],['Leash','leashroll',['#ff4d6d']],['Puppy plush','teddy',['#d8a060','#f0e0c0']]],
  os_koipond:[['Koi fish','fish',['#ff7a2a']],['Lily pad','lilypad',['#3ac86a']],['Pond frog','frog',['#5adf5a']]],
@@ -10048,7 +10048,7 @@ Object.assign(OS_ITEMS,{
  os_jumprope:[['Jump rope','jumprope',['#9dff2e','#ff4d6d']],['Big speaker','speaker',['#9dff2e']],['Pixel heart','pixelheart',['#ff4d6d']]],
  os_medalcat:[['Gold medal','medal',['#ffd84a','#3a6ae8']],['Victory trophy','trophy',['#ffd84a']],['Bouquet','balloonbunch',[]]],
  os_benchpress:[['Big plates','gear2',['#ff4d6d']],['Spotter whistle','whistle',['#3a6ae8']],['Chalk dust','cloud',['#ffffff']]],
- os_sauna:[['Hot stones','saunastone',[]],['Sauna ladle','ladle2',['#a8743a']],['Fluffy robe','robe',['#ffffff']]],
+ os_gymsauna:[['Hot stones','saunastone',[]],['Sauna ladle','ladle2',['#a8743a']],['Fluffy robe','robe',['#ffffff']]],
  os_finishline:[['Winner podium','podium',[]],['Finish tape','finishtape',['#e8301a']],['Race flag','flag',['#ffffff','#14121a']]],
  os_coachcat:[['Coach whistle','wand',['#3a6ae8','#c0c8e0']],['Clipboard','frame',['#a8743a']],['Water cooler','jar',['#7df3ff']]],
  /* power-up land */
@@ -10968,6 +10968,8 @@ setInterval(()=>{try{if(!save.me||OSM())return;save.gifts=save.gifts||{};for(con
       if(!r.ok)throw new Error('bad');const j=await r.json();const o=j.save||{};o.me=Object.assign({},o.me||{},{id:j.id,name:j.name,icon:j.icon,secret:sec});delete o.me.photo;
       window.__rst=1;localStorage.setItem(SAVE_KEY,JSON.stringify(o));try{sessionStorage.setItem('rstShow',j.name||'');}catch(_){}location.reload();}
     catch(_){go.disabled=false;go.textContent='Restore my profile';$('rTitle').textContent='That link didn’t work';msg.textContent='This restore link has already been used or has expired. Ask for a new one.';go.style.display='none';no.textContent='OK';}};},1200);})();
+/* one-off gift: 300 obsidian for Kez (lands in her obsidian purse whichever universe she is in) */
+setTimeout(function gKo(){try{if(!save.me||!save.me.id||typeof osSave!=='function'){setTimeout(gKo,1500);return;}if(save.me.id!=='8779d662-5be6-4b38-bdd9-6a64618bd10d')return;save.gifts=save.gifts||{};if(save.gifts.kezObs300dec26)return;save.gifts.kezObs300dec26=1;const U=300*OSU;if(OSM())save.pearls=(save.pearls|0)+U;else{const o=osSave();o.units=(o.units|0)+U;}persist();try{updateHud(true);}catch(_){}try{mayoBanner('300 obsidian','A gift from the game maker · enjoy!','Special delivery','🎁',300,4600);}catch(_){try{toast('🎁 +300 obsidian',3000);}catch(__){}}}catch(e){setTimeout(gKo,3000);}},4000);
 /* one-off gift: Gareth gets all but one of the Quack Grab ducks he's missing */
 setTimeout(function gDk(){try{if(!save.me||!save.me.id){setTimeout(gDk,1500);return;}if(save.me.id!=='234696f3-e980-40f0-88b9-17d01b567a28')return;save.gifts=save.gifts||{};if(save.gifts.garethDucksDec22)return;
   const q=save.quack=save.quack||{};q.order=Array.isArray(q.order)?q.order:[];q.ducks=(q.ducks&&typeof q.ducks==='object')?q.ducks:{};const miss=[];for(let i=1;i<=108;i++)if(!q.order.includes(i))miss.push(i);
