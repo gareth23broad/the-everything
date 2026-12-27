@@ -15083,7 +15083,7 @@ setInterval(()=>{try{if(LG&&LG.gx&&!LG.gx.found&&!LG.done&&LG.st[LG.gx.i]===1&&!
    A hidden fire X on those levels pays +10 obsidian when it is marked ---------- */
 const OS_ICE_ODDS=12,OS_ICE_COST=1,OS_FX_PAY=10;
 {const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{osIceSetup();}catch(e){console.warn('ice',e);}return r;};}
-function osIceSetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.metal||LG.gk||LG.pg||LG.neon||LG.bh)return;const num=(save.solved|0)+1;
+function osIceSetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.gk||LG.pg||LG.neon||LG.bh)return;const num=(save.solved|0)+1;
   if((hashStr('ice:'+save.current+':'+num)>>>0)%OS_ICE_ODDS!==0&&!window.__forceIce)return;
   const n=LG.n,cand=[];for(let i=0;i<n*n;i++){const r=i/n|0,c=i%n;if(LG.sol[r]!==c)cand.push(i);}if(!cand.length)return;
   LG.ice={on:true,melt:0,fx:{i:cand[(hashStr('fx:'+num)>>>0)%cand.length],found:false}};}
@@ -15127,7 +15127,7 @@ function osFxFire(){const F=LG.ice.fx;F.found=true;LG.fxs=new Set([F.i]);const n
    secretly an alien egg. Placing it banks a free egg smash, used the next time the player cracks an egg ---------- */
 const OS_EGX_ODDS=30;
 {const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{osEgxSetup();}catch(e){console.warn('egx',e);}return r;};}
-function osEgxSetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.ice||LG.metal||LG.gk||LG.pg||LG.neon||LG.bh)return;const num=(save.solved|0)+1;
+function osEgxSetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.ice||LG.gk||LG.pg||LG.neon||LG.bh)return;const num=(save.solved|0)+1;
   if((hashStr('egx:'+save.current+':'+num)>>>0)%OS_EGX_ODDS!==0&&!window.__forceEgx)return;const r=(hashStr('egxr:'+num)>>>0)%LG.n;LG.egx={i:r*LG.n+LG.sol[r],got:false};}
 let OS_EGXIMG=null;function osEgxImg(){if(OS_EGXIMG)return OS_EGXIMG;try{const id=WORLDS.find(w=>WMAP_OS[w.id]&&REG(w)===VR&&!w.mega)?.id||save.current;const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(osEggSvg(id,0).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));OS_EGXIMG=im;}catch(e){}return OS_EGXIMG;}
 function osEgxGot(){const E=LG.egx;E.got=true;E.t=performance.now();const o=osSave();o.freeSm=(o.freeSm|0)+1;persist();const n=LG.n,r=E.i/n|0,c=E.i%n,cs=lS/n,px=lX+(c+0.5)*cs,py=lY+(r+0.5)*cs;
@@ -15159,7 +15159,7 @@ setTimeout(()=>{try{updStreak();}catch(_){}},500);
    Marking it makes a dripping honey X; Space Bear rushes in, steals the honey and leaves a plain honey X. +5 obsidian ---------- */
 const OS_HY_ODDS=14,OS_HY_PAY=5;
 {const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{osHySetup();}catch(e){console.warn('honey',e);}return r;};}
-function osHySetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.ice||LG.egx||LG.metal||LG.gk||LG.pg||LG.neon||LG.bh)return;const num=(save.solved|0)+1;
+function osHySetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.ice||LG.egx||LG.gk||LG.pg||LG.neon||LG.bh)return;const num=(save.solved|0)+1;
   if((hashStr('hy:'+save.current+':'+num)>>>0)%OS_HY_ODDS!==0&&!window.__forceHy)return;
   const n=LG.n,cand=[];for(let i=0;i<n*n;i++){const r=i/n|0,c=i%n;if(LG.sol[r]!==c)cand.push(i);}if(!cand.length)return;LG.hy={i:cand[(hashStr('hyc:'+num)>>>0)%cand.length],found:false,stolen:false};}
 function osHyFire(){const H=LG.hy;H.found=true;H.t=performance.now();LG.hys=new Set([H.i]);try{audio.wake();audio.tone(392,0,0.14,0.06,'triangle');audio.tone(523,0.12,0.18,0.05,'triangle');}catch(_){}
