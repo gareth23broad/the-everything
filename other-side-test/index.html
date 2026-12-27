@@ -11486,11 +11486,11 @@ function logicWin(){
   if(LG.race){raceWin();return;}
   LG.done=true;const t=performance.now(),n=LG.n;
   for(let i=0;i<n*n;i++)if(LG.st[i]===2)LG.anim[i]={t0:t+300+((i/n|0)+(i%n))*60,type:'dance'};
-  const perfect=!LG.wrong,onFire=perfect&&(save.pstreak|0)>=3,tcWin=tcMul()===3,earn=Math.round((logicReward(n)+15*(REG(WMAP[LG.world])-1))*(perfect?2:1)*(onFire?1.5:1)*(tcWin?3:1))+(LG.boss?1000:0);save.pearls+=earn;tcEnd(tcWin);if((save.solved|0)+1>=23&&((save.solved|0)+1)%23===0)save.tcOffer=(save.solved|0)+1;if(perfect){save.pstreak=Math.min(3,(save.pstreak|0)+1);setTimeout(()=>updStreak('up'),900);}save.level++;save.solved=(save.solved||0)+1;persist();
+  const perfect=!LG.wrong,onFire=perfect&&(save.pstreak|0)>=3,blueFire=onFire&&OSM()&&(save.pstreak|0)>=4,tcWin=tcMul()===3,earn=Math.round((logicReward(n)+15*(REG(WMAP[LG.world])-1))*(perfect?2:1)*(onFire?(blueFire?1.6:1.5):1)*(tcWin?3:1))+(LG.boss?1000:0);save.pearls+=earn;tcEnd(tcWin);if((save.solved|0)+1>=23&&((save.solved|0)+1)%23===0)save.tcOffer=(save.solved|0)+1;if(perfect){save.pstreak=Math.min(OSM()?4:3,(save.pstreak|0)+1);setTimeout(()=>updStreak('up'),900);}save.level++;save.solved=(save.solved||0)+1;persist();
   if(perfect)insaneFx();
   setTimeout(()=>{if(!perfect)fx.push({type:'text',text:'Level complete',x:W/2,y:lY+lS*0.45,t0:performance.now(),dur:1900,size:Math.max(30,lS*0.1),big:true,layer:'logic'});sfx.win();
     burst(W/2,lY+lS*0.45,40,['#ffffff','#fff1d6','#ffe3ec']);const sp=iconPos('lCountBox');pourPearls(earn,sp.x,sp.y,performance.now()+500);},700);
-  setTimeout(()=>{$('doneEarn').textContent='+'+earn+' coins';$('doneKick').textContent=(LG.boss?(LG.boss==='sun'?'☀️ Sunshine beaten · +1,000 bonus · ':LG.boss==='bear'?'🍯 Honey Bears beaten · +1,000 bonus · ':LG.boss==='peng'?'🐧 Penguins beaten · +1,000 bonus · ':'⚡ Storm beaten · +1,000 bonus · '):'')+(tcWin?'⏱ Beat the clock · ×3 · ':'')+(onFire?'On fire · coins doubled +50%':perfect?'Perfect run · coins doubled':'Level complete');$('done').classList.toggle('perfect',perfect);$('doneTitle').textContent=perfect?['Flawless','Not a single slip','Perfectly done'][Math.random()*3|0]:['Beautifully done','So lovely','Calm and clear','Wonderful'][Math.random()*4|0];setLabels();if(window.OSBHskip){window.OSBHskip=0;}else if(mode==='logic'||(trans&&trans.to==='logic'))$('done').classList.add('show');else if(LG)LG._doneLater=1;},3000);
+  setTimeout(()=>{$('doneEarn').textContent='+'+earn+' coins';$('doneKick').textContent=(LG.boss?(LG.boss==='sun'?'☀️ Sunshine beaten · +1,000 bonus · ':LG.boss==='bear'?'🍯 Honey Bears beaten · +1,000 bonus · ':LG.boss==='peng'?'🐧 Penguins beaten · +1,000 bonus · ':'⚡ Storm beaten · +1,000 bonus · '):'')+(tcWin?'⏱ Beat the clock · ×3 · ':'')+(onFire?(blueFire?'Blue fire · coins doubled +60%':'On fire · coins doubled +50%'):perfect?'Perfect run · coins doubled':'Level complete');$('done').classList.toggle('perfect',perfect);$('doneTitle').textContent=perfect?['Flawless','Not a single slip','Perfectly done'][Math.random()*3|0]:['Beautifully done','So lovely','Calm and clear','Wonderful'][Math.random()*4|0];setLabels();if(window.OSBHskip){window.OSBHskip=0;}else if(mode==='logic'||(trans&&trans.to==='logic'))$('done').classList.add('show');else if(LG)LG._doneLater=1;},3000);
 }
 function drawLogic(t){
   if(!LG)return;
@@ -15135,6 +15135,21 @@ setInterval(()=>{try{if(LG&&LG.egx&&!LG.egx.got&&LG.st[LG.egx.i]===2)osEgxGot();
 {const _dl=drawLogic;drawLogic=function(t){_dl.apply(this,arguments);const E=LG&&LG.egx;if(!E||LG.st[E.i]!==2)return;const im=osEgxImg();if(!im||!im.complete||!im.naturalWidth)return;
   const n=LG.n,cs=lS/n,r=E.i/n|0,c=E.i%n,x=lX+c*cs,y=lY+r*cs,age=E.t?performance.now()-E.t:1e9,pop=age<700?1+Math.sin(age/700*Math.PI)*0.25:1,wob=Math.sin(performance.now()*0.004)*0.08,h=cs*0.86*pop,w=h*200/260;
   ctx.save();ctx.translate(x+cs/2,y+cs/2);ctx.rotate(wob);const p=cs*0.04;let col='#2a2050';try{const pl=lgPal(TH().pal);col=pl[LG.reg[r][c]%pl.length];}catch(_){}ctx.fillStyle=col;rrect(ctx,-cs/2+p,-cs/2+p,cs-2*p,cs-2*p,cs*0.2);ctx.fill();ctx.fillStyle='rgba(10,5,25,.35)';ctx.fill();ctx.shadowColor='rgba(200,170,255,.8)';ctx.shadowBlur=cs*0.25;ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();};}
+
+/* ---------- Other Side only: a 4th perfect-streak flame. Lit, all four burn blue (hotter) and the bonus is +60% ---------- */
+{const st=document.createElement('style');st.textContent=`html:not(.os) #streak svg.s4{display:none}
+#streak.blue svg.on .o{fill:#2a7aff}#streak.blue svg.on .i{fill:#c8f6ff}
+#streak.blue svg.on{filter:drop-shadow(0 0 5px rgba(80,170,255,.95)) drop-shadow(0 0 10px rgba(60,120,255,.6));animation:flkb .55s ease-in-out infinite}
+#streak.blue svg.on:nth-child(2){animation-duration:.62s;animation-delay:-.2s}#streak.blue svg.on:nth-child(3){animation-duration:.5s;animation-delay:-.35s}#streak.blue svg.on:nth-child(4){animation-duration:.58s;animation-delay:-.1s}
+@keyframes flkb{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(.94,1.12) rotate(-3deg)}50%{transform:scale(1.05,.95) rotate(2deg)}75%{transform:scale(.97,1.08) rotate(-1deg)}}
+html.os #streak.blue{border-color:rgba(110,190,255,.9)!important;box-shadow:0 0 0 2px rgba(80,160,255,.45),0 0 22px rgba(60,140,255,.55)!important}
+#streak.blue .skl{color:#9fd8ff!important}#streak.blue .skb{background:#2a7aff!important;box-shadow:0 0 12px rgba(60,140,255,.8)}
+body.zz #streak.blue svg.on{animation-play-state:paused}`;document.head.appendChild(st);
+  const el=$('streak'),fl=el&&el.querySelector('.fls');if(fl&&fl.querySelectorAll('svg').length===3){const s4=fl.querySelector('svg').cloneNode(true);s4.classList.remove('on','pop');s4.classList.add('s4');fl.appendChild(s4);}}
+{const _us=updStreak;updStreak=function(fx){_us.apply(this,arguments);try{const el=$('streak');if(!el)return;const os=OSM(),n=Math.max(0,save.pstreak|0),s4=el.querySelector('svg.s4'),blue=os&&n>=4;
+  if(s4){const was=s4.classList.contains('on');s4.classList.toggle('on',blue);if(fx==='up'&&blue&&!was){s4.classList.add('pop');setTimeout(()=>s4.classList.remove('pop'),460);try{audio.tone(880,0,0.12,0.06,'sine');audio.tone(1320,0.1,0.18,0.05,'sine');}catch(_){}}}
+  el.classList.toggle('blue',blue);const b=el.querySelector('.skb');if(b&&os){const t=blue?'+60% OBSIDIAN':'+50% OBSIDIAN';if(b.textContent!==t)b.textContent=t;}}catch(_){}};}
+setTimeout(()=>{try{updStreak();}catch(_){}},500);
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
