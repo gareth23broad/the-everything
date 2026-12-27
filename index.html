@@ -11505,7 +11505,7 @@ function drawLogic(t){
     if(a&&a.type==='wrong'&&age<750){const p=Math.max(0,age)/750;
       ctx.save();ctx.globalAlpha=Math.min(1,p*1.6);drawX(x,y,cs,1,true);ctx.restore();
       ctx.save();ctx.globalAlpha=1-p;ctx.translate(x,y);ctx.rotate(Math.sin(age*0.04)*0.35*(1-p));if(kind!=='catface'&&kind!=='alien')drawToken(0,0,cs*0.4);paintPiece(ctx,kind,0,0,cs*0.3,{smile:0,blink:0.5});ctx.restore();continue;}
-    if(s===1){if(age<0)continue;drawX(x,y,cs,Math.min(1,age/160),LG.bad&&LG.bad.has(i)?true:LG.hx&&LG.hx.has(i)?'hint':false);}
+    if(s===1){if(age<0)continue;drawX(x,y,cs,Math.min(1,age/160),LG.bad&&LG.bad.has(i)?true:LG.gxs&&LG.gxs.has(i)?'alien':LG.fxs&&LG.fxs.has(i)?'fire':LG.hx&&LG.hx.has(i)?'hint':false);}
     else if(s===2){let sc=1,oy=0,rot=0;const pop=a&&a.type==='pop'&&age>=0&&age<1100;
       if(a&&a.type==='pop'&&age<0)continue;
       if(pop){const e=Math.min(1,age/620);sc=e<1?1-Math.pow(2,-9*e)*Math.cos(e*Math.PI*3.2)*1.05:1;sc=Math.max(0.02,sc);rot=(1-Math.min(1,age/520))*-0.9*Math.cos(age*0.012);oy=-Math.sin(Math.min(1,age/520)*Math.PI)*cs*0.16;
@@ -14010,7 +14010,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798387045';
+const BUILD='1798388122';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -15020,6 +15020,99 @@ function osAgCard(){if(document.getElementById('osAgC'))return;const ok=osAgOK()
     if(im&&im.length)g.drawImage(im[Math.floor(t/110)%im.length],0,Math.sin(t*0.004)*6,200,200);v._r=requestAnimationFrame(loop);};v._r=requestAnimationFrame(loop);}catch(_){}
   try{audio.wake();audio.tone(ok?880:520,0,0.12,0.06,'sine');audio.tone(ok?1175:440,0.13,0.16,0.06,'sine');}catch(_){}}
 setTimeout(function agB(){try{if(typeof OSU_!=='undefined'&&OSU_.built)osAgBuild();else setTimeout(agB,600);}catch(e){console.warn('alien gate',e);}},700);
+
+/* ---------- the green alien X: about 1 Other Side puzzle in 15 hides one on a square that is an X in the answer.
+   Marking it fills its whole row and column (cats in place, the rest as green X's), pays +50 obsidian,
+   and after the win the little alien flies past saying "Keep going!" ---------- */
+const OS_GX_ODDS=15,OS_GX_PAY=50;
+{const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{osGxSetup();}catch(e){console.warn('gx',e);}return r;};}
+function osGxSetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP)return;const o=osSave(),num=(save.solved|0)+1;if(o.gxLast&&num-o.gxLast<2)return;
+  const h=(hashStr('gx:'+save.current+':'+num)>>>0)%OS_GX_ODDS;if(h!==0&&!window.__forceGx)return;
+  const n=LG.n,cand=[];for(let i=0;i<n*n;i++){const r=i/n|0,c=i%n;if(LG.sol[r]!==c)cand.push(i);}if(!cand.length)return;
+  LG.gx={i:cand[(hashStr('gxc:'+num)>>>0)%cand.length],found:false};}
+function osGxFire(){const G=LG.gx;if(!G||G.found)return;G.found=true;const n=LG.n,i=G.i,r=i/n|0,c=i%n,t=performance.now();
+  LG.gxs=LG.gxs||new Set();LG.gxs.add(i);LG.anim[i]={t0:t,type:'x'};LG.gxT=t;G.r=r;G.c=c;
+  try{navigator.vibrate&&navigator.vibrate([40,30,40]);}catch(_){}try{audio.wake();audio.tone(660,0,0.12,0.07,'sine');audio.tone(990,0.1,0.14,0.07,'sine');audio.tone(1320,0.22,0.2,0.06,'sine');}catch(_){}
+  const o=osSave();o.gxLast=(save.solved|0)+1;save.pearls=(save.pearls|0)+OS_GX_PAY*OSU;persist();try{updateHud(true);}catch(_){}
+  const cs=lS/n,px=lX+(c+0.5)*cs,py=lY+(r+0.5)*cs;fx.push({type:'text',text:'👽 Alien X! +'+OS_GX_PAY+' obsidian',x:Math.min(Math.max(px,lX+lS*0.3),lX+lS*0.7),y:py-cs*0.7,t0:t,dur:2200,size:Math.max(22,cs*0.42),layer:'logic'});
+  try{burst(px,py,36,['#7cf06a','#d8ffd0','#2ef2ff','#ffffff']);}catch(_){}
+  /* reveal along the row and column, rippling out from the green X */
+  const cells=[];for(let k=0;k<n;k++){if(k!==c)cells.push(r*n+k);if(k!==r)cells.push(k*n+c);}
+  cells.sort((a,b)=>(Math.abs((a/n|0)-r)+Math.abs(a%n-c))-(Math.abs((b/n|0)-r)+Math.abs(b%n-c)));
+  cells.forEach((j,q)=>setTimeout(()=>{try{if(!LG||LG.done||LG.gx!==G)return;const rr=j/n|0,cc=j%n;
+    if(LG.sol[rr]===cc){if(LG.st[j]!==2){LG.st[j]=0;placePiece(j);}}
+    else{if(LG.st[j]===0){LG.st[j]=1;LG.anim[j]={t0:performance.now(),type:'x'};}if(LG.st[j]===1&&!(LG.bad&&LG.bad.has(j)))LG.gxs.add(j);}
+    try{sfx.mark&&sfx.mark();}catch(_){}frame.force=performance.now();}catch(e){}},420+q*55));}
+{const _dx=drawX;drawX=function(x,y,cs,a,f){if(f!=='alien')return _dx.apply(this,arguments);const k=cs*0.19*(0.6+0.4*a),pu=0.75+0.25*Math.sin(performance.now()*0.008);
+  ctx.save();ctx.globalAlpha*=a;ctx.lineCap='round';ctx.shadowColor='#5aff6a';ctx.shadowBlur=cs*0.35*pu;ctx.strokeStyle='#5adf4a';ctx.lineWidth=Math.max(3,cs*0.13);
+  ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#e4ffd8';ctx.lineWidth=Math.max(1.2,cs*0.045);ctx.stroke();ctx.restore();};}
+{const _dl=drawLogic;drawLogic=function(t){
+  if(LG&&LG.gx&&!LG.gx.found&&!LG.done&&LG.st[LG.gx.i]===1&&!(LG.bad&&LG.bad.has(LG.gx.i)))osGxFire();
+  /* the row and column buzz while the reveal runs */
+  let sh=0;if(LG&&LG.gxT){const age=performance.now()-LG.gxT;if(age<1500){sh=1;}}
+  _dl.apply(this,arguments);
+  if(sh&&LG&&LG.gx){const age=performance.now()-LG.gxT,n=LG.n,cs=lS/n,{r,c}=LG.gx,a=Math.max(0,1-age/1500),j=Math.sin(age*0.09)*cs*0.05*a;frame.force=performance.now();
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(90,255,106,${0.22*a})`;ctx.fillRect(lX+j,lY+r*cs,lS,cs);ctx.fillRect(lX+c*cs,lY+j,cs,lS);
+    ctx.strokeStyle=`rgba(180,255,170,${0.7*a})`;ctx.lineWidth=2;ctx.strokeRect(lX+j+1,lY+r*cs+1,lS-2,cs-2);ctx.strokeRect(lX+c*cs+1,lY+j+1,cs-2,lS-2);ctx.restore();}};}
+{const _lw=logicWin;logicWin=function(){const had=LG&&LG.gx&&LG.gx.found;const r=_lw.apply(this,arguments);if(had)setTimeout(()=>{try{osGxAlien();}catch(_){}},1300);return r;};}
+/* after the win: the little alien flies across, says "Keep going!" and zooms away */
+function osGxAlien(){const im=osAlienSprites();if(!im||!im.length)return;let v=document.getElementById('osGxA');if(v)v.remove();v=document.createElement('div');v.id='osGxA';
+  v.innerHTML='<style>#osGxA{position:fixed;inset:0;z-index:140;pointer-events:none}#osGxA canvas{position:absolute;left:0;top:0;width:100%;height:100%}</style><canvas></canvas>';document.body.appendChild(v);
+  const cv=v.querySelector('canvas'),dpr=Math.min(2,window.devicePixelRatio||1),Wd=innerWidth,Hd=innerHeight;cv.width=Wd*dpr;cv.height=Hd*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const t0=performance.now(),D=3600,S=Math.min(170,Wd*0.42);try{audio.tone(880,0,0.12,0.06,'sine');audio.tone(1175,0.14,0.14,0.06,'sine');}catch(_){}
+  const loop=now=>{const u=(now-t0)/D;if(u>=1){v.remove();return;}g.clearRect(0,0,Wd,Hd);
+    let x,y;if(u<0.28){const e=1-Math.pow(1-u/0.28,3);x=-S+(Wd*0.5+S)*e;y=Hd*0.3+Math.sin(u*20)*8;}else if(u<0.72){x=Wd*0.5+Math.sin(now*0.004)*10;y=Hd*0.3+Math.sin(now*0.006)*8;}else{const e=Math.pow((u-0.72)/0.28,2);x=Wd*0.5+(Wd+S)*e;y=Hd*0.3-Hd*0.35*e;}
+    g.save();g.shadowColor='rgba(124,240,106,.7)';g.shadowBlur=24;g.drawImage(im[Math.floor(now/110)%im.length],x-S/2,y-S/2,S,S);g.restore();
+    if(u>0.22&&u<0.8){const a=Math.min(1,(u-0.22)/0.06,(0.8-u)/0.06),bx=x,by=y-S*0.62;g.save();g.globalAlpha=a;g.font='800 22px Quicksand,system-ui,sans-serif';const tw=g.measureText('Keep going!').width+30;
+      g.fillStyle='#ffffff';g.strokeStyle='#5adf4a';g.lineWidth=3;g.beginPath();g.roundRect(bx-tw/2,by-24,tw,44,22);g.fill();g.stroke();g.beginPath();g.moveTo(bx-8,by+19);g.lineTo(bx,by+32);g.lineTo(bx+8,by+19);g.fill();
+      g.fillStyle='#14300e';g.textAlign='center';g.textBaseline='middle';g.fillText('Keep going!',bx,by-2);g.restore();}
+    requestAnimationFrame(loop);};requestAnimationFrame(loop);}
+setInterval(()=>{try{if(LG&&LG.gx&&!LG.gx.found&&!LG.done&&LG.st[LG.gx.i]===1&&!(LG.bad&&LG.bad.has(LG.gx.i))){osGxFire();frame.force=performance.now();}if(LG&&LG.gxT&&performance.now()-LG.gxT<1600)frame.force=performance.now();}catch(_){}},150);
+
+/* ---------- space ice: about 1 Other Side puzzle in 12 (never a boss, alien X, stardust, kitty, penguin or neon level)
+   the board freezes in the vacuum. The little alien and Bemo & Moto melt it with rocket fire for 1 obsidian.
+   A hidden fire X on those levels pays +10 obsidian when it is marked ---------- */
+const OS_ICE_ODDS=12,OS_ICE_COST=1,OS_FX_PAY=10;
+{const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{osIceSetup();}catch(e){console.warn('ice',e);}return r;};}
+function osIceSetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.metal||LG.gk||LG.pg||LG.neon||LG.bh)return;const num=(save.solved|0)+1;
+  if((hashStr('ice:'+save.current+':'+num)>>>0)%OS_ICE_ODDS!==0&&!window.__forceIce)return;
+  const n=LG.n,cand=[];for(let i=0;i<n*n;i++){const r=i/n|0,c=i%n;if(LG.sol[r]!==c)cand.push(i);}if(!cand.length)return;
+  LG.ice={on:true,melt:0,fx:{i:cand[(hashStr('fx:'+num)>>>0)%cand.length],found:false}};}
+function osIceCard(){if(document.getElementById('osIce')||!LG||!LG.ice||!LG.ice.on||LG.ice.melt)return;const v=document.createElement('div');v.id='osIce';const have=(save.pearls|0)>=OS_ICE_COST*OSU;
+  v.innerHTML=`<style>#osIce{position:fixed;inset:0;z-index:118;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(18px,env(safe-area-inset-bottom));font-family:Quicksand,system-ui,sans-serif}
+#osIce .c{width:min(340px,90vw);background:linear-gradient(180deg,rgba(28,40,80,.96),rgba(10,14,36,.96));border:2px solid #9ee8ff;border-radius:24px;padding:16px 18px;text-align:center;color:#fff;box-shadow:0 0 30px rgba(158,232,255,.45);animation:iceIn .35s ease}
+@keyframes iceIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}#osIce .k{font-size:11px;letter-spacing:.18em;font-weight:800;color:#9ee8ff}#osIce h3{margin:6px 0;font-size:20px}#osIce p{margin:0 0 12px;font-size:14px;line-height:1.35;color:#dfe8ff}
+#osIce button{border:0;border-radius:999px;padding:12px 24px;font:800 16px Quicksand,system-ui,sans-serif;background:linear-gradient(180deg,#ffb35a,#ff5a2a);color:#2a0a00;box-shadow:0 0 18px rgba(255,120,40,.6)}</style>
+<div class="c"><div class="k">THE BOARD FROZE IN SPACE!</div><h3>Space ice!</h3><p>The vacuum froze the puzzle solid. Bemo, Moto and the little alien can melt it with rocket fire.</p><button>🔥 Melt it · ${have?OS_ICE_COST+' obsidian':'free this time'}</button></div>`;
+  document.body.appendChild(v);v.querySelector('button').onclick=()=>{try{audio.wake();}catch(_){}osIceMelt();};}
+function osIceMelt(){const I=LG&&LG.ice;if(!I||I.melt)return;if((save.pearls|0)>=OS_ICE_COST*OSU){save.pearls=(save.pearls|0)-OS_ICE_COST*OSU;persist();try{updateHud(true);}catch(_){}}
+  I.melt=performance.now();const v=document.getElementById('osIce');if(v)v.querySelector('.c').style.display='none';osAlienSprites();
+  try{OSCR.img=OSCR.img||shipCanvas(0);}catch(_){}
+  try{audio.roar(0,2.2,0.12,120,900);}catch(_){try{audio.tone(110,0,1.8,0.06,'sawtooth');}catch(__){}}
+  setTimeout(()=>{if(LG&&LG.ice===I){I.on=false;}const v=document.getElementById('osIce');if(v)v.remove();try{toast('Melted! Watch for a fire X · +'+OS_FX_PAY+' obsidian',2400);}catch(_){}},3200);}
+setInterval(()=>{try{if(mode==='logic'&&!trans&&LG&&LG.ice&&LG.ice.on&&!LG.ice.melt)osIceCard();else if(document.getElementById('osIce')&&!(mode==='logic'&&LG&&LG.ice&&LG.ice.on)){document.getElementById('osIce').remove();}
+  if(LG&&LG.ice&&LG.ice.fx&&!LG.ice.fx.found&&!LG.done&&LG.st[LG.ice.fx.i]===1&&!(LG.bad&&LG.bad.has(LG.ice.fx.i)))osFxFire();
+  if(LG&&LG.ice&&(LG.ice.on||(LG.fxs&&LG.fxs.size)))frame.force=performance.now();}catch(_){}},150);
+function osFxFire(){const F=LG.ice.fx;F.found=true;LG.fxs=new Set([F.i]);const n=LG.n,r=F.i/n|0,c=F.i%n,cs=lS/n,px=lX+(c+0.5)*cs,py=lY+(r+0.5)*cs;
+  save.pearls=(save.pearls|0)+OS_FX_PAY*OSU;persist();try{updateHud(true);}catch(_){}try{audio.wake();audio.tone(300,0,0.15,0.07,'sawtooth');audio.tone(600,0.08,0.2,0.06,'triangle');}catch(_){}
+  fx.push({type:'text',text:'🔥 Fire X! +'+OS_FX_PAY+' obsidian',x:Math.min(Math.max(px,lX+lS*0.3),lX+lS*0.7),y:py-cs*0.7,t0:performance.now(),dur:2000,size:Math.max(22,cs*0.42),layer:'logic'});try{burst(px,py,30,['#ff3a1a','#ff9a2a','#ffe94d']);}catch(_){}}
+{const _dx=drawX;drawX=function(x,y,cs,a,f){if(f!=='fire')return _dx.apply(this,arguments);const t=performance.now(),k=cs*0.19*(0.6+0.4*a);
+  ctx.save();ctx.globalAlpha*=a;ctx.lineCap='round';ctx.shadowColor='#ff5a1a';ctx.shadowBlur=cs*(0.3+0.1*Math.sin(t*0.02));ctx.strokeStyle='#ff3a1a';ctx.lineWidth=Math.max(3,cs*0.14);
+  ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#ffd24a';ctx.lineWidth=Math.max(1.2,cs*0.05);ctx.stroke();
+  ctx.globalCompositeOperation='lighter';for(let q=0;q<10;q++){const p=((t*0.0016+q/10)%1),s=q%2?1:-1,ox=(q/9-0.5)*k*2,oy=s*((q/9-0.5)*k*2);const fx2=x+ox+Math.sin(t*0.01+q)*cs*0.03,fy=y+oy-p*cs*0.42,rr=cs*0.09*(1-p);
+    const gr=ctx.createRadialGradient(fx2,fy,0,fx2,fy,rr*2);gr.addColorStop(0,`rgba(255,240,140,${0.9*(1-p)})`);gr.addColorStop(0.5,`rgba(255,120,30,${0.6*(1-p)})`);gr.addColorStop(1,'rgba(255,40,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(fx2,fy,rr*2,0,7);ctx.fill();}
+  ctx.restore();};}
+{const _dl=drawLogic;drawLogic=function(t){_dl.apply(this,arguments);const I=LG&&LG.ice;if(!I||!I.on)return;const now=performance.now(),m=I.melt?Math.min(1,(now-I.melt)/3000):0,ice=I.melt?Math.max(0,1-Math.max(0,(now-I.melt-700)/2200)):1,pad=Math.max(6,lS*0.025);
+  if(ice>0){ctx.save();ctx.globalAlpha=ice;rrect(ctx,lX-pad,lY-pad,lS+2*pad,lS+2*pad,pad*2);const gr=ctx.createLinearGradient(lX,lY,lX+lS,lY+lS);gr.addColorStop(0,'rgba(200,240,255,.92)');gr.addColorStop(0.5,'rgba(150,210,255,.85)');gr.addColorStop(1,'rgba(220,250,255,.92)');ctx.fillStyle=gr;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.stroke();ctx.clip();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;let s0=7;const rnd=()=>(s0=(s0*16807)%2147483647)/2147483647;
+    for(let q=0;q<14;q++){let x=lX+rnd()*lS,y=lY+rnd()*lS;ctx.beginPath();ctx.moveTo(x,y);for(let k=0;k<4;k++){x+=(rnd()-0.5)*lS*0.25;y+=(rnd()-0.5)*lS*0.25;ctx.lineTo(x,y);}ctx.stroke();}
+    for(let q=0;q<20;q++){const x=lX+rnd()*lS,y=lY+rnd()*lS,tw=0.5+0.5*Math.sin(now*0.004+q);ctx.fillStyle=`rgba(255,255,255,${0.7*tw})`;ctx.beginPath();ctx.arc(x,y,2+tw*2,0,7);ctx.fill();}
+    ctx.fillStyle='rgba(40,80,140,.75)';ctx.font=`800 ${Math.round(lS*0.075)}px Quicksand,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';if(!I.melt)ctx.fillText('FROZEN',lX+lS/2,lY+lS/2);ctx.restore();}
+  if(I.melt&&m<1){/* the alien and Bemo & Moto fly in and blast fire downward */const fly=m<0.2?1-Math.pow(1-m/0.2,3):m>0.82?1-Math.pow((m-0.82)/0.18,2):1,y0=lY-lS*0.12-(1-fly)*lS*0.6,blast=m>0.18&&m<0.85;
+    const ships=[[lX+lS*0.27,'ship'],[lX+lS*0.73,'alien']];ships.forEach(([x,k],q)=>{const yy=y0+Math.sin(now*0.006+q*2)*6,sz=lS*0.36;
+      if(blast){ctx.save();ctx.globalCompositeOperation='lighter';for(let p=0;p<16;p++){const u=((now*0.003+p/16)%1),fx2=x+Math.sin(p*2.3+now*0.01)*sz*0.12*u,fy=yy+sz*0.18+u*lS*0.75,rr=sz*0.16*(1-u*0.6);
+        const gr=ctx.createRadialGradient(fx2,fy,0,fx2,fy,rr);gr.addColorStop(0,`rgba(255,250,200,${0.85*(1-u)})`);gr.addColorStop(0.4,`rgba(255,150,40,${0.7*(1-u)})`);gr.addColorStop(1,'rgba(255,40,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(fx2,fy,rr,0,7);ctx.fill();}ctx.restore();}
+      if(k==='ship'&&OSCR.img)ctx.drawImage(OSCR.img,x-sz/2,yy-sz*0.35,sz,sz*0.703);else if(k==='alien'&&OS_ALIENIMG&&OS_ALIENIMG.length)ctx.drawImage(OS_ALIENIMG[Math.floor(now/110)%OS_ALIENIMG.length],x-sz/2,yy-sz/2,sz,sz);});}};}
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
