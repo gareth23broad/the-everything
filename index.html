@@ -14010,7 +14010,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798389577';
+const BUILD='1798389814';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -14411,7 +14411,7 @@ function osSmash(){const E=OSE;if(!E||E.busy)return;if(E.beam){const eg=$('oeE'+
   if(cr(3))cr(3).setAttribute('opacity','1');eg.classList.remove('wob');void eg.offsetWidth;eg.classList.add('big');$('oeH').textContent='…!';$('oeP').textContent='';
   try{[0,150,300,450,600].forEach((d,i)=>audio.tone(300+i*120,d/1000,0.09,0.03,'sine'));}catch(_){}
   const shot=osCritShot(E.id,q);
-  setTimeout(()=>{const f=document.querySelector('#osEggV .flash');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=0;});osBurst(46,x,y,true);try{sfx.tada&&sfx.tada();}catch(_){}
+  setTimeout(()=>{osBurst(46,x,y,true);try{sfx.tada&&sfx.tada();}catch(_){}
     save.keeps=save.keeps||{};const ow=(save.keeps[E.id]=save.keeps[E.id]||[]);if(!ow.includes(q)){ow.push(q);persist();}
     E.won=true;E.busy=false;$('osEggV').classList.add('won');$('oeC').src=shot;$('oeK').textContent='NEW CRITTER';$('oeH').textContent=KEEPS[E.id][q].name;const more=osNextEgg(E.id)>=0,left=(KEEPS[E.id]||[]).length-keepsOwned(E.id).length;
     $('oeP').textContent=more?(left===1?'Hatched! One more egg to go':'Hatched! '+left+' more eggs to go'):'All hatched! They’ll live on '+WMAP[E.id].name;$('oeS').textContent=more?'Next egg ›':'Take them home';$('oeX').textContent=more?'Later':'';$('oeX').style.display=more?'':'none';},900);}
