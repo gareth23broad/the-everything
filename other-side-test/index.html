@@ -14485,7 +14485,7 @@ function osShipGem(r,rad){const c=document.createElement('canvas');c.width=512;c
   const sh=new THREE.Mesh(r.shG,r.shM);sh.scale.setScalar(rad*1.4);sh.position.set(rad*0.25,-rad*0.9,-rad*3);g.add(sh);g.userData={m,sh,rays,glow,ship:1,paint};r.sc.add(g);return g;}
 
 /* ---------- crash landing: about every 30 spins Bemo & Moto crash into the wheel right after it lands; 5 obsidian refuels them ---------- */
-const OSCR={img:null,lt:0};const osFuelCost=id=>{try{const w=WMAP[id||save.current];return 30+4*Math.max(0,(REG(w)||16)-16);}catch(_){return 30;}};const OS_FIX=()=>osFuelCost();
+const OSCR={img:null,lt:0};const osFuelCost=id=>30;const OS_FIX=()=>osFuelCost();
 function osCrashOn(){const o=osSave();return !!(OSM()&&o.crash);}
 function osCrashGeo(){if(OSCR.geo)return OSCR.geo;let s0=7;const rnd=()=>(s0=(s0*16807)%2147483647)/2147483647;const cr=[];const ix=-0.12,iy=0.13;
   const line=(x,y,a,len,w,dp)=>{const pts=[[x,y]];const n=7+rnd()*5|0;for(let i=0;i<n;i++){a+=(rnd()-.5)*0.7;const st=len/n*(0.6+rnd()*0.8);x+=Math.cos(a)*st;y+=Math.sin(a)*st;pts.push([x,y]);}cr.push({pts,w,dp});if(dp<2)for(let i=2;i<pts.length-1;i+=2+(rnd()*2|0))if(rnd()<.6)line(pts[i][0],pts[i][1],a+(rnd()<.5?-1:1)*(0.5+rnd()*0.6),len*0.45,w*0.55,dp+1);};
