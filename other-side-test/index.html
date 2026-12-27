@@ -14977,7 +14977,11 @@ function osTearSpot(){const V=THREE.Vector3,P=r=>UNI.PL[r].grp.getWorldPosition(
 function osTearBear(t,show){if(!show){if(OST.bear)OST.bear.visible=false;return;}
   if(!OST.bear){try{const T=THREE,b=UNI.sbear.clone(true);b.traverse(o=>o.visible=true);b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.setScalar(1);const bb=new T.Box3().setFromObject(b),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());b.position.sub(c);const w=new T.Group();w.add(b);w.userData.h=Math.max(sz.x,sz.y,sz.z)||1;UNI.PL[19].grp.add(w);OST.bear=w;}catch(e){return;}}
   const A=UNI.PL[19].grp,sp=osTearSpot(),ws=A.getWorldScale(new THREE.Vector3()).x||1,s=t*0.001;
-  const r=sp.rOut*0.96+Math.sin(s*0.21)*(sp.rOut-sp.rIn)*0.05,pos=new THREE.Vector3(Math.cos(sp.am)*r,6+Math.sin(s*0.9)*1.6,Math.sin(sp.am)*r);
+  const r=sp.rOut*0.96+Math.sin(s*0.21)*(sp.rOut-sp.rIn)*0.05,y=6+Math.sin(s*0.9)*1.6,P=a=>new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r);
+  /* always on screen: stay in the gap when it is in view, otherwise slide round the outer ring to the nearest spot that is */
+  const PS=OS_RS.map(r=>UNI.toScr(UNI.PL[r].grp.getWorldPosition(new THREE.Vector3()))).filter(c=>c.z<1);const ok=a=>{const c=UNI.toScr(P(a));if(!(c.z<1&&c.x>innerWidth*0.12&&c.x<innerWidth*0.88&&c.y>innerHeight*0.22&&c.y<innerHeight*0.82))return false;for(const q of PS)if(Math.hypot(q.x-c.x,(q.y+30)-c.y)<85)return false;return true;};
+  let tgt=sp.am;if(!ok(sp.am)){let best=null;for(let k=1;k<=36;k++){for(const sg of[1,-1]){const a=sp.am+sg*k*Math.PI/36;if(ok(a)){best=a;break;}}if(best!==null)break;}if(best!==null)tgt=best;}
+  if(OST.bearA===undefined||!ok(OST.bearA))OST.bearA=tgt;let d=tgt-OST.bearA;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;OST.bearA+=d*0.06;const pos=P(OST.bearA);
   OST.bear.position.copy(A.worldToLocal(pos));const want=14/OST.bear.userData.h/ws;OST.bear.scale.setScalar(want);
   OST.bear.rotation.set(Math.sin(s*0.7)*0.25,s*0.35,Math.sin(s*0.5)*0.3);OST.bear.visible=true;}
 
