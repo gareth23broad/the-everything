@@ -14010,7 +14010,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798389814';
+const BUILD='1798392300';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
@@ -14404,7 +14404,7 @@ function osBurst(n,x,y,big){const E=OSE;if(!E)return;for(let i=0;i<n;i++){const 
     E.raf=E.parts.length?requestAnimationFrame(st):0;};E.raf=requestAnimationFrame(st);}}
 function osSmash(){const E=OSE;if(!E||E.busy)return;if(E.beam){const eg=$('oeE'+E.k);if(eg&&eg.animate)eg.animate([{translate:'0 0'},{translate:'-6px 4px'},{translate:'6px 4px'},{translate:'0 0'}],{duration:260,composite:'add'});return;}if(E.lockT&&performance.now()<E.lockT)return;if(!E.won&&E.hits===0&&osBeamDue()){osBeamStart();return;}if(E.won){const nx=osNextEgg(E.id);if(nx>=0)osOpenEgg(E.id);else{$('osEggV').classList.remove('on');OSE=null;osEggDone(E.id);}return;}const K=E.K,q=E.k;const _o=osSave(),_free=(_o.freeSm|0)>0;if(!_free&&(save.pearls|0)<K.c*OSU){toast('Not enough obsidian · solve a puzzle to earn more',2400);return;}
   E.busy=true;if(_free){_o.freeSm=(_o.freeSm|0)-1;}else save.pearls=(save.pearls|0)-K.c*OSU;persist();try{updateHud(true);}catch(_){}E.hits++;const hb=document.querySelectorAll('#oeH'+q+' i');if(hb[E.hits-1])hb[E.hits-1].classList.add('d');
-  const eg=$('oeE'+q),r=eg.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;try{audio.tone(180,0,0.25,0.06,'triangle');audio.tone(900,0.02,0.12,0.02,'square');}catch(_){}try{navigator.vibrate&&navigator.vibrate(30);}catch(_){}
+  const eg=$('oeE'+q),r=eg.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;try{audio.tone(180,0,0.25,0.06,'triangle');audio.tone(900,0.02,0.12,0.02,'square');}catch(_){}osHaptic(E.hits>=K.n?[25,45,35]:25);
   const cr=n=>eg.querySelector('.oc'+n);
   if(E.hits<K.n){eg.classList.remove('wob');void eg.offsetWidth;eg.classList.add('wob');const c=cr(Math.min(3,E.hits));if(c)c.setAttribute('opacity','1');osBurst(14,x,y-20,false);
     $('oeH').textContent=E.hits===1?'It’s cracking…':'Almost there…';$('oeP').textContent=K.n-E.hits===1?'One more hit!':(K.n-E.hits)+' more hits';setTimeout(()=>E.busy=false,450);return;}
@@ -14792,6 +14792,10 @@ function osSpacePengWin(px,py,csz){save.pearls=(save.pearls|0)+OS_PENG*OSU;persi
 
 /* battery: when the phone's been left alone, the Other Side's looping decorations rest too (they wake on the next touch) */
 (function(){const st=document.createElement('style');st.textContent='body.zz #bossBg *,body.zz #bossFloor *,body.zz .osEgg,body.zz .osPerchC,body.zz #osDb .tm.low{animation-play-state:paused!important}';document.head.appendChild(st);})();
+
+/* a light buzz. Android uses vibrate; iPhone Safari has no vibrate, so tap a hidden iOS switch, which gives a small haptic tick on iOS 18+ */
+let OS_HAP=null;function osHaptic(p){try{if(navigator.vibrate){navigator.vibrate(p);return;}}catch(_){}try{if(!OS_HAP){const l=document.createElement('label');l.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.body.appendChild(l);OS_HAP=l;}
+  OS_HAP.click();if(Array.isArray(p)&&p.length>2)setTimeout(()=>{try{OS_HAP.click();}catch(_){}},p[0]+p[1]);}catch(_){}}
 
 /* ===================== THE OTHER SIDE · the tear =====================
    Finishing New Orleans rips a thin tear in reality between New Orleans and Arcade Night. It pulls in Moto, Bemo
