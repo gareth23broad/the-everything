@@ -14977,7 +14977,7 @@ function osTearSpot(){const V=THREE.Vector3,P=r=>UNI.PL[r].grp.getWorldPosition(
 function osTearBear(t,show){if(!show){if(OST.bear)OST.bear.visible=false;return;}
   if(!OST.bear){try{const T=THREE,b=UNI.sbear.clone(true);b.traverse(o=>o.visible=true);b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.setScalar(1);const bb=new T.Box3().setFromObject(b),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());b.position.sub(c);const w=new T.Group();w.add(b);w.userData.h=Math.max(sz.x,sz.y,sz.z)||1;UNI.PL[19].grp.add(w);OST.bear=w;}catch(e){return;}}
   const A=UNI.PL[19].grp,sp=osTearSpot(),ws=A.getWorldScale(new THREE.Vector3()).x||1,s=t*0.001;
-  const r=sp.rm+Math.sin(s*0.21)*(sp.rOut-sp.rIn)*0.22,pos=new THREE.Vector3(Math.cos(sp.am)*r,6+Math.sin(s*0.9)*1.6,Math.sin(sp.am)*r);
+  const r=sp.rOut*0.96+Math.sin(s*0.21)*(sp.rOut-sp.rIn)*0.05,pos=new THREE.Vector3(Math.cos(sp.am)*r,6+Math.sin(s*0.9)*1.6,Math.sin(sp.am)*r);
   OST.bear.position.copy(A.worldToLocal(pos));const want=14/OST.bear.userData.h/ws;OST.bear.scale.setScalar(want);
   OST.bear.rotation.set(Math.sin(s*0.7)*0.25,s*0.35,Math.sin(s*0.5)*0.3);OST.bear.visible=true;}
 
