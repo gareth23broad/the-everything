@@ -11506,7 +11506,7 @@ function drawLogic(t){
     if(a&&a.type==='wrong'&&age<750){const p=Math.max(0,age)/750;
       ctx.save();ctx.globalAlpha=Math.min(1,p*1.6);drawX(x,y,cs,1,true);ctx.restore();
       ctx.save();ctx.globalAlpha=1-p;ctx.translate(x,y);ctx.rotate(Math.sin(age*0.04)*0.35*(1-p));if(kind!=='catface'&&kind!=='alien')drawToken(0,0,cs*0.4);paintPiece(ctx,kind,0,0,cs*0.3,{smile:0,blink:0.5});ctx.restore();continue;}
-    if(s===1){if(age<0)continue;drawX(x,y,cs,Math.min(1,age/160),LG.bad&&LG.bad.has(i)?true:LG.gxs&&LG.gxs.has(i)?'alien':LG.fxs&&LG.fxs.has(i)?'fire':LG.hx&&LG.hx.has(i)?'hint':false);}
+    if(s===1){if(age<0)continue;drawX(x,y,cs,Math.min(1,age/160),LG.bad&&LG.bad.has(i)?true:LG.gxs&&LG.gxs.has(i)?'alien':LG.fxs&&LG.fxs.has(i)?'fire':LG.hys&&LG.hys.has(i)?(LG.hyS?'honey2':'honey'):LG.hx&&LG.hx.has(i)?'hint':false);}
     else if(s===2){let sc=1,oy=0,rot=0;const pop=a&&a.type==='pop'&&age>=0&&age<1100;
       if(a&&a.type==='pop'&&age<0)continue;
       if(pop){const e=Math.min(1,age/620);sc=e<1?1-Math.pow(2,-9*e)*Math.cos(e*Math.PI*3.2)*1.05:1;sc=Math.max(0.02,sc);rot=(1-Math.min(1,age/520))*-0.9*Math.cos(age*0.012);oy=-Math.sin(Math.min(1,age/520)*Math.PI)*cs*0.16;
@@ -15150,6 +15150,38 @@ body.zz #streak.blue svg.on{animation-play-state:paused}`;document.head.appendCh
   if(s4){const was=s4.classList.contains('on');s4.classList.toggle('on',blue);if(fx==='up'&&blue&&!was){s4.classList.add('pop');setTimeout(()=>s4.classList.remove('pop'),460);try{audio.tone(880,0,0.12,0.06,'sine');audio.tone(1320,0.1,0.18,0.05,'sine');}catch(_){}}}
   el.classList.toggle('blue',blue);const b=el.querySelector('.skb');if(b&&os){const t=blue?'+60% OBSIDIAN':'+50% OBSIDIAN';if(b.textContent!==t)b.textContent=t;}}catch(_){}};}
 setTimeout(()=>{try{updStreak();}catch(_){}},500);
+
+/* ---------- honey X: about 1 Other Side puzzle in 14 (never with a boss, alien X, ice, egg or other special) hides a honey X.
+   Marking it makes a dripping honey X; Space Bear rushes in, steals the honey and leaves a plain honey X. +5 obsidian ---------- */
+const OS_HY_ODDS=14,OS_HY_PAY=5;
+{const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{osHySetup();}catch(e){console.warn('honey',e);}return r;};}
+function osHySetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.ice||LG.egx||LG.metal||LG.gk||LG.pg||LG.neon||LG.bh)return;const num=(save.solved|0)+1;
+  if((hashStr('hy:'+save.current+':'+num)>>>0)%OS_HY_ODDS!==0&&!window.__forceHy)return;
+  const n=LG.n,cand=[];for(let i=0;i<n*n;i++){const r=i/n|0,c=i%n;if(LG.sol[r]!==c)cand.push(i);}if(!cand.length)return;LG.hy={i:cand[(hashStr('hyc:'+num)>>>0)%cand.length],found:false,stolen:false};}
+function osHyFire(){const H=LG.hy;H.found=true;H.t=performance.now();LG.hys=new Set([H.i]);try{audio.wake();audio.tone(392,0,0.14,0.06,'triangle');audio.tone(523,0.12,0.18,0.05,'triangle');}catch(_){}
+  setTimeout(()=>{try{osHyBear(H);}catch(e){H.stolen=true;}},700);}
+function osHyBear(H){const n=LG.n,cs=lS/n,r=H.i/n|0,c=H.i%n,tx=lX+(c+0.5)*cs,ty=lY+(r+0.5)*cs+(typeof lsh!=='undefined'?0:0);let src=null;try{src=osBearImg();}catch(_){}
+  const v=document.createElement('div');v.id='osHyB';v.style.cssText='position:fixed;inset:0;z-index:139;pointer-events:none';const cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';v.appendChild(cv);document.body.appendChild(v);
+  const dpr=Math.min(2,devicePixelRatio||1),Wd=innerWidth,Hd=innerHeight;cv.width=Wd*dpr;cv.height=Hd*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  /* the board canvas is in the same CSS pixels as the page, so the cell centre lines up */const im=new Image();if(src)im.src=src;const S=Math.max(90,cs*2.2),fromL=c>=n/2,sx=fromL?-S:Wd+S,t0=performance.now(),D=2600;
+  try{audio.swish&&audio.swish(0.5,0.06,300,1200);}catch(_){}
+  const loop=now=>{const u=(now-t0)/D;if(u>=1||!LG||LG.hy!==H){v.remove();if(LG&&LG.hy===H&&!H.stolen)osHySteal(H);return;}g.clearRect(0,0,Wd,Hd);let x,y,hold=false;
+    if(u<0.32){const e=1-Math.pow(1-u/0.32,3);x=sx+(tx-sx)*e;y=ty-S*0.55+Math.sin(u*30)*6;}else if(u<0.58){x=tx+Math.sin(now*0.03)*4;y=ty-S*0.5;hold=true;if(!H.stolen&&u>0.42)osHySteal(H);}else{const e=Math.pow((u-0.58)/0.42,2);x=tx+(fromL?Wd+S-tx:-S-tx)*e;y=ty-S*0.5-Hd*0.25*e;}
+    g.save();g.translate(x,y);if(!fromL)g.scale(-1,1);g.rotate(hold?Math.sin(now*0.02)*0.08:0.12);if(im.complete&&im.naturalWidth)g.drawImage(im,-S/2,-S/2,S,S);else{g.fillStyle='#e8e4f0';g.beginPath();g.arc(0,0,S*0.3,0,7);g.fill();}g.restore();
+    if(H.stolen&&u>=0.42){/* a little honey pot in his paws */g.save();g.translate(x+(fromL?S*0.18:-S*0.18),y+S*0.22);g.fillStyle='#ffb020';g.beginPath();g.ellipse(0,0,S*0.11,S*0.1,0,0,7);g.fill();g.fillStyle='#ffd66a';g.beginPath();g.ellipse(0,-S*0.07,S*0.09,S*0.03,0,0,7);g.fill();g.restore();}
+    requestAnimationFrame(loop);};requestAnimationFrame(loop);}
+function osHySteal(H){if(H.stolen)return;H.stolen=true;LG.hyS=true;save.pearls=(save.pearls|0)+OS_HY_PAY*OSU;persist();try{updateHud(true);}catch(_){}
+  const n=LG.n,cs=lS/n,r=H.i/n|0,c=H.i%n,px=lX+(c+0.5)*cs,py=lY+(r+0.5)*cs;try{audio.tone(660,0,0.1,0.06,'sine');audio.tone(880,0.08,0.12,0.05,'sine');}catch(_){}
+  fx.push({type:'text',text:'🍯 Honey stolen! +'+OS_HY_PAY+' obsidian',x:Math.min(Math.max(px,lX+lS*0.32),lX+lS*0.68),y:py+cs*0.9,t0:performance.now(),dur:2200,size:Math.max(18,cs*0.34),layer:'logic'});}
+setInterval(()=>{try{if(LG&&LG.hy&&!LG.hy.found&&!LG.done&&LG.st[LG.hy.i]===1&&!(LG.bad&&LG.bad.has(LG.hy.i)))osHyFire();if(LG&&LG.hy&&LG.hy.found&&mode==='logic'&&performance.now()-LG.hy.t<4000)frame.force=performance.now();}catch(_){}},150);
+{const _dx=drawX;drawX=function(x,y,cs,a,f){if(f!=='honey'&&f!=='honey2')return _dx.apply(this,arguments);const t=performance.now(),k=cs*0.19*(0.6+0.4*a),live=f==='honey';
+  ctx.save();ctx.globalAlpha*=a;ctx.lineCap='round';ctx.shadowColor=live?'rgba(255,190,40,.9)':'rgba(160,100,10,.4)';ctx.shadowBlur=live?cs*0.25:cs*0.06;ctx.strokeStyle=live?'#ffb020':'#d89a2a';ctx.lineWidth=Math.max(3,cs*0.14);
+  ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle=live?'#ffe28a':'#f0c060';ctx.lineWidth=Math.max(1.2,cs*0.045);ctx.stroke();
+  if(live){/* drips run down off the four ends */ctx.fillStyle='#ffb020';for(let q=0;q<4;q++){const ex=x+(q%2?k:-k),ey=y+(q<2?k:-k)*0.2+k*0.8,ph=((t*0.0011+q*0.27)%1),len=cs*0.22*ph;
+      ctx.beginPath();ctx.moveTo(ex-cs*0.03,ey);ctx.lineTo(ex+cs*0.03,ey);ctx.lineTo(ex+cs*0.02,ey+len);ctx.arc(ex,ey+len,cs*0.035,0,Math.PI);ctx.closePath();ctx.fill();
+      if(ph>0.85){ctx.globalAlpha*=1-(ph-0.85)/0.15;ctx.beginPath();ctx.arc(ex,ey+len+cs*0.08*(ph-0.85)/0.15*3,cs*0.03,0,7);ctx.fill();ctx.globalAlpha=a;}}
+    ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(x-k*0.5,y-k*0.6,cs*0.03,cs*0.015,0.8,0,7);ctx.fill();}
+  ctx.restore();};}
 
 /* ===== Other Side boss puzzles: Space Bear · Black Cat · Warp Drive · Meteor Shower (same 11×11 boss, same +1,000 = +50 obsidian) ===== */
 const OS_BOSS={sbear:{tag:'🐻 BOSS PUZZLE · SPACE BEAR',lvl:'Boss puzzle · Space Bear',toast:'🐻 Boss puzzle! Space Bear · +50 obsidian'},bcat:{tag:'🐈‍⬛ BOSS PUZZLE · BLACK CAT',lvl:'Boss puzzle · Black Cat',toast:'🐈‍⬛ Boss puzzle! The Black Cat · +50 obsidian'},
