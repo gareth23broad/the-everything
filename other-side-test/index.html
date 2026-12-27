@@ -16036,7 +16036,13 @@ setInterval(()=>{if(!document.body.classList.contains('bos-bcat'))return;const t
 let OS_ALNURL=null;function osAlienURLs(){if(OS_ALNURL&&OS_ALNURL.length)return OS_ALNURL;try{const im=osAlienSprites();OS_ALNURL=(im||[]).map(c=>c.toDataURL('image/png'));}catch(e){OS_ALNURL=[];}return OS_ALNURL.length?OS_ALNURL:[''];}
 
 /* ---------- the Other Side finale: every wormhole built → a huge success banner, and the OS universe map freezes in silver ---------- */
-function osAllBuilt(){try{return OS_RS.every(r=>{const p=regionProgress(r);return p.n>0&&p.done>=p.n;});}catch(_){return false;}}
+function osAllBuilt(){try{
+  const built=OS_RS.every(r=>{const p=regionProgress(r);return p.n>0&&p.done>=p.n;});if(!built)return false;
+  /* every egg cracked: all 3 critters on every icon and mega cat in all 16 wormholes */
+  const eggs=WORLDS.filter(w=>WMAP_OS[w.id]&&OS_RS.includes(REG(w))).every(w=>keepsOwned(w.id).length>=3);if(!eggs)return false;
+  /* every salvage dig finished: all 320 faces (16 pages of 20) */
+  const n=OS_RS.length*20,dug=new Set((osSave().digWin||[]).filter(i=>i>=0&&i<n)).size;return dug>=n;
+}catch(_){return false;}}
 function osFinaleBanner(){if(document.getElementById('osFin'))return;const st=document.createElement('style');st.textContent=`
 #osFin{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 45%,rgba(230,236,248,.97),rgba(120,130,150,.97) 60%,rgba(30,32,44,.98));opacity:0;transition:opacity .9s;font-family:ui-rounded,system-ui,sans-serif;overflow:hidden;cursor:pointer;text-align:center;padding:24px}
 #osFin.on{opacity:1}#osFin .t1{font-size:15px;letter-spacing:.35em;font-weight:800;color:#3a3f52;margin-bottom:10px}
@@ -16044,7 +16050,7 @@ function osFinaleBanner(){if(document.getElementById('osFin'))return;const st=do
 #osFin .t3{margin-top:18px;font-size:17px;font-weight:700;color:#23263a;max-width:440px}#osFin .t4{margin-top:26px;font-size:13px;font-weight:800;color:#3a3f52;opacity:.75}
 #osFin i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;background:linear-gradient(#fff,#a8b0c0);animation:osFinF linear forwards}
 @keyframes osFinSh{to{background-position:-250% 0}}@keyframes osFinF{to{transform:translateY(115vh) rotate(720deg)}}`;document.head.appendChild(st);
-  const d=document.createElement('div');d.id='osFin';d.innerHTML='<div class="t1">ALL 16 WORMHOLES BUILT</div><div class="t2">THE OTHER SIDE<br>IS COMPLETE</div><div class="t3">Moto &amp; Bemo did it. The whole universe freezes in sil&#8288;ver to mark the moment — and the puzzles keep coming whenever you want one.</div><div class="t4">TAP TO CONTINUE</div>';document.body.appendChild(d);
+  const d=document.createElement('div');d.id='osFin';d.innerHTML='<div class="t1">EVERY ICON · EVERY EGG · EVERY DIG</div><div class="t2">THE OTHER SIDE<br>IS COMPLETE</div><div class="t3">Moto &amp; Bemo did it. The whole universe freezes in sil&#8288;ver to mark the moment — and the puzzles keep coming whenever you want one.</div><div class="t4">TAP TO CONTINUE</div>';document.body.appendChild(d);
   for(let k=0;k<70;k++){const c=document.createElement('i');c.style.left=(Math.random()*100)+'%';c.style.animationDuration=(2.5+Math.random()*3.5)+'s';c.style.animationDelay=(Math.random()*2.5)+'s';c.style.transform='rotate('+(Math.random()*360)+'deg)';d.appendChild(c);}
   requestAnimationFrame(()=>d.classList.add('on'));try{sfx.win&&sfx.win();}catch(_){}try{osHaptic&&osHaptic();}catch(_){}
   const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),900);};d.addEventListener('click',close);setTimeout(close,12000);}
