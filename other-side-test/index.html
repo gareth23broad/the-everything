@@ -12248,7 +12248,7 @@ function drawLogic(t){
     if(a&&a.type==='wrong'&&age<750){const p=Math.max(0,age)/750;
       ctx.save();ctx.globalAlpha=Math.min(1,p*1.6);drawX(x,y,cs,1,true);ctx.restore();
       ctx.save();ctx.globalAlpha=1-p;ctx.translate(x,y);ctx.rotate(Math.sin(age*0.04)*0.35*(1-p));if(kind!=='catface'&&kind!=='alien')drawToken(0,0,cs*0.4);paintPiece(ctx,kind,0,0,cs*0.3,{smile:0,blink:0.5});ctx.restore();continue;}
-    if(s===1){if(age<0)continue;drawX(x,y,cs,Math.min(1,age/160),LG.bad&&LG.bad.has(i)?true:LG.gxs&&LG.gxs.has(i)?'alien':LG.fxs&&LG.fxs.has(i)?'fire':LG.hys&&LG.hys.has(i)?(LG.hyS?'honey2':'honey'):LG.hx&&LG.hx.has(i)?'hint':false);}
+    if(s===1){if(age<0)continue;drawX(x,y,cs,Math.min(1,age/160),LG.bad&&LG.bad.has(i)?true:LG.gxs&&LG.gxs.has(i)?'alien':LG.cxs&&LG.cxs.has(i)?'cosmic':LG.fxs&&LG.fxs.has(i)?'fire':LG.hys&&LG.hys.has(i)?(LG.hyS?'honey2':'honey'):LG.hx&&LG.hx.has(i)?'hint':false);}
     else if(s===2){let sc=1,oy=0,rot=0;const pop=a&&a.type==='pop'&&age>=0&&age<1100;
       if(a&&a.type==='pop'&&age<0)continue;
       if(pop){const e=Math.min(1,age/620);sc=e<1?1-Math.pow(2,-9*e)*Math.cos(e*Math.PI*3.2)*1.05:1;sc=Math.max(0.02,sc);rot=(1-Math.min(1,age/520))*-0.9*Math.cos(age*0.012);oy=-Math.sin(Math.min(1,age/520)*Math.PI)*cs*0.16;
@@ -16035,16 +16035,73 @@ setInterval(()=>{if(!document.body.classList.contains('bos-bcat'))return;const t
 /* the friendly alien, as pictures for the Alien Invasion boss */
 let OS_ALNURL=null;function osAlienURLs(){if(OS_ALNURL&&OS_ALNURL.length)return OS_ALNURL;try{const im=osAlienSprites();OS_ALNURL=(im||[]).map(c=>c.toDataURL('image/png'));}catch(e){OS_ALNURL=[];}return OS_ALNURL.length?OS_ALNURL:[''];}
 
+/* ---------- cosmic X: about 1 Other Side puzzle in 16 hides an animated cosmic X. Marking it pays +10 obsidian
+   and the 8 squares around it are revealed: cats drop in, and the empty ones turn into cosmic X's too ---------- */
+const OS_CX_ODDS=16,OS_CX_PAY=10;
+{const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{osCxSetup();}catch(e){console.warn('cosmic',e);}return r;};}
+function osCxSetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.ice||LG.egx||LG.hy||LG.pg||LG.neon)return;const num=(save.solved|0)+1;
+  if((hashStr('cx:'+save.current+':'+num)>>>0)%OS_CX_ODDS!==0&&!window.__forceCx&&!osPityDue('cx',num))return;
+  const n=LG.n,cand=[];for(let i=0;i<n*n;i++){const r=i/n|0,c=i%n;if(LG.sol[r]!==c)cand.push(i);}if(!cand.length)return;LG.cx={i:cand[(hashStr('cxc:'+num)>>>0)%cand.length],found:false};}
+function osCxFire(){const C=LG.cx;if(!C||C.found)return;C.found=true;const n=LG.n,i=C.i,r=i/n|0,c=i%n,t=performance.now();C.t=t;LG.cxs=LG.cxs||new Set();LG.cxs.add(i);
+  try{osHaptic&&osHaptic();}catch(_){}try{audio.wake();audio.tone(523,0,0.16,0.06,'sine');audio.tone(784,0.1,0.18,0.06,'sine');audio.tone(1047,0.22,0.22,0.05,'triangle');}catch(_){}
+  save.pearls=(save.pearls|0)+OS_CX_PAY*OSU;persist();try{updateHud(true);}catch(_){}
+  const cs=lS/n,px=lX+(c+0.5)*cs,py=lY+(r+0.5)*cs;fx.push({type:'text',text:'🌌 Cosmic X! +'+OS_CX_PAY+' obsidian',x:Math.min(Math.max(px,lX+lS*0.3),lX+lS*0.7),y:py-cs*0.8,t0:t,dur:2200,size:Math.max(20,cs*0.4),layer:'logic'});
+  try{burst(px,py,32,['#b06aff','#ff7ce0','#7df3ff','#ffffff']);}catch(_){}
+  const cells=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr>=0&&cc>=0&&rr<n&&cc<n)cells.push(rr*n+cc);}
+  cells.forEach((j,q)=>setTimeout(()=>{try{if(!LG||LG.done||LG.cx!==C)return;const rr=j/n|0,cc=j%n;
+    if(LG.sol[rr]===cc){if(LG.st[j]!==2){LG.st[j]=0;placePiece(j);}}
+    else{if(LG.st[j]===0){LG.st[j]=1;LG.anim[j]={t0:performance.now(),type:'x'};}if(LG.st[j]===1&&!(LG.bad&&LG.bad.has(j)))LG.cxs.add(j);}
+    try{sfx.mark&&sfx.mark();}catch(_){}frame.force=performance.now();}catch(e){}},380+q*70));}
+setInterval(()=>{try{if(LG&&LG.cx&&!LG.cx.found&&!LG.done&&LG.st[LG.cx.i]===1&&!(LG.bad&&LG.bad.has(LG.cx.i)))osCxFire();if(mode==='logic'&&LG&&LG.cxs&&LG.cxs.size)frame.force=performance.now();}catch(_){}},150);
+{const _dx=drawX;drawX=function(x,y,cs,a,f){if(f!=='cosmic')return _dx.apply(this,arguments);const t=performance.now(),k=cs*0.19*(0.6+0.4*a),ph=t*0.0015+(x+y)*0.01;
+  ctx.save();ctx.globalAlpha*=a;ctx.lineCap='round';
+  /* a soft nebula behind it */const gr=ctx.createRadialGradient(x,y,0,x,y,cs*0.42);gr.addColorStop(0,'rgba(176,106,255,.35)');gr.addColorStop(0.6,'rgba(255,124,224,.12)');gr.addColorStop(1,'rgba(125,243,255,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,cs*0.42,0,7);ctx.fill();
+  const g=ctx.createLinearGradient(x-k*Math.cos(ph),y-k*Math.sin(ph),x+k*Math.cos(ph),y+k*Math.sin(ph));g.addColorStop(0,'#7df3ff');g.addColorStop(0.5,'#b06aff');g.addColorStop(1,'#ff7ce0');
+  ctx.shadowColor='#b06aff';ctx.shadowBlur=cs*(0.22+0.1*Math.sin(t*0.006));ctx.strokeStyle=g;ctx.lineWidth=Math.max(3,cs*0.13);
+  ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1.1,cs*0.035);ctx.stroke();
+  /* orbiting sparkles */ctx.fillStyle='#ffffff';for(let q=0;q<3;q++){const an=ph*1.6+q*2.094,rr=cs*0.3,sx=x+Math.cos(an)*rr,sy=y+Math.sin(an)*rr*0.6,s=cs*(0.022+0.012*Math.sin(t*0.01+q));ctx.beginPath();ctx.moveTo(sx,sy-s*2);ctx.lineTo(sx+s*0.6,sy);ctx.lineTo(sx,sy+s*2);ctx.lineTo(sx-s*0.6,sy);ctx.closePath();ctx.fill();}
+  ctx.restore();};}
+
+/* ---------- Bemo & Moto X: about 1 Other Side puzzle in 15 hides a plain white X. Marking it summons Bemo & Moto's ship,
+   which tractor-beams 7 obsidian out of the square for the player ---------- */
+const OS_MB_ODDS=15,OS_MB_PAY=7;
+{const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{osMbSetup();}catch(e){console.warn('mbx',e);}return r;};}
+function osMbSetup(){if(!LG||!OSM()||LG.race||LG.boss||window.OSBHP||LG.gx||LG.ice||LG.egx||LG.hy||LG.cx||LG.pg||LG.neon)return;const num=(save.solved|0)+1;
+  if((hashStr('mb:'+save.current+':'+num)>>>0)%OS_MB_ODDS!==0&&!window.__forceMb&&!osPityDue('mb',num))return;
+  const n=LG.n,cand=[];for(let i=0;i<n*n;i++){const r=i/n|0,c=i%n;if(LG.sol[r]!==c)cand.push(i);}if(!cand.length)return;LG.mb={i:cand[(hashStr('mbc:'+num)>>>0)%cand.length],found:false,paid:false};}
+function osMbFire(){const M=LG.mb;if(!M||M.found)return;M.found=true;try{audio.wake();audio.tone(330,0,0.12,0.05,'triangle');audio.tone(440,0.1,0.14,0.05,'triangle');}catch(_){}setTimeout(()=>{try{osMbShip(M);}catch(e){osMbPay(M);}},350);}
+function osMbShip(M){const n=LG.n,cs=lS/n,r=M.i/n|0,c=M.i%n,tx=lX+(c+0.5)*cs,ty=lY+(r+0.5)*cs;
+  const v=document.createElement('div');v.id='osMbS';v.style.cssText='position:fixed;inset:0;z-index:139;pointer-events:none';const cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';v.appendChild(cv);document.body.appendChild(v);
+  const dpr=Math.min(2,devicePixelRatio||1),Wd=innerWidth,Hd=innerHeight;cv.width=Wd*dpr;cv.height=Hd*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const sw=Math.min(Wd*0.4,170),fromL=c>=n/2,sx0=fromL?-sw:Wd+sw,hy=Math.max(sw*0.4,ty-cs*1.6-sw*0.35),t0=performance.now(),D=3400;let img=null,imT=0;const gems=[];
+  try{audio.swish&&audio.swish(0.5,0.06,300,1200);}catch(_){}
+  const loop=now=>{const u=(now-t0)/D;if(u>=1||!LG||LG.mb!==M){v.remove();if(LG&&LG.mb===M&&!M.paid)osMbPay(M);return;}g.clearRect(0,0,Wd,Hd);let x,y;
+    if(u<0.25){const e=1-Math.pow(1-u/0.25,3);x=sx0+(tx-sx0)*e;y=hy+Math.sin(now*0.004)*4;}else if(u<0.68){x=tx+Math.sin(now*0.004)*3;y=hy+Math.sin(now*0.004)*4;}else{const e=Math.pow((u-0.68)/0.32,2);x=tx+(fromL?Wd+sw-tx:-sw-tx)*e;y=hy-Hd*0.3*e;}
+    const beam=u>0.27&&u<0.7;if(beam){const bt=Math.min(1,(u-0.27)/0.05)*Math.min(1,(0.7-u)/0.05),ax=x,ay=y+sw*0.22,wd=cs*0.55;g.save();g.globalAlpha=0.6*bt;const bg=g.createLinearGradient(ax,ay,tx,ty);bg.addColorStop(0,'rgba(125,243,255,.95)');bg.addColorStop(1,'rgba(125,243,255,.25)');g.fillStyle=bg;
+      g.beginPath();g.moveTo(ax-8,ay);g.lineTo(ax+8,ay);g.lineTo(tx+wd,ty);g.lineTo(tx-wd,ty);g.closePath();g.fill();
+      for(let k=0;k<4;k++){const f=1-((now*0.0013+k*0.25)%1);g.strokeStyle='rgba(220,255,255,.8)';g.lineWidth=1.5;g.beginPath();g.ellipse(ax+(tx-ax)*f,ay+(ty-ay)*f,8+(wd-8)*f,3+4*f,0,0,7);g.stroke();}g.restore();
+      /* obsidian shards float up the beam */if(gems.length<OS_MB_PAY&&u>0.32+gems.length*0.04)gems.push(now);}
+    gems.forEach(g0=>{const f=Math.min(1,(now-g0)/700);if(f>=1)return;const gx=tx+(x-tx)*f+Math.sin(g0+now*0.01)*4,gy=ty+(y+sw*0.2-ty)*f,s=cs*0.11*(1-f*0.5);g.save();g.translate(gx,gy);g.rotate(now*0.006+g0);g.fillStyle='#5a3a8a';g.strokeStyle='#d8b8ff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-s);g.lineTo(s*0.75,0);g.lineTo(0,s);g.lineTo(-s*0.75,0);g.closePath();g.fill();g.stroke();g.restore();});
+    if(!M.paid&&u>0.6)osMbPay(M);
+    if(!img||now-imT>100){imT=now;try{img=shipCanvas(now);}catch(_){img=null;}}if(img){g.save();g.translate(x,y);if(!fromL)g.scale(-1,1);g.drawImage(img,-sw/2,-sw*0.35,sw,sw*0.703);g.restore();}
+    requestAnimationFrame(loop);};requestAnimationFrame(loop);}
+function osMbPay(M){if(M.paid)return;M.paid=true;save.pearls=(save.pearls|0)+OS_MB_PAY*OSU;persist();try{updateHud(true);}catch(_){}
+  const n=LG.n,cs=lS/n,r=M.i/n|0,c=M.i%n,px=lX+(c+0.5)*cs,py=lY+(r+0.5)*cs;try{audio.tone(660,0,0.1,0.06,'sine');audio.tone(990,0.08,0.12,0.05,'sine');}catch(_){}
+  fx.push({type:'text',text:'🛸 Bemo & Moto beamed up +'+OS_MB_PAY+' obsidian',x:Math.min(Math.max(px,lX+lS*0.34),lX+lS*0.66),y:py+cs*0.9,t0:performance.now(),dur:2400,size:Math.max(17,cs*0.32),layer:'logic'});}
+setInterval(()=>{try{if(LG&&LG.mb&&!LG.mb.found&&!LG.done&&LG.st[LG.mb.i]===1&&!(LG.bad&&LG.bad.has(LG.mb.i)))osMbFire();}catch(_){}},150);
+
 /* ---------- "never too long": if a player goes too many puzzles without frozen ice, honey or a puzzle egg, the next eligible puzzle gets it ---------- */
-const OS_PITY={ice:25,hy:30,egx:40};
+const OS_PITY={ice:25,hy:30,egx:40,cx:35,mb:35};
 function osPityDue(k,num){try{const p=osSave().pity||{};return num-(p[k]|0)>=OS_PITY[k];}catch(_){return false;}}
 {const _nl=newLogic;newLogic=function(race){const r=_nl.apply(this,arguments);try{if(LG&&OSM()&&!LG.race&&!window.OSBHP){const o=osSave(),p=o.pity||(o.pity={}),num=(save.solved|0)+1;let ch=0;
-  if(LG.ice){p.ice=num;ch=1;}if(LG.hy){p.hy=num;ch=1;}if(LG.egx){p.egx=num;ch=1;}if(ch)persist();}}catch(e){console.warn('pity',e);}return r;};}
+  if(LG.ice){p.ice=num;ch=1;}if(LG.hy){p.hy=num;ch=1;}if(LG.egx){p.egx=num;ch=1;}if(LG.cx){p.cx=num;ch=1;}if(LG.mb){p.mb=num;ch=1;}if(ch)persist();}}catch(e){console.warn('pity',e);}return r;};}
 /* black hole puzzles: anything not yet found on layer 1 moves onto layer 2 so it isn't lost */
-{const _l2=osBhLayer2;osBhLayer2=function(){const ice=LG&&LG.ice,hy=LG&&LG.hy,egx=LG&&LG.egx;_l2.apply(this,arguments);try{if(!LG||!LG.bh||LG.bh.stage!==2)return;const n=LG.n,num=(save.solved|0)+1,nonSol=[];for(let i=0;i<n*n;i++){if(LG.sol[(i/n)|0]!==i%n)nonSol.push(i);}
+{const _l2=osBhLayer2;osBhLayer2=function(){const ice=LG&&LG.ice,hy=LG&&LG.hy,egx=LG&&LG.egx,cx=LG&&LG.cx,mb=LG&&LG.mb;_l2.apply(this,arguments);try{if(!LG||!LG.bh||LG.bh.stage!==2)return;const n=LG.n,num=(save.solved|0)+1,nonSol=[];for(let i=0;i<n*n;i++){if(LG.sol[(i/n)|0]!==i%n)nonSol.push(i);}
   if(egx&&!egx.got){const r=(hashStr('egxr2:'+num)>>>0)%n;LG.egx={i:r*n+LG.sol[r],got:false};}
   if(hy&&!hy.found&&nonSol.length){LG.hy={i:nonSol[(hashStr('hyc2:'+num)>>>0)%nonSol.length],found:false,stolen:false};}
   if(ice&&ice.fx&&!ice.fx.found&&nonSol.length){LG.ice={on:false,melt:ice.melt||1,fx:{i:nonSol[(hashStr('fx2:'+num)>>>0)%nonSol.length],found:false}};}
+  if(cx&&!cx.found&&nonSol.length)LG.cx={i:nonSol[(hashStr('cxc2:'+num)>>>0)%nonSol.length],found:false};
+  if(mb&&!mb.found&&nonSol.length)LG.mb={i:nonSol[(hashStr('mbc2:'+num)>>>0)%nonSol.length],found:false,paid:false};
 }catch(e){console.warn('pity bh',e);}};}
 
 /* ---------- the Other Side finale: every wormhole built → a huge success banner, and the OS universe map freezes in silver ---------- */
