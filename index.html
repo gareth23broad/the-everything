@@ -12557,7 +12557,7 @@ function drawPour(t){
   if(PG.anim&&t-PG.anim.t0>=PG.anim.dur){const b_=PG.anim.b;(PG.waveAt=PG.waveAt||{})[b_]=t;finishPour();}
 }
 /* ---------- prize drop (plinko) ---------- */
-const DW=7,DH=8.4,SLOTV=[1,2,3,5,3,2,1],PRIZE_PTS=500,MULTS=[1,2,5,10,20,50,100],BR=0.34,CUP_T=7.15,LIP_T=7.75;
+const DW=7,DH=8.4,SLOTV=[1,2,3,5,3,2,1],PRIZE_PTS=500,MULTS=[1,2,5,10,20,50,100,200],BR=0.34,CUP_T=7.15,LIP_T=7.75;
 const DWORLD=(()=>{const pegs=[],bump=[{x:2.2,y:4.15,r:0.38,f:0},{x:4.8,y:4.15,r:0.38,f:0}];
   for(let r=0;r<5;r++){const y=1.75+r*1.2,odd=(r+1)%2;for(let k=0;k<(odd?6:7);k++){const x=odd?1+k:0.5+k;if(x<0.9||x>6.1||bump.some(b=>Math.hypot(b.x-x,b.y-y)<1.25))continue;pegs.push({x,y,r:0.11});}}
   pegs.push({x:3.5,y:4.15,r:0.11},{x:0.88,y:4.15,r:0.11},{x:6.12,y:4.15,r:0.11});for(let k=1;k<7;k++)pegs.push({x:k,y:CUP_T,r:0.08,div:1});return{pegs,bump,chutes:[1.4,2.8,4.2,5.6]};})();
@@ -12594,7 +12594,7 @@ const dropBusy=()=>{const act=DB.balls.filter(b=>!b.done);return act.length>=2||
 function dropTarget(){const av=keepsAvailable();if(!av.length)return null;const t=save.prizeTarget;if(t&&av.some(a=>a.id===t.id&&a.k===t.k))return t;return av[0];}
 function dropBall(x){if(dropBusy())return;if(allKeeps()){toast('Every keepsake is yours ✦ The Prize Drop is resting',2600);return;}
   const m=dMult(),cost=m;if(save.pearls<cost){toast('Out of coins · solve a puzzle to earn more',4500,'Out of coins<br><button class="tpz">Play a puzzle</button>');return;}
-  const now_=performance.now();if(now_-DB.last<180)return;DB.last=now_;
+  const now_=performance.now();if(now_-DB.last<450)return;DB.last=now_;
   let ci=0,bd=1e9;DWORLD.chutes.forEach((c,i)=>{const d=Math.abs(dX+c*dS-x);if(d<bd){bd=d;ci=i;}});
   save.pearls-=cost;dPearls-=cost;persist();updateHud(true);DB.sess.drops++;DB.sess.spent+=cost;
   DB.balls.push({x:DWORLD.chutes[ci]+(Math.random()-0.5)*0.2,y:0.35,vx:(Math.random()-0.5)*0.6,vy:0,hit:new Map(),m,ci,t0:now_});DB.chuteFx={i:ci,t:now_};sfx.pick();
@@ -14752,7 +14752,7 @@ addEventListener('resize',()=>{layout();paintIcons();});
 {const fix=()=>{if(document.hidden)return;if(innerWidth!==W||innerHeight!==H)dispatchEvent(new Event('resize'));};addEventListener('orientationchange',()=>{for(const d of[120,350,700,1200])setTimeout(fix,d);});addEventListener('resize',()=>{for(const d of[250,700])setTimeout(fix,d);});try{visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fix,60));}catch(_){}setInterval(fix,800);}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('hashchange',()=>{if(/^#(test-grab|test-drop|reset)$/.test(location.hash))location.reload();});
-const BUILD='1798766840';
+const BUILD='1798767628';
 async function checkUpdate(){try{if(location.protocol==='file:'||BUILD.startsWith('__'))return;const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);
   if(m&&m[1]!==BUILD&&+m[1]>+BUILD){let tried='';try{tried=localStorage.getItem('upd')||'';}catch(_){}const[tv,tt]=tried.split('@');if(tv===m[1]&&Date.now()-(+tt||0)<120000)return;
     const go_=()=>{if((mode==='hub'||mode==='build'||(mode==='world'&&!RC.busy&&!(UNI.FIN&&UNI.FIN.t0>0&&performance.now()-UNI.FIN.t0<30000)))&&!trans&&!GR.on&&!spin&&!BZ.ptrs.size&&!document.querySelector('.card.show')){try{localStorage.setItem('upd',m[1]+'@'+Date.now());}catch(_){}location.replace(location.pathname+'?v='+m[1]+'&r='+(Date.now()%100000)+location.hash);}else setTimeout(go_,3000);};go_();}}catch(e){}}
